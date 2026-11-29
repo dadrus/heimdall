@@ -1,0 +1,38 @@
+name: Symmetric encryption
+description: Encrypt or decrypt a file using symmetric OpenPGP encryption
+inputs:
+  operation:
+    description: 'Operation: encrypt or decrypt'
+    required: true
+  source:
+    description: Source file path
+    required: true
+  destination:
+    description: Destination file path
+    required: true
+  passphrase:
+    description: Non-empty, single-line passphrase
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        OPERATION: ${{ inputs.operation }}
+        SOURCE: ${{ inputs.source }}
+        DESTINATION: ${{ inputs.destination }}
+        PASSPHRASE: ${{ inputs.passphrase }}
+      run: |
+        set -euo pipefail
+        umask 077
+        : "${SOURCE:?Missing source}" "${DESTINATION:?Missing destination}" "${PASSPHRASE:?Missing passphrase}"
+
+        case "$OPERATION" in
+          encrypt) mode=(--symmetric --cipher-algo AES256) ;;
+          decrypt) mode=(--decrypt) ;;
+          *) echo '::error::Expected operation encrypt or decrypt'; exit 1 ;;
+        esac
+
+        gpg --no-options --batch --no-tty --no-symkey-cache --pinentry-mode loopback \
+          --passphrase-fd 3 --output "$DESTINATION" "${mode[@]}" -- "$SOURCE" 3<<< "$PASSPHRASE"
