@@ -1,0 +1,203 @@
+on:
+  workflow_call:
+    inputs:
+      branch:
+        required: true
+        type: string
+      ref:
+        required: true
+        type: string
+      fuzztime:
+        required: true
+        type: string
+    secrets:
+      FUZZ_CORPUS_KEY:
+        required: true
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: fuzz-${{ inputs.branch }}
+  queue: max
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      targets: ${{ steps.discover.outputs.targets }}
+      sha: ${{ steps.checkout.outputs.commit }}
+    steps:
+      - &harden-runner
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        id: checkout
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.ref }}
+      - &setup-go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Discover targets
+        id: discover
+        run: |
+          targets="$(go test -json -count=1 -list '^Fuzz($|[^a-z])' ./... |
+            jq -cs '
+              [.[] | select(.Action == "output" and .Test == null and .Package != null)
+                | select(.Output | test("^Fuzz[\\p{L}\\p{Nd}_]*\n$"))
+                | {package: .Package, target: (.Output | rtrimstr("\n"))}]
+              | unique
+            ')"
+          echo "targets=$targets" >> "$GITHUB_OUTPUT"
+
+  fuzz:
+    runs-on: ubuntu-26.04
+    needs: discover
+    if: needs.discover.outputs.targets != '[]'
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.discover.outputs.targets) }}
+    steps:
+      - *harden-runner
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          ref: ${{ needs.discover.outputs.sha }}
+      - *setup-go
+      - &artifact-id
+        name: Determine artifact ID
+        id: artifact
+        env:
+          BRANCH: ${{ inputs.branch }}
+          PACKAGE: ${{ matrix.package }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          hash="$(printf '%s\0' "$BRANCH" "$PACKAGE" "$TARGET" | sha256sum)"
+          echo "id=${hash%% *}" >> "$GITHUB_OUTPUT"
+      - uses: dawidd6/action-download-artifact@a92c7ae74cf1df8810783758581e485ac3aaa309 # v28
+        id: restore
+        with:
+          workflow: fuzz.yaml
+          workflow_conclusion: completed
+          search_artifacts: true
+          allow_forks: false
+          # The artifact name identifies the analyzed branch.
+          name: corpus-${{ steps.artifact.outputs.id }}
+          path: ${{ runner.temp }}/corpora
+          if_no_artifact_found: ignore
+      - name: Initialize corpora
+        run: |
+          umask 077
+          mkdir -p "$RUNNER_TEMP/corpora/coverage" "$RUNNER_TEMP/error"
+      - name: Decrypt error corpus
+        if: steps.restore.outputs.found_artifact == 'true'
+        uses: ./.github/actions/symmetric-encryption
+        with:
+          operation: decrypt
+          source: ${{ runner.temp }}/corpora/error.tar.gz.gpg
+          destination: ${{ runner.temp }}/error.tar.gz
+          passphrase: ${{ secrets.FUZZ_CORPUS_KEY }}
+      - name: Restore known failures
+        if: steps.restore.outputs.found_artifact == 'true'
+        run: |
+          umask 077
+          tar -xzf "$RUNNER_TEMP/error.tar.gz" -C "$RUNNER_TEMP/error" --no-same-owner --no-same-permissions
+      - name: Fuzz target
+        uses: dadrus/go-fuzz-action@119173558219701ad60654e3636c569804550eb7 # v1.0.1
+        id: fuzz
+        with:
+          package: ${{ matrix.package }}
+          target: ${{ matrix.target }}
+          fuzztime: ${{ inputs.fuzztime }}
+          results-format: sarif
+          coverage-corpus: ${{ runner.temp }}/corpora/coverage
+          error-corpus: ${{ runner.temp }}/error
+      - name: Prepare artifacts
+        env:
+          COVERAGE: ${{ steps.fuzz.outputs.coverage-corpus }}
+          ERROR: ${{ steps.fuzz.outputs.error-corpus }}
+        run: |
+          umask 077
+          mkdir "$RUNNER_TEMP/snapshot"
+          mv "$COVERAGE" "$RUNNER_TEMP/snapshot/coverage"
+          tar -czf "$RUNNER_TEMP/error.tar.gz" -C "$ERROR" .
+      - name: Encrypt error corpus
+        uses: ./.github/actions/symmetric-encryption
+        with:
+          operation: encrypt
+          source: ${{ runner.temp }}/error.tar.gz
+          destination: ${{ runner.temp }}/snapshot/error.tar.gz.gpg
+          passphrase: ${{ secrets.FUZZ_CORPUS_KEY }}
+      - name: Encrypt SARIF report
+        uses: ./.github/actions/symmetric-encryption
+        with:
+          operation: encrypt
+          source: ${{ steps.fuzz.outputs.results-file }}
+          destination: ${{ runner.temp }}/results.sarif.gpg
+          passphrase: ${{ secrets.FUZZ_CORPUS_KEY }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: corpus-${{ steps.artifact.outputs.id }}
+          path: ${{ runner.temp }}/snapshot/
+          retention-days: 5
+          if-no-files-found: error
+          include-hidden-files: true
+          overwrite: true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sarif-${{ steps.artifact.outputs.id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/results.sarif.gpg
+          retention-days: 1
+          if-no-files-found: error
+          compression-level: 0
+
+  publish:
+    runs-on: ubuntu-26.04
+    needs: [discover, fuzz]
+    if: ${{ !cancelled() && needs.discover.result == 'success' && needs.discover.outputs.targets != '[]' }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.discover.outputs.targets) }}
+    steps:
+      - *harden-runner
+      - *checkout
+      - *artifact-id
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sarif-${{ steps.artifact.outputs.id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/report
+      - name: Decrypt report
+        uses: ./.github/actions/symmetric-encryption
+        with:
+          operation: decrypt
+          source: ${{ runner.temp }}/report/results.sarif.gpg
+          destination: ${{ runner.temp }}/report/results.sarif
+          passphrase: ${{ secrets.FUZZ_CORPUS_KEY }}
+      - uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        with:
+          sarif_file: ${{ runner.temp }}/report/results.sarif
+          category: go-fuzz/${{ matrix.package }}/${{ matrix.target }}
+          ref: refs/heads/${{ inputs.branch }}
+          sha: ${{ needs.discover.outputs.sha }}
