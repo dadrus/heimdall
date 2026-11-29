@@ -26,6 +26,8 @@ runs:
       run: |
         set -euo pipefail
         umask 077
+        mkdir -p "${GNUPGHOME:-$HOME/.gnupg}"
+
         : "${SOURCE:?Missing source}" "${DESTINATION:?Missing destination}" "${PASSPHRASE:?Missing passphrase}"
 
         case "$OPERATION" in
