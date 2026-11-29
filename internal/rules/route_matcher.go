@@ -69,7 +69,7 @@ func (c orMatcher) Matches(request *heimdall.Request, keys, values []string) err
 type schemeMatcher string
 
 func (s schemeMatcher) Matches(request *heimdall.Request, _, _ []string) error {
-	if len(s) != 0 && string(s) != request.URL.Scheme {
+	if len(s) != 0 && !strings.EqualFold(string(s), request.URL.Scheme) {
 		return errorchain.NewWithMessagef(ErrRequestSchemeMismatch, "expected '%s', got '%s'", s, request.URL.Scheme)
 	}
 

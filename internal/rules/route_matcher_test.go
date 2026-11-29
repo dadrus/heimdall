@@ -308,9 +308,10 @@ func TestSchemeMatcherMatches(t *testing.T) {
 		toMatch string
 		matches bool
 	}{
-		"matches any schemes": {matcher: schemeMatcher(""), toMatch: "foo", matches: true},
-		"matches":             {matcher: schemeMatcher("http"), toMatch: "http", matches: true},
-		"does not match":      {matcher: schemeMatcher("http"), toMatch: "https"},
+		"matches any schemes":      {matcher: schemeMatcher(""), toMatch: "foo", matches: true},
+		"matches":                  {matcher: schemeMatcher("http"), toMatch: "http", matches: true},
+		"matches case insensitive": {matcher: schemeMatcher("http"), toMatch: "HTTP", matches: true},
+		"does not match":           {matcher: schemeMatcher("http"), toMatch: "https"},
 	} {
 		t.Run(uc, func(t *testing.T) {
 			err := tc.matcher.Matches(
