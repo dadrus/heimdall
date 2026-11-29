@@ -138,6 +138,10 @@ func createMethodMatcher(methods []string) (methodMatcher, error) {
 		return methodMatcher{}, nil
 	}
 
+	if slices.Contains(methods, "!") {
+		return nil, errorchain.NewWithMessage(heimdall.ErrConfiguration, "methods list contains empty exclusion")
+	}
+
 	if slices.Contains(methods, "ALL") {
 		methods = slices.DeleteFunc(methods, func(method string) bool { return method == "ALL" })
 
@@ -159,7 +163,20 @@ func createMethodMatcher(methods []string) (methodMatcher, error) {
 	methods = slicex.Subtract(methods, tbr)
 	tbr = slicex.Map[string, string](tbr, func(s string) string { return strings.TrimPrefix(s, "!") })
 
-	return slicex.Subtract(methods, tbr), nil
+	for _, method := range tbr {
+		if !slices.Contains(methods, method) {
+			return nil, errorchain.NewWithMessagef(
+				heimdall.ErrConfiguration,
+				"cannot exclude method '%s': method is not included", method)
+		}
+	}
+
+	result := slicex.Subtract(methods, tbr)
+	if len(result) == 0 {
+		return nil, errorchain.NewWithMessage(heimdall.ErrConfiguration, "methods list contains no allowed methods")
+	}
+
+	return result, nil
 }
 
 func createHostMatcher(hosts []config.HostMatcher) (RouteMatcher, error) {
