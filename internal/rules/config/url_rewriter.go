@@ -53,11 +53,7 @@ func (r QueryParamsRemover) RemoveFrom(value string) string {
 		return value
 	}
 
-	query, err := url.ParseQuery(value)
-	if err != nil {
-		return value
-	}
-
+	query, _ := url.ParseQuery(value)
 	for _, param := range r {
 		query.Del(param)
 	}

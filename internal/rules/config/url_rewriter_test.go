@@ -53,14 +53,38 @@ func TestPrefixCutterCurFrom(t *testing.T) {
 func TestQueryParamsRemoverRemoveFrom(t *testing.T) {
 	t.Parallel()
 
-	// GIVEN
-	remover := QueryParamsRemover{"foo", "bar"}
+	for uc, tc := range map[string]struct {
+		input    string
+		expected string
+	}{
+		"valid query": {
+			input:    "baz=bar&bar=foo&foo=baz",
+			expected: "baz=bar",
+		},
+		"invalid percent encoding": {
+			input:    "foo=baz&bad=%ZZ&baz=bar",
+			expected: "baz=bar",
+		},
+		"invalid semicolon": {
+			input:    "foo=baz&bad=1;2&baz=bar",
+			expected: "baz=bar",
+		},
+		"only invalid parameters": {
+			input:    "bad=%ZZ",
+			expected: "",
+		},
+	} {
+		t.Run(uc, func(t *testing.T) {
+			// GIVEN
+			remover := QueryParamsRemover{"foo", "bar"}
 
-	// WHEN
-	result := remover.RemoveFrom("baz=bar&bar=foo&foo=baz")
+			// WHEN
+			result := remover.RemoveFrom(tc.input)
 
-	// THEN
-	assert.Equal(t, "baz=bar", result)
+			// THEN
+			assert.Equal(t, tc.expected, result)
+		})
+	}
 }
 
 func TestURLRewriterRewrite(t *testing.T) {

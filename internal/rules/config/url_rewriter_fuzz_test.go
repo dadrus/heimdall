@@ -39,12 +39,7 @@ func referenceQueryWithoutKey(raw, key string, remove bool) string {
 		return raw
 	}
 
-	parsed, err := url.ParseQuery(raw)
-	if err != nil {
-		// Invalid query strings are not silently rewritten by Heimdall.
-		return raw
-	}
-
+	parsed, _ := url.ParseQuery(raw)
 	parsed.Del(key)
 
 	return parsed.Encode()
@@ -194,7 +189,7 @@ func TestReferenceURLRewriterOracles(t *testing.T) {
 		t.Fatalf("query oracle: got %q, want a=1", got)
 	}
 
-	if got := referenceQueryWithoutKey("x=1;y=2", "x", true); got != "x=1;y=2" {
-		t.Fatalf("invalid query must remain unchanged, got %q", got)
+	if got := referenceQueryWithoutKey("x=1;y=2", "x", true); got != "" {
+		t.Fatalf("invalid query parameters must be dropped, got %q", got)
 	}
 }
