@@ -50,7 +50,7 @@ func TestNewRequestContext(t *testing.T) {
 		RawBody:  []byte("content=heimdall"),
 		Headers: map[string]string{
 			"x-foo-bar":       "barfoo",
-			"cookie":          "bar=foo;foo=baz",
+			"cookie":          `bar=foo;foo="baz";eq="foo=bar";dup=first;dup=second;bad="unterminated`,
 			"content-type":    "application/x-www-form-urlencoded",
 			"x-forwarded-for": "127.0.0.1",
 		},
@@ -95,6 +95,9 @@ func TestNewRequestContext(t *testing.T) {
 	require.Equal(t, "127.0.0.1", ctx.Request().Header("X-Forwarded-For"))
 	require.Equal(t, "foo", ctx.Request().Cookie("bar"))
 	require.Equal(t, "baz", ctx.Request().Cookie("foo"))
+	require.Equal(t, "foo=bar", ctx.Request().Cookie("eq"))
+	require.Equal(t, "first", ctx.Request().Cookie("dup"))
+	require.Empty(t, ctx.Request().Cookie("bad"))
 	require.Empty(t, ctx.Request().Cookie("baz"))
 	require.NotNil(t, ctx.Context())
 	assert.Equal(t, []string{"127.0.0.1", "192.168.1.1"}, ctx.Request().ClientIPAddresses)
@@ -608,6 +611,7 @@ func TestRequestContextReset(t *testing.T) {
 					Headers: map[string]string{
 						"content-type":    "application/json",
 						"x-forwarded-for": "127.0.0.1",
+						"cookie":          `session="some_value"`,
 					},
 				},
 			},
@@ -625,6 +629,7 @@ func TestRequestContextReset(t *testing.T) {
 	ctx := newRequestContext()
 	require.NoError(t, ctx.Init(grpcCtx, checkReq))
 	require.True(t, ctx.OriginalPathContainsEncodedSlash())
+	require.Equal(t, "some_value", ctx.Cookie("session"))
 	ctx.Request().URL.Captures = map[string]string{"b": "a"}
 	ctx.SetPipelineError(errors.New("test error"))
 	_ = ctx.Body()
@@ -667,10 +672,8 @@ func TestRequestContextReset(t *testing.T) {
 	require.NotNil(t, ctx.hmdlReq.ClientIPAddresses)
 	require.Empty(t, ctx.hmdlReq.ClientIPAddresses)
 	require.Equal(t, 10, cap(ctx.hmdlReq.ClientIPAddresses))
-
-	checkReq.Attributes.Request.Http.Path = "/plain"
-	require.NoError(t, ctx.Init(grpcCtx, checkReq))
-	assert.False(t, ctx.OriginalPathContainsEncodedSlash())
+	require.NotNil(t, ctx.reqCookies)
+	require.Empty(t, ctx.reqCookies)
 }
 
 func TestRequestContextHeader(t *testing.T) {

@@ -73,6 +73,7 @@ var errInvalidRequestURI = errors.New("invalid request URI")
 type RequestContext struct {
 	ctx             context.Context // nolint: containedctx
 	reqHeaders      map[string]string
+	reqCookies      map[string]string
 	reqRawBody      []byte
 	upstreamHeaders http.Header
 	upstreamCookies map[string]string
@@ -89,6 +90,7 @@ type RequestContext struct {
 
 func newRequestContext() *RequestContext {
 	rc := &RequestContext{
+		reqCookies:      make(map[string]string, 4),
 		upstreamHeaders: make(http.Header, 6),
 		upstreamCookies: make(map[string]string, 4),
 		outputs:         make(map[string]any, 10),
@@ -128,6 +130,16 @@ func (r *RequestContext) Init(ctx context.Context, req *envoy_auth.CheckRequest)
 	r.ctx = ctx
 	r.originalPathContainsEncodedSlash = res.HasEncodedSlash
 	r.reqHeaders = canonicalizeHeaders(httpReq.GetHeaders())
+
+	if rawCookies := r.reqHeaders["Cookie"]; len(rawCookies) != 0 {
+		req := http.Request{Header: http.Header{"Cookie": {rawCookies}}}
+		for _, cookie := range req.Cookies() {
+			if _, ok := r.reqCookies[cookie.Name]; !ok {
+				r.reqCookies[cookie.Name] = cookie.Value
+			}
+		}
+	}
+
 	r.reqRawBody = httpReq.GetRawBody()
 	r.hmdlReq.Method = httpReq.GetMethod()
 	r.hmdlReq.URL.URL = url.URL{
@@ -176,6 +188,7 @@ func (r *RequestContext) Reset() {
 	r.savedBody = nil
 	r.err = nil
 
+	clear(r.reqCookies)
 	clear(r.upstreamHeaders)
 	clear(r.upstreamCookies)
 	clear(r.outputs)
@@ -207,20 +220,7 @@ func (r *RequestContext) Header(name string) string {
 	return r.reqHeaders[http.CanonicalHeaderKey(name)]
 }
 
-func (r *RequestContext) Cookie(name string) string {
-	values, ok := r.reqHeaders["Cookie"]
-	if !ok {
-		return ""
-	}
-
-	for cookie := range strings.SplitSeq(values, ";") {
-		if cookieName, cookieValue, ok := strings.Cut(cookie, "="); ok && strings.TrimSpace(cookieName) == name {
-			return strings.TrimSpace(cookieValue)
-		}
-	}
-
-	return ""
-}
+func (r *RequestContext) Cookie(name string) string { return r.reqCookies[name] }
 
 func (r *RequestContext) Body() any {
 	if r.savedBody == nil {
