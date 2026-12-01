@@ -204,6 +204,8 @@ func (opts UnescapeOptions) shouldUnescape(ch byte) bool {
 // PrefixLen returns the number of bytes matched at the start of path, or -1 if
 // prefix does not match. Percent-encoded unreserved characters are compared as their
 // decoded values; reserved characters retain their encoded representation.
+//
+// nolint: cyclop
 func PrefixLen(path, prefix string) int {
 	const escapedByteLen = 3
 
@@ -219,7 +221,7 @@ func PrefixLen(path, prefix string) int {
 			return -1
 		}
 
-		if path[i] == '%' && i+escapedByteLen <= len(path) {
+		if path[i] == '%' && i+escapedByteLen <= len(path) { // nolint: nestif
 			high, low := hexValue(path[i+1]), hexValue(path[i+2])
 			if high != 0xFF && low != 0xFF { //nolint:mnd
 				decoded := high<<4 | low //nolint:mnd
