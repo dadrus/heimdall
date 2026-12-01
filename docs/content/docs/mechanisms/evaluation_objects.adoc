@@ -317,6 +317,32 @@ Example: `{{ atIndex 2 [1,2,3,4,5] }}` evaluates to `3` (behaves the same way as
 Example: `{{ splitList "/" "/foo/bar" }}` evaluates to the `["", "foo", "bar"]` array.
 
 
+=== Handling missing values
+
+Inserting a missing map key with dot notation, such as `{{ .Values.region }}`, can render as `<no value>`.
+For a required string value, use `index` to look up the key and Sprig's `fail` to stop rendering when the value is absent or empty.
+
+[source, gotemplate]
+----
+{{- with index .Values "region" -}}
+  {{- . -}}
+{{- else -}}
+  {{- fail "Values.region is required" -}}
+{{- end -}}
+----
+
+For an optional string value, use Sprig's `default` to supply a fallback when the key is absent or empty.
+
+[source, gotemplate]
+----
+{{ index .Values "region" | default "global" }}
+----
+
+When one template's output feeds another, check required values where you first look them up.
+Once a missing key renders as `<no value>`, the next template sees a non-empty string.
+
+=== Examples
+
 .Rendering a JSON object
 ====
 Imagine, we have a `POST` request for the URL `\https://foobar.baz/zab?foo=bar`, with a header `X-Foo` set to `bar` value, for which heimdall was able to identify a subject, with `ID=foo` and which `Attributes` contain an entry `email: foo@bar`, then you can generate a JSON object with this information with the following template:
