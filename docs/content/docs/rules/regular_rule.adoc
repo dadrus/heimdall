@@ -150,6 +150,8 @@ NOTE: Unless heimdall is started with the `--insecure-skip-upstream-tls-enforcem
 *** *`strip_path_prefix`*: _string_ (optional)
 +
 This middleware strips the specified prefix from the original URL path before forwarding. E.g. if the path of the original url is `/api/v1/something` and the value of this property is set to `/api/v1`, the request to the upstream will have the url path set to `/something`.
++
+NOTE: Percent-encoded unreserved characters (such as `%61` and `a`) are treated as equivalent when matching the prefix. Reserved characters (such as `%2F` and `/`) are not; the remaining path retains its original encoding.
 
 *** *`add_path_prefix`*: _string_ (optional)
 +

@@ -19,18 +19,20 @@ package config
 import (
 	"net/url"
 	"slices"
-	"strings"
 
 	"github.com/dadrus/heimdall/internal/x"
+	"github.com/dadrus/heimdall/internal/x/urlx"
 )
 
 type PrefixCutter string
 
 func (c PrefixCutter) CutFrom(value string) string {
-	if len(c) != 0 {
-		res, _ := strings.CutPrefix(value, string(c))
+	if len(c) == 0 {
+		return value
+	}
 
-		return res
+	if n := urlx.PrefixLen(value, string(c)); n >= 0 {
+		return value[n:]
 	}
 
 	return value

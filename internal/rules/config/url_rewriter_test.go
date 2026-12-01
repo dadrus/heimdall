@@ -108,6 +108,21 @@ func TestURLRewriterRewrite(t *testing.T) {
 			rewriter: &URLRewriter{PathPrefixToCut: "/foo"},
 			expected: "http://foo.bar/bar?baz=bar&bar=foo&foo=baz",
 		},
+		"cut unreserved-encoded path prefix while preserving the suffix": {
+			original: "http://foo.bar/%61pi/%70rivate%2Fv1",
+			rewriter: &URLRewriter{PathPrefixToCut: "/api"},
+			expected: "http://foo.bar/%70rivate%2Fv1",
+		},
+		"cut unreserved-encoded configured prefix": {
+			original: "http://foo.bar/api/private%2Fv1",
+			rewriter: &URLRewriter{PathPrefixToCut: "/%61pi"},
+			expected: "http://foo.bar/private%2Fv1",
+		},
+		"do not treat encoded slashes as literal slashes": {
+			original: "http://foo.bar/foo%2Fbar/test",
+			rewriter: &URLRewriter{PathPrefixToCut: "/foo/bar"},
+			expected: "http://foo.bar/foo%2Fbar/test",
+		},
 		"cut only the urlencoded path prefix": {
 			original: "http://foo.bar/%5Bid%5D/bar?baz=bar&bar=foo&foo=baz",
 			rewriter: &URLRewriter{PathPrefixToCut: "/%5Bid%5D"},
