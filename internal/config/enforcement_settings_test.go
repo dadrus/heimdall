@@ -21,6 +21,9 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/dadrus/heimdall/internal/validation"
 )
 
 func TestEnforcementSettingsTag(t *testing.T) {
@@ -112,33 +115,41 @@ func TestEnforcementSettingsValidate(t *testing.T) {
 		},
 		"secure networks is not enforced": {
 			param:         paramSecureNetworks,
-			es:            EnforcementSettings{EnforceSecureTrustedProxies: false},
-			field:         reflect.ValueOf([]string{"0.0.0.0.0/0"}),
+			field:         reflect.ValueOf("0.0.0.0/0"),
+			shouldBeValid: true,
+		},
+		"secure networks is enforced and valid IPv4 is accepted": {
+			param:         paramSecureNetworks,
+			es:            EnforcementSettings{EnforceSecureTrustedProxies: true},
+			field:         reflect.ValueOf("127.0.0.1"),
+			shouldBeValid: true,
+		},
+		"secure networks is enforced and valid IPv6 is accepted": {
+			param:         paramSecureNetworks,
+			es:            EnforcementSettings{EnforceSecureTrustedProxies: true},
+			field:         reflect.ValueOf("::1"),
 			shouldBeValid: true,
 		},
 		"secure networks is enforced and succeeds": {
 			param:         paramSecureNetworks,
 			es:            EnforcementSettings{EnforceSecureTrustedProxies: true},
-			field:         reflect.ValueOf([]string{"10.2.10.0/16"}),
+			field:         reflect.ValueOf("10.2.10.0/16"),
 			shouldBeValid: true,
 		},
 		"secure networks is enforced and fails for IPv4": {
-			param:         paramSecureNetworks,
-			es:            EnforcementSettings{EnforceSecureTrustedProxies: true},
-			field:         reflect.ValueOf([]string{"10.2.0.0/0"}),
-			shouldBeValid: false,
+			param: paramSecureNetworks,
+			es:    EnforcementSettings{EnforceSecureTrustedProxies: true},
+			field: reflect.ValueOf("10.2.0.0/0"),
 		},
 		"secure networks is enforced and fails for IPv6": {
-			param:         paramSecureNetworks,
-			es:            EnforcementSettings{EnforceSecureTrustedProxies: true},
-			field:         reflect.ValueOf([]string{"04c9:3cda:907e:eb5a:b55d:ebc2:186c:9995/0"}),
-			shouldBeValid: false,
+			param: paramSecureNetworks,
+			es:    EnforcementSettings{EnforceSecureTrustedProxies: true},
+			field: reflect.ValueOf("04c9:3cda:907e:eb5a:b55d:ebc2:186c:9995/0"),
 		},
 		"secure networks is enforced and fails for ::/0": {
-			param:         paramSecureNetworks,
-			es:            EnforcementSettings{EnforceSecureTrustedProxies: true},
-			field:         reflect.ValueOf([]string{"::/0"}),
-			shouldBeValid: false,
+			param: paramSecureNetworks,
+			es:    EnforcementSettings{EnforceSecureTrustedProxies: true},
+			field: reflect.ValueOf("::/0"),
 		},
 		"unknown param": {
 			param: "unknown",
@@ -163,6 +174,40 @@ func TestEnforcementSettingsErrorMessage(t *testing.T) {
 	} {
 		t.Run(param, func(t *testing.T) {
 			assert.Equal(t, msg, EnforcementSettings{}.ErrorMessage(param))
+		})
+	}
+}
+
+func TestTrustedProxiesValidation(t *testing.T) {
+	t.Parallel()
+
+	for name, tc := range map[string]struct {
+		value    string
+		enforced bool
+		valid    bool
+	}{
+		"valid IPv4":                             {value: "127.0.0.1", enforced: true, valid: true},
+		"valid IPv6":                             {value: "::1", enforced: true, valid: true},
+		"valid CIDR":                             {value: "192.168.1.0/24", enforced: true, valid: true},
+		"insecure network rejected":              {value: "0.0.0.0/0", enforced: true},
+		"insecure network permitted":             {value: "0.0.0.0/0", valid: true},
+		"invalid IP rejected":                    {value: "not-an-ip"},
+		"invalid CIDR rejected":                  {value: "192.168.1.0/99"},
+		"invalid IP rejected with enforcement":   {value: "not-an-ip", enforced: true},
+		"invalid CIDR rejected with enforcement": {value: "192.168.1.0/99", enforced: true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			validator, err := validation.NewValidator(validation.WithTagValidator(EnforcementSettings{
+				EnforceSecureTrustedProxies: tc.enforced,
+			}))
+			require.NoError(t, err)
+
+			err = validator.ValidateStruct(ServeConfig{TrustedProxies: []string{"127.0.0.1", tc.value}})
+			if tc.valid {
+				require.NoError(t, err)
+			} else {
+				require.Error(t, err)
+			}
 		})
 	}
 }
