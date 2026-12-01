@@ -178,6 +178,35 @@ func TestNormalizePath(t *testing.T) {
 	}
 }
 
+func TestPrefixLen(t *testing.T) {
+	t.Parallel()
+
+	for name, tc := range map[string]struct {
+		path   string
+		prefix string
+		want   int
+	}{
+		"empty prefix":                          {path: "/api", want: 0},
+		"literal prefix":                        {path: "/api/private", prefix: "/api", want: 4},
+		"no match":                              {path: "/other", prefix: "/api", want: -1},
+		"prefix longer than path":               {path: "/ap", prefix: "/api", want: -1},
+		"literal prefix boundary remains":       {path: "/apix", prefix: "/api", want: 4},
+		"unreserved encoding in path":           {path: "/%61pi/private", prefix: "/api", want: 6},
+		"unreserved encoding in prefix":         {path: "/api/private", prefix: "/%61pi", want: 4},
+		"unreserved encoding in both":           {path: "/%41%70i/private", prefix: "/A%70i", want: 8},
+		"encoded slash differs from slash":      {path: "/foo%2Fbar/test", prefix: "/foo/bar", want: -1},
+		"matching encoded slash":                {path: "/foo%2Fbar/test", prefix: "/foo%2Fbar", want: 10},
+		"encoded slash after unreserved escape": {path: "/%61%2Fbar", prefix: "/a%2F", want: 7},
+		"encoded slash not decoded":             {path: "/%61%2Fbar", prefix: "/a/", want: -1},
+		"do not cut partial escape":             {path: "/%61%2Fbar", prefix: "/a%", want: -1},
+		"encoded percent not decoded twice":     {path: "/%2561/private", prefix: "/a", want: -1},
+	} {
+		t.Run(name, func(t *testing.T) {
+			assert.Equal(t, tc.want, PrefixLen(tc.path, tc.prefix))
+		})
+	}
+}
+
 func TestPathUnescape(t *testing.T) {
 	t.Parallel()
 
