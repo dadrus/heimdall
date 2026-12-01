@@ -70,6 +70,16 @@ func TestValidateConfig(t *testing.T) {
 				require.ErrorIs(t, err, os.ErrNotExist)
 			},
 		},
+		"invalid trusted proxies configured": {
+			confFile: "test_data/config-invalid-trusted-proxies.yaml",
+			assert: func(t *testing.T, err error) {
+				t.Helper()
+
+				require.Error(t, err)
+				require.ErrorIs(t, err, heimdall.ErrConfiguration)
+				require.ErrorContains(t, err, "'trusted_proxies'[0]")
+			},
+		},
 		"insecure trusted proxies configured": {
 			confFile: "test_data/config-insecure-trusted-proxies.yaml",
 			assert: func(t *testing.T, err error) {
@@ -77,7 +87,7 @@ func TestValidateConfig(t *testing.T) {
 
 				require.Error(t, err)
 				require.ErrorIs(t, err, heimdall.ErrConfiguration)
-				require.ErrorContains(t, err, "'serve'.'trusted_proxies' contains insecure networks")
+				require.ErrorContains(t, err, "'serve'.'trusted_proxies'[0] contains insecure networks")
 			},
 		},
 		"no TLS configured for ingres services": {
