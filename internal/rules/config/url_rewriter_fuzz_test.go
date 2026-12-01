@@ -20,6 +20,8 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+
+	"github.com/dadrus/heimdall/internal/x/urlx"
 )
 
 // Accept legal escaped paths as supplied, preserving exact %XX spellings.
@@ -125,7 +127,10 @@ func FuzzURLRewriter(f *testing.F) {
 					rewriter.QueryParamsToRemove = QueryParamsRemover{removedKey}
 				}
 
-				wantEscaped := add + strings.TrimPrefix(originalEscaped, actualCut)
+				wantEscaped := add + originalEscaped
+				if n := urlx.PrefixLen(originalEscaped, actualCut); n >= 0 {
+					wantEscaped = add + originalEscaped[n:]
+				}
 
 				wantPath, err := url.PathUnescape(wantEscaped)
 				if err != nil {
