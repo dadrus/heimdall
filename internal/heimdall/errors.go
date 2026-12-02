@@ -41,3 +41,17 @@ type RedirectError struct {
 func (e *RedirectError) Error() string { return e.Message }
 
 func (e *RedirectError) Is(target error) bool { return reflect.TypeOf(e) == reflect.TypeOf(target) }
+
+// AuthenticationChallengeError carries a WWW-Authenticate challenge with an authentication error.
+type AuthenticationChallengeError struct {
+	challenge string
+}
+
+// NewAuthenticationChallengeError creates an authentication error with a challenge to include in a denial response.
+func NewAuthenticationChallengeError(challenge string) error {
+	return &AuthenticationChallengeError{challenge: challenge}
+}
+
+func (e *AuthenticationChallengeError) Error() string     { return ErrAuthentication.Error() }
+func (e *AuthenticationChallengeError) Unwrap() error     { return ErrAuthentication }
+func (e *AuthenticationChallengeError) Challenge() string { return e.challenge }
