@@ -31,16 +31,70 @@ func TestHandlerHandle(t *testing.T) {
 	t.Parallel()
 
 	for uc, tc := range map[string]struct {
-		handler ErrorHandler
-		err     error
-		expCode int
-		accept  string
-		expBody string
+		handler      ErrorHandler
+		err          error
+		expCode      int
+		accept       string
+		expBody      string
+		expChallenge string
 	}{
 		"authentication error default": {
 			handler: New(),
 			err:     errorchain.New(heimdall.ErrAuthentication),
 			expCode: http.StatusUnauthorized,
+		},
+		"authentication challenge": {
+			handler:      New(),
+			err:          errorchain.New(heimdall.NewAuthenticationChallengeError(`Basic realm="Please authenticate"`)),
+			expCode:      http.StatusUnauthorized,
+			expChallenge: `Basic realm="Please authenticate"`,
+		},
+		"authentication challenge verbose": {
+			handler:      New(WithVerboseErrors(true)),
+			err:          heimdall.NewAuthenticationChallengeError(`Basic realm="Please authenticate"`),
+			expCode:      http.StatusUnauthorized,
+			expBody:      "<p>authentication error</p>",
+			expChallenge: `Basic realm="Please authenticate"`,
+		},
+		"authentication challenge verbose expecting application/xml": {
+			handler:      New(WithVerboseErrors(true)),
+			err:          heimdall.NewAuthenticationChallengeError(`Basic realm="Please authenticate"`),
+			expCode:      http.StatusUnauthorized,
+			accept:       "application/xml",
+			expBody:      "<errorString></errorString>",
+			expChallenge: `Basic realm="Please authenticate"`,
+		},
+		"authentication challenge verbose expecting application/json": {
+			handler:      New(WithVerboseErrors(true)),
+			err:          heimdall.NewAuthenticationChallengeError(`Basic realm="Please authenticate"`),
+			expCode:      http.StatusUnauthorized,
+			accept:       "application/json",
+			expBody:      `{}`,
+			expChallenge: `Basic realm="Please authenticate"`,
+		},
+		"wrapped authentication challenge verbose expecting application/xml": {
+			handler: New(WithVerboseErrors(true)),
+			err: errorchain.NewWithMessage(
+				heimdall.NewAuthenticationChallengeError(`Basic realm="Please authenticate"`), "credentials required"),
+			expCode:      http.StatusUnauthorized,
+			accept:       "application/xml",
+			expBody:      "<error><code>authenticationError</code><message>credentials required</message></error>",
+			expChallenge: `Basic realm="Please authenticate"`,
+		},
+		"wrapped authentication challenge verbose expecting application/json": {
+			handler: New(WithVerboseErrors(true)),
+			err: errorchain.NewWithMessage(
+				heimdall.NewAuthenticationChallengeError(`Basic realm="Please authenticate"`), "credentials required"),
+			expCode:      http.StatusUnauthorized,
+			accept:       "application/json",
+			expBody:      `{"code":"authenticationError","message":"credentials required"}`,
+			expChallenge: `Basic realm="Please authenticate"`,
+		},
+		"authentication challenge with overridden status code": {
+			handler:      New(WithAuthenticationErrorCode(http.StatusForbidden)),
+			err:          heimdall.NewAuthenticationChallengeError(`Basic realm="Please authenticate"`),
+			expCode:      http.StatusForbidden,
+			expChallenge: `Basic realm="Please authenticate"`,
 		},
 		"authentication error overridden": {
 			handler: New(WithAuthenticationErrorCode(http.StatusContinue)),
@@ -190,6 +244,14 @@ func TestHandlerHandle(t *testing.T) {
 
 			assert.Equal(t, tc.expCode, recorder.Code)
 			assert.Equal(t, tc.expBody, recorder.Body.String())
+			resp := recorder.Result()
+			defer resp.Body.Close()
+
+			if len(tc.expChallenge) == 0 {
+				assert.NotContains(t, resp.Header, http.CanonicalHeaderKey("WWW-Authenticate"))
+			} else {
+				assert.Equal(t, []string{tc.expChallenge}, resp.Header.Values("WWW-Authenticate"))
+			}
 		})
 	}
 }
