@@ -36,9 +36,10 @@ func extractURL(req *http.Request) (url.URL, bool, error) {
 	}
 
 	var (
-		rawPath string
-		path    string
-		query   string
+		rawPath    string
+		path       string
+		query      string
+		forceQuery bool
 	)
 
 	proto := req.Header.Get("X-Forwarded-Proto")
@@ -65,11 +66,13 @@ func extractURL(req *http.Request) (url.URL, bool, error) {
 		}
 
 		query = forwardedURI.RawQuery
+		forceQuery = forwardedURI.ForceQuery
 	}
 
 	if len(rawPath) == 0 {
 		rawPath = urlx.EscapedPath(req.URL)
 		query = req.URL.RawQuery
+		forceQuery = req.URL.ForceQuery
 	}
 
 	res := urlx.InspectPath(rawPath)
@@ -81,10 +84,11 @@ func extractURL(req *http.Request) (url.URL, bool, error) {
 	path, _ = url.PathUnescape(rawPath)
 
 	return url.URL{
-		Scheme:   proto,
-		Host:     host,
-		Path:     path,
-		RawPath:  rawPath,
-		RawQuery: query,
+		Scheme:     proto,
+		Host:       host,
+		Path:       path,
+		RawPath:    rawPath,
+		RawQuery:   query,
+		ForceQuery: forceQuery,
 	}, res.HasEncodedSlash, nil
 }
