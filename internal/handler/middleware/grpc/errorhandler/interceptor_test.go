@@ -41,11 +41,12 @@ func TestErrorInterceptor(t *testing.T) {
 	t.Parallel()
 
 	for uc, tc := range map[string]struct {
-		interceptor grpc.UnaryServerInterceptor
-		err         error
-		expGRPCCode codes.Code
-		expHTTPCode envoy_type.StatusCode
-		expBody     string
+		interceptor  grpc.UnaryServerInterceptor
+		err          error
+		expGRPCCode  codes.Code
+		expHTTPCode  envoy_type.StatusCode
+		expBody      string
+		expChallenge string
 	}{
 		"no error": {
 			interceptor: New(),
@@ -57,6 +58,15 @@ func TestErrorInterceptor(t *testing.T) {
 			err:         heimdall.ErrAuthentication,
 			expGRPCCode: codes.Unauthenticated,
 			expHTTPCode: http.StatusUnauthorized,
+		},
+		"authentication challenge with overridden status code": {
+			interceptor: New(WithAuthenticationErrorCode(http.StatusForbidden)),
+			err: heimdall.NewAuthenticationChallengeError(
+				`Basic realm="Please authenticate"`,
+			),
+			expGRPCCode:  codes.Unauthenticated,
+			expHTTPCode:  http.StatusForbidden,
+			expChallenge: `Basic realm="Please authenticate"`,
 		},
 		"authentication error overridden": {
 			interceptor: New(WithAuthenticationErrorCode(http.StatusContinue)),
@@ -258,6 +268,14 @@ func TestErrorInterceptor(t *testing.T) {
 				require.NotNil(t, deniedResp)
 				assert.Equal(t, tc.expHTTPCode, deniedResp.GetStatus().GetCode())
 				assert.Equal(t, tc.expBody, deniedResp.GetBody())
+
+				if tc.expChallenge != "" {
+					require.Len(t, deniedResp.GetHeaders(), 1)
+					assert.Equal(t, "WWW-Authenticate", deniedResp.GetHeaders()[0].GetHeader().GetKey())
+					assert.Equal(t, tc.expChallenge, deniedResp.GetHeaders()[0].GetHeader().GetValue())
+				} else if tc.expGRPCCode == codes.Unauthenticated && tc.expBody == "" {
+					assert.Empty(t, deniedResp.GetHeaders())
+				}
 			}
 		})
 	}
