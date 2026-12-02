@@ -109,6 +109,36 @@ func TestHandleDecisionEndpointRequest(t *testing.T) {
 				assert.Empty(t, deniedResponse.GetHeaders())
 			},
 		},
+		"rule execution fails with authentication challenge": {
+			host: "heimdall.local",
+			path: "/test",
+			configureMocks: func(t *testing.T, exec *mocks2.ExecutorMock) {
+				t.Helper()
+
+				exec.EXPECT().Execute(mock.Anything).Run(func(ctx heimdall.RequestContext) {
+					ctx.AddHeaderForUpstream("X-Foo-Bar", "baz")
+					ctx.AddCookieForUpstream("X-Bar-Foo", "zab")
+					ctx.SetPipelineError(heimdall.NewAuthenticationChallengeError(`Basic realm="Please authenticate"`))
+				}).Return(nil, nil).Once()
+			},
+			assertResponse: func(t *testing.T, err error, response *envoy_auth.CheckResponse) {
+				t.Helper()
+
+				require.NoError(t, err)
+				assert.Equal(t, int32(codes.Unauthenticated), response.GetStatus().GetCode())
+
+				deniedResponse := response.GetDeniedResponse()
+				require.NotNil(t, deniedResponse)
+				assert.Equal(t, typev3.StatusCode(http.StatusUnauthorized), deniedResponse.GetStatus().GetCode())
+				assert.Empty(t, deniedResponse.GetBody())
+				require.Len(t, deniedResponse.GetHeaders(), 1)
+				header := deniedResponse.GetHeaders()[0].GetHeader()
+				require.NotNil(t, header)
+				assert.Equal(t, "WWW-Authenticate", header.GetKey())
+				assert.Equal(t, `Basic realm="Please authenticate"`, header.GetValue())
+				assert.Nil(t, response.GetOkResponse())
+			},
+		},
 		"rule execution fails with authorization error": {
 			host: "heimdall.local",
 			path: "/test",
