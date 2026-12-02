@@ -156,6 +156,39 @@ func TestHandleDecisionEndpointRequest(t *testing.T) {
 				assert.Empty(t, data)
 			},
 		},
+		"rule execution fails with authentication challenge": {
+			createRequest: func(t *testing.T, host string) *http.Request {
+				t.Helper()
+
+				req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, "http://"+host+"/", nil)
+				require.NoError(t, err)
+
+				return req
+			},
+			configureMocks: func(t *testing.T, exec *mocks4.ExecutorMock) {
+				t.Helper()
+
+				exec.EXPECT().Execute(mock.Anything).Run(func(ctx heimdall.RequestContext) {
+					ctx.AddHeaderForUpstream("X-Foo-Bar", "baz")
+					ctx.AddCookieForUpstream("X-Bar-Foo", "zab")
+					ctx.SetPipelineError(heimdall.NewAuthenticationChallengeError(`Basic realm="Please authenticate"`))
+				}).Return(nil, nil).Once()
+			},
+			assertResponse: func(t *testing.T, err error, response *http.Response) {
+				t.Helper()
+
+				require.NoError(t, err)
+				assert.Equal(t, http.StatusUnauthorized, response.StatusCode)
+				assert.Equal(t, []string{`Basic realm="Please authenticate"`}, response.Header.Values("WWW-Authenticate"))
+				assert.NotContains(t, response.Header, "X-Foo-Bar")
+				assert.NotContains(t, response.Header, "Cookie")
+				assert.NotContains(t, response.Header, "Set-Cookie")
+
+				data, err := io.ReadAll(response.Body)
+				require.NoError(t, err)
+				assert.Empty(t, data)
+			},
+		},
 		"rule execution fails with authorization error": {
 			createRequest: func(t *testing.T, host string) *http.Request {
 				t.Helper()
