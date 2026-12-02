@@ -143,11 +143,12 @@ func (r *RequestContext) Init(ctx context.Context, req *envoy_auth.CheckRequest)
 	r.reqRawBody = httpReq.GetRawBody()
 	r.hmdlReq.Method = httpReq.GetMethod()
 	r.hmdlReq.URL.URL = url.URL{
-		Scheme:   httpReq.GetScheme(),
-		Host:     strings.ToLower(httpReq.GetHost()),
-		RawPath:  parsed.RawPath,
-		Path:     parsed.Path,
-		RawQuery: parsed.RawQuery,
+		Scheme:     httpReq.GetScheme(),
+		Host:       strings.ToLower(httpReq.GetHost()),
+		RawPath:    parsed.RawPath,
+		Path:       parsed.Path,
+		RawQuery:   parsed.RawQuery,
+		ForceQuery: parsed.ForceQuery,
 	}
 
 	r.reqHeaders["Host"] = r.hmdlReq.URL.Host

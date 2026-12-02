@@ -132,6 +132,53 @@ func TestExtractURL(t *testing.T) {
 				assert.Equal(t, "foo=bar", extracted.RawQuery)
 			},
 		},
+		"request URL with empty query retains ForceQuery": {
+			configureRequest: func(t *testing.T, req *http.Request) {
+				t.Helper()
+
+				req.URL.ForceQuery = true
+			},
+			assert: func(t *testing.T, extracted url.URL, _ bool, err error) {
+				t.Helper()
+
+				require.NoError(t, err)
+				assert.Empty(t, extracted.RawQuery)
+				assert.True(t, extracted.ForceQuery)
+				assert.Equal(t, "http://heimdall.test.local/test%2Ffoo/bar/%5Bval%5D?", extracted.String())
+			},
+		},
+		"X-Forwarded-Uri with empty query retains ForceQuery": {
+			configureRequest: func(t *testing.T, req *http.Request) {
+				t.Helper()
+
+				req.Header.Set("X-Forwarded-Uri", "/admin?")
+				req.URL.RawQuery = "internal=true"
+			},
+			assert: func(t *testing.T, extracted url.URL, _ bool, err error) {
+				t.Helper()
+
+				require.NoError(t, err)
+				assert.Empty(t, extracted.RawQuery)
+				assert.True(t, extracted.ForceQuery)
+				assert.Equal(t, "http://heimdall.test.local/admin?", extracted.String())
+			},
+		},
+		"X-Forwarded-Uri without query does not inherit ForceQuery": {
+			configureRequest: func(t *testing.T, req *http.Request) {
+				t.Helper()
+
+				req.Header.Set("X-Forwarded-Uri", "/admin")
+				req.URL.ForceQuery = true
+			},
+			assert: func(t *testing.T, extracted url.URL, _ bool, err error) {
+				t.Helper()
+
+				require.NoError(t, err)
+				assert.Empty(t, extracted.RawQuery)
+				assert.False(t, extracted.ForceQuery)
+				assert.Equal(t, "http://heimdall.test.local/admin", extracted.String())
+			},
+		},
 		"request query is ignored for X-Forwarded-Uri without query": {
 			configureRequest: func(t *testing.T, req *http.Request) {
 				t.Helper()

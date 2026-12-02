@@ -28,11 +28,12 @@ type Backend struct {
 
 func (b *Backend) CreateURL(value *url.URL) *url.URL {
 	upstreamURL := &url.URL{
-		Scheme:   value.Scheme,
-		Host:     b.Host,
-		Path:     value.Path,
-		RawPath:  value.RawPath,
-		RawQuery: value.RawQuery,
+		Scheme:     value.Scheme,
+		Host:       b.Host,
+		Path:       value.Path,
+		RawPath:    value.RawPath,
+		RawQuery:   value.RawQuery,
+		ForceQuery: value.ForceQuery,
 	}
 
 	if b.URLRewriter != nil {

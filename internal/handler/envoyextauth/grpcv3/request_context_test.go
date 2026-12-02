@@ -114,7 +114,14 @@ func TestRequestContextURL(t *testing.T) {
 		rawPath         string
 		rawQuery        string
 		hasEncodedSlash bool
+		forceQuery      bool
 	}{
+		"explicitly empty query": {
+			requestPath: "/test?",
+			path:        "/test",
+			rawPath:     "/test",
+			forceQuery:  true,
+		},
 		"regular path": {
 			requestPath: "/test/baz?bar=moo%23foobar",
 			path:        "/test/baz",
@@ -202,6 +209,7 @@ func TestRequestContextURL(t *testing.T) {
 			assert.Equal(t, tc.rawPath, ctx.Request().URL.RawPath)
 			assert.Equal(t, tc.rawPath, ctx.Request().URL.EscapedPath())
 			assert.Equal(t, tc.rawQuery, ctx.Request().URL.RawQuery)
+			assert.Equal(t, tc.forceQuery, ctx.Request().URL.ForceQuery)
 			assert.Equal(t, tc.hasEncodedSlash, ctx.OriginalPathContainsEncodedSlash())
 		})
 	}

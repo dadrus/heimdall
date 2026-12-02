@@ -37,6 +37,16 @@ func TestBackendCreateURL(t *testing.T) {
 			original: "http://foo.bar/foo/bar?baz=bar&bar=foo&foo=baz",
 			expected: "https://bar.foo/foo/bar?baz=bar&bar=foo&foo=baz",
 		},
+		"preserve explicit empty query": {
+			backend:  &Backend{Host: "bar.foo"},
+			original: "http://foo.bar/foo?",
+			expected: "http://bar.foo/foo?",
+		},
+		"preserve explicit empty query with scheme rewrite": {
+			backend:  &Backend{Host: "bar.foo", URLRewriter: &URLRewriter{Scheme: "https"}},
+			original: "http://foo.bar/foo?",
+			expected: "https://bar.foo/foo?",
+		},
 		"set host only": {
 			backend:  &Backend{Host: "bar.foo"},
 			original: "http://foo.bar/foo/bar?baz=bar&bar=foo&foo=baz",
