@@ -17,6 +17,7 @@
 package errorhandlers
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/rs/zerolog/log"
@@ -230,21 +231,23 @@ func TestWWWAuthenticateErrorHandlerExecute(t *testing.T) {
 			config:        []byte(`realm: 'The "admin" zone'`),
 			wantChallenge: `Basic realm="The \"admin\" zone"`,
 		},
+		"with backslash in realm": {
+			config:        []byte(`realm: 'domain\user'`),
+			wantChallenge: `Basic realm="domain\\user"`,
+		},
 	} {
 		t.Run(uc, func(t *testing.T) {
 			// GIVEN
 			conf, err := testsupport.DecodeTestConfig(tc.config)
 			require.NoError(t, err)
 
+			var pipelineErr error
+
 			mctx := mocks.NewRequestContextMock(t)
 			mctx.EXPECT().Context().Return(t.Context())
-			mctx.EXPECT().SetPipelineError(mock.MatchedBy(func(err error) bool {
-				var challengeErr interface{ Challenge() string }
-
-				return assert.ErrorIs(t, err, heimdall.ErrAuthentication) &&
-					assert.ErrorAs(t, err, &challengeErr) &&
-					assert.Equal(t, tc.wantChallenge, challengeErr.Challenge())
-			}))
+			mctx.EXPECT().SetPipelineError(mock.Anything).Run(func(err error) {
+				pipelineErr = err
+			}).Once()
 
 			validator, err := validation.NewValidator()
 			require.NoError(t, err)
@@ -261,6 +264,10 @@ func TestWWWAuthenticateErrorHandlerExecute(t *testing.T) {
 
 			// THEN
 			require.NoError(t, execErr)
+
+			challengeErr, ok := errors.AsType[*heimdall.AuthenticationChallengeError](pipelineErr)
+			require.True(t, ok)
+			assert.Equal(t, tc.wantChallenge, challengeErr.Challenge())
 		})
 	}
 }
