@@ -17,6 +17,8 @@
 package heimdall
 
 import (
+	"encoding/json"
+	"encoding/xml"
 	"errors"
 	"reflect"
 )
@@ -55,3 +57,11 @@ func NewAuthenticationChallengeError(challenge string) error {
 func (e *AuthenticationChallengeError) Error() string     { return ErrAuthentication.Error() }
 func (e *AuthenticationChallengeError) Unwrap() error     { return ErrAuthentication }
 func (e *AuthenticationChallengeError) Challenge() string { return e.challenge }
+
+func (e *AuthenticationChallengeError) MarshalJSON() ([]byte, error) {
+	return json.Marshal(e.Unwrap())
+}
+
+func (e *AuthenticationChallengeError) MarshalXML(encoder *xml.Encoder, _ xml.StartElement) error {
+	return encoder.Encode(e.Unwrap())
+}
