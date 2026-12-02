@@ -17,6 +17,8 @@
 package errorhandlers
 
 import (
+	"strconv"
+
 	"github.com/rs/zerolog"
 
 	"github.com/dadrus/heimdall/internal/app"
@@ -85,8 +87,9 @@ func (eh *wwwAuthenticateErrorHandler) Execute(ctx heimdall.RequestContext, _ er
 		Str("_id", eh.id).
 		Msg("Executing error handler")
 
-	ctx.AddHeaderForUpstream("WWW-Authenticate", "Basic realm="+eh.realm)
-	ctx.SetPipelineError(heimdall.ErrAuthentication)
+	ctx.SetPipelineError(heimdall.NewAuthenticationChallengeError(
+		"Basic realm=" + strconv.Quote(eh.realm),
+	))
 
 	return nil
 }

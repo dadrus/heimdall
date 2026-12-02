@@ -256,6 +256,46 @@ func TestProxyService(t *testing.T) {
 				assert.Empty(t, data)
 			},
 		},
+		"rule execution fails with authentication challenge": {
+			createRequest: func(t *testing.T, host string) *http.Request {
+				t.Helper()
+
+				req, err := http.NewRequestWithContext(
+					t.Context(),
+					http.MethodPost,
+					fmt.Sprintf("http://%s/foobar", host),
+					nil,
+				)
+				require.NoError(t, err)
+
+				return req
+			},
+			configureMocks: func(t *testing.T, exec *mocks4.ExecutorMock, _ *url.URL) {
+				t.Helper()
+
+				exec.EXPECT().Execute(mock.Anything).Run(func(ctx heimdall.RequestContext) {
+					ctx.AddHeaderForUpstream("X-Foo-Bar", "baz")
+					ctx.AddCookieForUpstream("X-Bar-Foo", "zab")
+					ctx.SetPipelineError(heimdall.NewAuthenticationChallengeError(`Basic realm="Please authenticate"`))
+				}).Return(nil, nil).Once()
+			},
+			assertResponse: func(t *testing.T, err error, upstreamCalled bool, resp *http.Response) {
+				t.Helper()
+
+				require.False(t, upstreamCalled)
+
+				require.NoError(t, err)
+				assert.Equal(t, http.StatusUnauthorized, resp.StatusCode)
+				assert.Equal(t, []string{`Basic realm="Please authenticate"`}, resp.Header.Values("WWW-Authenticate"))
+				assert.NotContains(t, resp.Header, "X-Foo-Bar")
+				assert.NotContains(t, resp.Header, "Cookie")
+				assert.NotContains(t, resp.Header, "Set-Cookie")
+
+				data, err := io.ReadAll(resp.Body)
+				require.NoError(t, err)
+				assert.Empty(t, data)
+			},
+		},
 		"rule execution fails with pipeline authorization error": {
 			createRequest: func(t *testing.T, host string) *http.Request {
 				t.Helper()

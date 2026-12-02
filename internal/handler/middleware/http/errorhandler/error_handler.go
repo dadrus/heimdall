@@ -51,6 +51,10 @@ func (h *errorHandler) HandleError(rw http.ResponseWriter, req *http.Request, er
 
 	switch {
 	case errors.Is(err, heimdall.ErrAuthentication):
+		if challengeErr, ok := errors.AsType[*heimdall.AuthenticationChallengeError](err); ok {
+			rw.Header().Set("WWW-Authenticate", challengeErr.Challenge())
+		}
+
 		h.onAuthenticationError(rw, req, err)
 	case errors.Is(err, heimdall.ErrAuthorization):
 		h.onAuthorizationError(rw, req, err)

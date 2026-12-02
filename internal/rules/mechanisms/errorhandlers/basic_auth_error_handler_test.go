@@ -17,7 +17,7 @@
 package errorhandlers
 
 import (
-	"strings"
+	"errors"
 	"testing"
 
 	"github.com/rs/zerolog/log"
@@ -217,53 +217,23 @@ func TestWWWAuthenticateErrorHandlerExecute(t *testing.T) {
 	t.Parallel()
 
 	for uc, tc := range map[string]struct {
-		config           []byte
-		error            error
-		configureContext func(t *testing.T, ctx *mocks.RequestContextMock)
-		assert           func(t *testing.T, err error)
+		config        []byte
+		wantChallenge string
 	}{
 		"with default realm": {
-			error: heimdall.ErrAuthentication,
-			configureContext: func(t *testing.T, ctx *mocks.RequestContextMock) {
-				t.Helper()
-
-				ctx.EXPECT().SetPipelineError(heimdall.ErrAuthentication)
-				ctx.EXPECT().AddHeaderForUpstream("WWW-Authenticate",
-					mock.MatchedBy(func(val string) bool {
-						assert.True(t, strings.HasPrefix(val, "Basic "))
-						realm := strings.TrimLeft(val, "Basic ")
-						assert.Equal(t, "realm=Please authenticate", realm)
-
-						return true
-					}))
-			},
-			assert: func(t *testing.T, err error) {
-				t.Helper()
-
-				require.NoError(t, err)
-			},
+			wantChallenge: `Basic realm="Please authenticate"`,
 		},
 		"with custom realm": {
-			config: []byte(`realm: "Your password please"`),
-			error:  heimdall.ErrAuthentication,
-			configureContext: func(t *testing.T, ctx *mocks.RequestContextMock) {
-				t.Helper()
-
-				ctx.EXPECT().SetPipelineError(heimdall.ErrAuthentication)
-				ctx.EXPECT().AddHeaderForUpstream("WWW-Authenticate",
-					mock.MatchedBy(func(val string) bool {
-						assert.True(t, strings.HasPrefix(val, "Basic "))
-						realm := strings.TrimLeft(val, "Basic ")
-						assert.Equal(t, "realm=Your password please", realm)
-
-						return true
-					}))
-			},
-			assert: func(t *testing.T, err error) {
-				t.Helper()
-
-				require.NoError(t, err)
-			},
+			config:        []byte(`realm: "Your password please"`),
+			wantChallenge: `Basic realm="Your password please"`,
+		},
+		"with quotes in realm": {
+			config:        []byte(`realm: 'The "admin" zone'`),
+			wantChallenge: `Basic realm="The \"admin\" zone"`,
+		},
+		"with backslash in realm": {
+			config:        []byte(`realm: 'domain\user'`),
+			wantChallenge: `Basic realm="domain\\user"`,
 		},
 	} {
 		t.Run(uc, func(t *testing.T) {
@@ -271,10 +241,13 @@ func TestWWWAuthenticateErrorHandlerExecute(t *testing.T) {
 			conf, err := testsupport.DecodeTestConfig(tc.config)
 			require.NoError(t, err)
 
+			var pipelineErr error
+
 			mctx := mocks.NewRequestContextMock(t)
 			mctx.EXPECT().Context().Return(t.Context())
-
-			tc.configureContext(t, mctx)
+			mctx.EXPECT().SetPipelineError(mock.Anything).Run(func(err error) {
+				pipelineErr = err
+			}).Once()
 
 			validator, err := validation.NewValidator()
 			require.NoError(t, err)
@@ -287,10 +260,14 @@ func TestWWWAuthenticateErrorHandlerExecute(t *testing.T) {
 			require.NoError(t, err)
 
 			// WHEN
-			execErr := errorHandler.Execute(mctx, tc.error)
+			execErr := errorHandler.Execute(mctx, heimdall.ErrAuthentication)
 
 			// THEN
-			tc.assert(t, execErr)
+			require.NoError(t, execErr)
+
+			challengeErr, ok := errors.AsType[*heimdall.AuthenticationChallengeError](pipelineErr)
+			require.True(t, ok)
+			assert.Equal(t, tc.wantChallenge, challengeErr.Challenge())
 		})
 	}
 }

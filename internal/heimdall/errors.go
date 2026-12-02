@@ -17,6 +17,8 @@
 package heimdall
 
 import (
+	"encoding/json"
+	"encoding/xml"
 	"errors"
 	"reflect"
 )
@@ -41,3 +43,25 @@ type RedirectError struct {
 func (e *RedirectError) Error() string { return e.Message }
 
 func (e *RedirectError) Is(target error) bool { return reflect.TypeOf(e) == reflect.TypeOf(target) }
+
+// AuthenticationChallengeError carries a WWW-Authenticate challenge with an authentication error.
+type AuthenticationChallengeError struct {
+	challenge string
+}
+
+// NewAuthenticationChallengeError creates an authentication error with a challenge to include in a denial response.
+func NewAuthenticationChallengeError(challenge string) error {
+	return &AuthenticationChallengeError{challenge: challenge}
+}
+
+func (e *AuthenticationChallengeError) Error() string     { return ErrAuthentication.Error() }
+func (e *AuthenticationChallengeError) Unwrap() error     { return ErrAuthentication }
+func (e *AuthenticationChallengeError) Challenge() string { return e.challenge }
+
+func (e *AuthenticationChallengeError) MarshalJSON() ([]byte, error) {
+	return json.Marshal(e.Unwrap())
+}
+
+func (e *AuthenticationChallengeError) MarshalXML(encoder *xml.Encoder, _ xml.StartElement) error {
+	return encoder.Encode(e.Unwrap())
+}
