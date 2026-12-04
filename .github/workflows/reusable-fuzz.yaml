@@ -108,7 +108,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/corpora/coverage" "$RUNNER_TEMP/error"
       - name: Decrypt error corpus
         if: steps.restore.outputs.found_artifact == 'true'
-        uses: ./.github/actions/symmetric-encryption
+        uses: $/.github/actions/symmetric-encryption
         with:
           operation: decrypt
           source: ${{ runner.temp }}/corpora/error.tar.gz.gpg
@@ -139,14 +139,14 @@ jobs:
           mv "$COVERAGE" "$RUNNER_TEMP/snapshot/coverage"
           tar -czf "$RUNNER_TEMP/error.tar.gz" -C "$ERROR" .
       - name: Encrypt error corpus
-        uses: ./.github/actions/symmetric-encryption
+        uses: $/.github/actions/symmetric-encryption
         with:
           operation: encrypt
           source: ${{ runner.temp }}/error.tar.gz
           destination: ${{ runner.temp }}/snapshot/error.tar.gz.gpg
           passphrase: ${{ secrets.FUZZ_CORPUS_KEY }}
       - name: Encrypt SARIF report
-        uses: ./.github/actions/symmetric-encryption
+        uses: $/.github/actions/symmetric-encryption
         with:
           operation: encrypt
           source: ${{ steps.fuzz.outputs.results-file }}
@@ -189,7 +189,7 @@ jobs:
           name: sarif-${{ steps.artifact.outputs.id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/report
       - name: Decrypt report
-        uses: ./.github/actions/symmetric-encryption
+        uses: $/.github/actions/symmetric-encryption
         with:
           operation: decrypt
           source: ${{ runner.temp }}/report/results.sarif.gpg
