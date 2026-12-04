@@ -20,8 +20,10 @@ import (
 	"bytes"
 	"errors"
 	"io"
+	"maps"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -381,4 +383,102 @@ func TestRequestContextReset(t *testing.T) {
 	plain := httptest.NewRequestWithContext(t.Context(), http.MethodHead, "https://foo.bar/plain", nil)
 	require.NoError(t, ctx.Init(plain))
 	assert.False(t, ctx.OriginalPathContainsEncodedSlash())
+}
+
+func TestMergeUpstreamCookies(t *testing.T) {
+	t.Parallel()
+
+	for uc, tc := range map[string]struct {
+		original  []string
+		overlay   []string
+		mutations map[string]string
+		expected  string
+		err       error
+	}{
+		"no mutations leave the original and the overlay untouched": {
+			original: []string{"malformed"},
+			overlay:  []string{"also-malformed"},
+		},
+		"no incoming cookies": {
+			mutations: map[string]string{"session": "new", "empty": ""},
+			expected:  "empty=; session=new",
+		},
+		"replace all matching cookies across header fields and preserve others": {
+			original:  []string{`session=old; keep="value"; keep=another`, `session=older; Session=case-sensitive; empty=`},
+			mutations: map[string]string{"session": "new", "new-cookie": "value"},
+			expected:  `keep="value"; keep=another; Session=case-sensitive; empty=; new-cookie=value; session=new`,
+		},
+		"mutate the overlay instead of the original header": {
+			original:  []string{"malformed"},
+			overlay:   []string{"session=old; keep=overlay", "session=older"},
+			mutations: map[string]string{"session": "new"},
+			expected:  "keep=overlay; session=new",
+		},
+		"explicitly empty Cookie header": {
+			original:  []string{""},
+			mutations: map[string]string{"session": "new"},
+			err:       heimdall.ErrArgument,
+		},
+		"malformed original header does not result in a partial merge": {
+			original:  []string{"session=old", `other="unterminated`},
+			mutations: map[string]string{"session": "new"},
+			err:       heimdall.ErrArgument,
+		},
+		"malformed overlay does not fall back to the original header": {
+			original:  []string{"session=old"},
+			overlay:   []string{"session=older; malformed"},
+			mutations: map[string]string{"session": "new"},
+			err:       heimdall.ErrInternal,
+		},
+		"explicitly empty overlay is not ignored": {
+			original:  []string{"session=old"},
+			overlay:   []string{""},
+			mutations: map[string]string{"session": "new"},
+			err:       heimdall.ErrInternal,
+		},
+		"invalid cookie name": {
+			mutations: map[string]string{"bad name": "value"},
+			err:       heimdall.ErrInternal,
+		},
+		"invalid value does not publish other valid mutations": {
+			overlay:   []string{"session=old; keep=one"},
+			mutations: map[string]string{"session": "new", "z-invalid": "bad;value"},
+			err:       heimdall.ErrInternal,
+		},
+		"cookie serialization preserves the value and handles quoting": {
+			original:  []string{`keep="value"`},
+			mutations: map[string]string{"session": "new value", "comma": "a,b"},
+			expected:  `keep="value"; comma="a,b"; session="new value"`,
+		},
+	} {
+		t.Run(uc, func(t *testing.T) {
+			// GIVEN
+			headers := http.Header{"X-Other": {"keep"}}
+			if tc.overlay != nil {
+				headers["Cookie"] = slices.Clone(tc.overlay)
+			}
+
+			expected := headers.Clone()
+			if tc.expected != "" {
+				expected.Set("Cookie", tc.expected)
+			}
+
+			original := slices.Clone(tc.original)
+			mutations := maps.Clone(tc.mutations)
+
+			// WHEN
+			err := MergeUpstreamCookies(original, headers, mutations)
+
+			// THEN
+			if tc.err != nil {
+				require.ErrorIs(t, err, tc.err)
+			} else {
+				require.NoError(t, err)
+			}
+
+			assert.Equal(t, expected, headers)
+			assert.Equal(t, tc.original, original)
+			assert.Equal(t, tc.mutations, mutations)
+		})
+	}
 }

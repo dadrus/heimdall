@@ -20,13 +20,16 @@ import (
 	"bytes"
 	"context"
 	"io"
+	"maps"
 	"net/http"
 	"net/textproto"
 	"net/url"
+	"slices"
 	"strings"
 
 	"github.com/dadrus/heimdall/internal/heimdall"
 	"github.com/dadrus/heimdall/internal/rules/mechanisms/contenttype"
+	"github.com/dadrus/heimdall/internal/x/errorchain"
 	"github.com/dadrus/heimdall/internal/x/httpx"
 )
 
@@ -178,6 +181,76 @@ func (r *RequestContext) SetPipelineError(err error)              { r.err = err 
 func (r *RequestContext) PipelineError() error                    { return r.err }
 func (r *RequestContext) Outputs() map[string]any                 { return r.outputs }
 func (r *RequestContext) Results() heimdall.Results               { return r.results }
+
+func (r *RequestContext) MergeUpstreamCookies() error {
+	if len(r.upstreamCookies) == 0 {
+		return nil
+	}
+
+	values := r.req.Header.Values("Cookie")
+	// Do not reintroduce a hop-by-hop Cookie header removed by the HTTP proxy.
+	for _, connection := range r.req.Header.Values("Connection") {
+		for name := range strings.SplitSeq(connection, ",") {
+			if strings.EqualFold(textproto.TrimString(name), "Cookie") {
+				values = nil
+			}
+		}
+	}
+
+	return MergeUpstreamCookies(values, r.upstreamHeaders, r.upstreamCookies)
+}
+
+// MergeUpstreamCookies replaces cookies by name while preserving all other cookies.
+// A pending Cookie header mutation takes precedence over the incoming header.
+// The upstream headers are only changed after the complete merge succeeds.
+func MergeUpstreamCookies(original []string, headers http.Header, mutations map[string]string) error {
+	if len(mutations) == 0 {
+		return nil
+	}
+
+	values := original
+	parseError := heimdall.ErrArgument
+	if overlay, ok := headers["Cookie"]; ok {
+		values = overlay
+		parseError = heimdall.ErrInternal
+	}
+
+	var cookies []*http.Cookie
+	if len(values) != 0 {
+		var err error
+
+		cookies, err = http.ParseCookie(strings.Join(values, "; "))
+		if err != nil {
+			return errorchain.NewWithMessage(
+				parseError,
+				"failed to parse Cookie header",
+			).CausedBy(err)
+		}
+	}
+
+	parts := make([]string, 0, len(cookies)+len(mutations))
+	for _, cookie := range cookies {
+		if _, replaced := mutations[cookie.Name]; !replaced {
+			parts = append(parts, cookie.String())
+		}
+	}
+
+	for _, name := range slices.Sorted(maps.Keys(mutations)) {
+		cookie := &http.Cookie{Name: name, Value: mutations[name]} //nolint:gosec
+		if err := cookie.Valid(); err != nil {
+			return errorchain.NewWithMessage(
+				heimdall.ErrInternal,
+				"failed to serialize upstream cookie",
+			).CausedBy(err)
+		}
+
+		parts = append(parts, cookie.String())
+	}
+
+	headers.Set("Cookie", strings.Join(parts, "; "))
+
+	return nil
+}
 
 func requestClientIPs(ips []string, req *http.Request) []string {
 	res, _ := httpx.IPsFromForwarded(ips, req.Header.Values("Forwarded"))
