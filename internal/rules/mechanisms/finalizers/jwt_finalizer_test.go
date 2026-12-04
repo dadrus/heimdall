@@ -41,6 +41,8 @@ import (
 	mocks3 "github.com/dadrus/heimdall/internal/keyholder/mocks"
 	mocks4 "github.com/dadrus/heimdall/internal/otel/metrics/certificate/mocks"
 	"github.com/dadrus/heimdall/internal/rules/mechanisms/subject"
+	"github.com/dadrus/heimdall/internal/rules/mechanisms/template"
+	"github.com/dadrus/heimdall/internal/rules/mechanisms/values"
 	"github.com/dadrus/heimdall/internal/validation"
 	mocks2 "github.com/dadrus/heimdall/internal/watcher/mocks"
 	"github.com/dadrus/heimdall/internal/x"
@@ -752,7 +754,7 @@ foo: bar
 	}
 }
 
-func TestJWTFinalizerCacheKeyIncludesResultHeaders(t *testing.T) {
+func TestJWTFinalizerCalculateCacheKey(t *testing.T) {
 	t.Parallel()
 
 	finalizer := &jwtFinalizer{
@@ -762,25 +764,62 @@ func TestJWTFinalizerCacheKeyIncludesResultHeaders(t *testing.T) {
 		},
 	}
 	sub := &subject.Subject{ID: "foo", Attributes: map[string]any{"baz": "bar"}}
-	firstCtx := heimdallmocks.NewRequestContextMock(t)
-	firstCtx.EXPECT().Results().Return(heimdall.Results{
-		"remote": heimdall.NewResultWithHeaders(
-			map[string]any{"foo": "bar"},
-			http.Header{"X-Tenant-ID": []string{"tenant-a"}},
-		),
-	})
-	firstKey := finalizer.calculateCacheKey(firstCtx, sub)
 
-	secondCtx := heimdallmocks.NewRequestContextMock(t)
-	secondCtx.EXPECT().Results().Return(heimdall.Results{
-		"remote": heimdall.NewResultWithHeaders(
-			map[string]any{"foo": "bar"},
-			http.Header{"X-Tenant-ID": []string{"tenant-b"}},
-		),
-	})
-	secondKey := finalizer.calculateCacheKey(secondCtx, sub)
+	t.Run("different result headers produce different keys", func(t *testing.T) {
+		firstCtx := heimdallmocks.NewRequestContextMock(t)
+		firstCtx.EXPECT().Results().Return(heimdall.Results{
+			"remote": heimdall.NewResultWithHeaders(
+				map[string]any{"foo": "bar"},
+				http.Header{"X-Tenant-ID": []string{"tenant-a"}},
+			),
+		})
+		firstKey := finalizer.calculateCacheKey(firstCtx, sub)
 
-	assert.NotEqual(t, firstKey, secondKey)
+		secondCtx := heimdallmocks.NewRequestContextMock(t)
+		secondCtx.EXPECT().Results().Return(heimdall.Results{
+			"remote": heimdall.NewResultWithHeaders(
+				map[string]any{"foo": "bar"},
+				http.Header{"X-Tenant-ID": []string{"tenant-b"}},
+			),
+		})
+		secondKey := finalizer.calculateCacheKey(secondCtx, sub)
+
+		assert.NotEqual(t, firstKey, secondKey)
+	})
+
+	t.Run("values produce deterministic keys", func(t *testing.T) {
+		// GIVEN
+		id, err := template.New("{{ .Subject.ID }}")
+		require.NoError(t, err)
+
+		attr, err := template.New("{{ .Subject.Attributes.baz }}")
+		require.NoError(t, err)
+
+		first := *finalizer
+		first.v = values.Values{"id": id, "attr": attr}
+
+		second := *finalizer
+		second.v = values.Values{"attr": attr, "id": id}
+
+		ctx := heimdallmocks.NewRequestContextMock(t)
+		ctx.EXPECT().Results().Return(nil)
+
+		// WHEN
+		key := first.calculateCacheKey(ctx, sub)
+
+		// THEN
+		for range 128 {
+			require.Equal(t, key, first.calculateCacheKey(ctx, sub))
+			require.Equal(t, key, second.calculateCacheKey(ctx, sub))
+		}
+
+		// WHEN a configured template changes
+		second.v["attr"], err = template.New("different value")
+		require.NoError(t, err)
+
+		// THEN
+		assert.NotEqual(t, key, second.calculateCacheKey(ctx, sub))
+	})
 }
 
 func TestJWTFinalizerExecute(t *testing.T) {

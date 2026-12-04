@@ -21,6 +21,8 @@ import (
 	"crypto/x509"
 	"encoding/binary"
 	"encoding/hex"
+	"maps"
+	"slices"
 	"time"
 
 	"github.com/goccy/go-json"
@@ -291,9 +293,9 @@ func (f *jwtFinalizer) calculateCacheKey(ctx heimdall.RequestContext, sub *subje
 	hash.Write(ttlBytes[:])
 	hash.Write(sub.Hash())
 
-	for key, val := range f.v {
+	for _, key := range slices.Sorted(maps.Keys(f.v)) {
 		hash.Write(stringx.ToBytes(key))
-		hash.Write(val.Hash())
+		hash.Write(f.v[key].Hash())
 	}
 
 	if outputs := ctx.Results(); len(outputs) != 0 {
