@@ -21,7 +21,6 @@ import (
 	"errors"
 	"net"
 	"net/http"
-	"strings"
 	"testing"
 
 	corev3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
@@ -286,6 +285,7 @@ func TestRequestContextFinalize(t *testing.T) {
 	}
 
 	for uc, tc := range map[string]struct {
+		cookie        string
 		updateContext func(t *testing.T, ctx heimdall.RequestContext)
 		assert        func(t *testing.T, err error, response *envoy_auth.CheckResponse)
 	}{
@@ -349,7 +349,7 @@ func TestRequestContextFinalize(t *testing.T) {
 			updateContext: func(t *testing.T, ctx heimdall.RequestContext) {
 				t.Helper()
 
-				ctx.AddCookieForUpstream("some-cookie", "value-1")
+				ctx.AddCookieForUpstream("foo", "value-1")
 				ctx.AddCookieForUpstream("some-other-cookie", "value-2")
 			},
 			assert: func(t *testing.T, err error, response *envoy_auth.CheckResponse) {
@@ -366,10 +366,8 @@ func TestRequestContextFinalize(t *testing.T) {
 				require.Len(t, okResponse.GetHeaders(), 1)
 				assert.Equal(t, "Cookie", okResponse.GetHeaders()[0].GetHeader().GetKey())
 
-				values := strings.Split(okResponse.GetHeaders()[0].GetHeader().GetValue(), ";")
-				assert.Len(t, values, 2)
-				assert.Contains(t, okResponse.GetHeaders()[0].GetHeader().GetValue(), "some-cookie=value-1")
-				assert.Contains(t, okResponse.GetHeaders()[0].GetHeader().GetValue(), "some-other-cookie=value-2")
+				assert.Equal(t, "bar=foo; foo=value-1; some-other-cookie=value-2",
+					okResponse.GetHeaders()[0].GetHeader().GetValue())
 			},
 		},
 		"successful with multiple header and cookie": {
@@ -398,7 +396,22 @@ func TestRequestContextFinalize(t *testing.T) {
 
 				header = findHeader(okResponse.GetHeaders(), "Cookie")
 				require.NotNil(t, header)
-				assert.Equal(t, "some-cookie=value-1", header.GetValue())
+				assert.Equal(t, "bar=foo; foo=baz; some-cookie=value-1", header.GetValue())
+			},
+		},
+		"malformed input cookies prevent successful decision": {
+			cookie: "valid=one; malformed",
+			updateContext: func(t *testing.T, ctx heimdall.RequestContext) {
+				t.Helper()
+
+				ctx.AddHeaderForUpstream("x-for-upstream", "some-value")
+				ctx.AddCookieForUpstream("some-cookie", "value-1")
+			},
+			assert: func(t *testing.T, err error, response *envoy_auth.CheckResponse) {
+				t.Helper()
+
+				require.ErrorIs(t, err, heimdall.ErrArgument)
+				require.Nil(t, response)
 			},
 		},
 		"erroneous with header and cookie": {
@@ -436,6 +449,11 @@ func TestRequestContextFinalize(t *testing.T) {
 					"content-type": "application/x-www-form-urlencoded",
 				},
 			}
+
+			if tc.cookie != "" {
+				httpReq.Headers["cookie"] = tc.cookie
+			}
+
 			checkReq := &envoy_auth.CheckRequest{
 				Attributes: &envoy_auth.AttributeContext{
 					Request: &envoy_auth.AttributeContext_Request{

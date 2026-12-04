@@ -26,15 +26,17 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/dadrus/heimdall/internal/handler/requestcontext"
+	"github.com/dadrus/heimdall/internal/heimdall"
 )
 
 func TestRequestContextFinalize(t *testing.T) {
 	t.Parallel()
 
 	for uc, tc := range map[string]struct {
-		code   int
-		setup  func(t *testing.T, rc requestcontext.Context)
-		assert func(t *testing.T, err error, rec *httptest.ResponseRecorder)
+		code    int
+		headers http.Header
+		setup   func(t *testing.T, rc requestcontext.Context)
+		assert  func(t *testing.T, err error, rec *httptest.ResponseRecorder)
 	}{
 		"finalize returns error": {
 			setup: func(t *testing.T, rc requestcontext.Context) {
@@ -49,7 +51,8 @@ func TestRequestContextFinalize(t *testing.T) {
 			},
 		},
 		"only response code is set": {
-			code: http.StatusNoContent,
+			code:    http.StatusNoContent,
+			headers: http.Header{"Cookie": {"malformed"}},
 			setup: func(t *testing.T, _ requestcontext.Context) {
 				t.Helper()
 			},
@@ -101,7 +104,8 @@ func TestRequestContextFinalize(t *testing.T) {
 			},
 		},
 		"response code and single cookie are set": {
-			code: http.StatusAccepted,
+			code:    http.StatusAccepted,
+			headers: http.Header{"Cookie": {"x-foo=old; keep=one", "x-foo=older; keep=two"}},
 			setup: func(t *testing.T, rc requestcontext.Context) {
 				t.Helper()
 
@@ -113,7 +117,8 @@ func TestRequestContextFinalize(t *testing.T) {
 				require.NoError(t, err)
 
 				assert.Len(t, rec.Header(), 1)
-				assert.Equal(t, "x-foo=bar", rec.Header().Get("Set-Cookie"))
+				assert.Equal(t, []string{"keep=one; keep=two; x-foo=bar"}, rec.Header().Values("Cookie"))
+				assert.NotContains(t, rec.Header(), "Set-Cookie")
 				assert.Equal(t, http.StatusAccepted, rec.Code)
 			},
 		},
@@ -134,11 +139,28 @@ func TestRequestContextFinalize(t *testing.T) {
 				require.NoError(t, err)
 
 				assert.Len(t, rec.Header(), 3)
-				assert.Contains(t, rec.Header().Values("Set-Cookie"), "x-bar=foo")
-				assert.Contains(t, rec.Header().Values("Set-Cookie"), "x-foo=bar")
+				assert.Equal(t, []string{"x-bar=foo; x-foo=bar"}, rec.Header().Values("Cookie"))
+				assert.NotContains(t, rec.Header(), "Set-Cookie")
 				assert.ElementsMatch(t, rec.Header().Values("X-Foo"), []string{"bar"})
 				assert.ElementsMatch(t, rec.Header().Values("X-Bar"), []string{"bar", "foo"})
 				assert.Equal(t, http.StatusOK, rec.Code)
+			},
+		},
+		"malformed input cookies prevent success and header mutations": {
+			code:    http.StatusAccepted,
+			headers: http.Header{"Cookie": {"valid=one; malformed"}},
+			setup: func(t *testing.T, rc requestcontext.Context) {
+				t.Helper()
+
+				rc.AddHeaderForUpstream("X-Foo", "bar")
+				rc.AddCookieForUpstream("x-foo", "bar")
+			},
+			assert: func(t *testing.T, err error, rec *httptest.ResponseRecorder) {
+				t.Helper()
+
+				require.ErrorIs(t, err, heimdall.ErrArgument)
+				assert.Empty(t, rec.Header())
+				assert.NotEqual(t, http.StatusAccepted, rec.Code)
 			},
 		},
 	} {
@@ -148,6 +170,7 @@ func TestRequestContextFinalize(t *testing.T) {
 
 			req, err := http.NewRequestWithContext(t.Context(), http.MethodPost, "http://heimdall.local/foo", nil)
 			require.NoError(t, err)
+			req.Header = tc.headers
 
 			cf := newContextFactory(tc.code)
 			reqCtx, err := cf.Create(rw, req)

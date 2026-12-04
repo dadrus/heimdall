@@ -267,10 +267,8 @@ func TestHandleDecisionEndpointRequest(t *testing.T) {
 				headerVal := response.Header.Get("X-Foo-Bar")
 				assert.Equal(t, "baz", headerVal)
 
-				cookies := response.Cookies()
-				require.Len(t, cookies, 1)
-				assert.Equal(t, "X-Bar-Foo", cookies[0].Name)
-				assert.Equal(t, "zab", cookies[0].Value)
+				assert.Equal(t, []string{"X-Bar-Foo=zab"}, response.Header.Values("Cookie"))
+				assert.NotContains(t, response.Header, "Set-Cookie")
 			},
 		},
 		"successful rule execution - request method, path and hostname " +
@@ -326,10 +324,8 @@ func TestHandleDecisionEndpointRequest(t *testing.T) {
 				headerVal := response.Header.Get("X-Foo-Bar")
 				assert.Equal(t, "baz", headerVal)
 
-				cookies := response.Cookies()
-				require.Len(t, cookies, 1)
-				assert.Equal(t, "X-Bar-Foo", cookies[0].Name)
-				assert.Equal(t, "zab", cookies[0].Value)
+				assert.Equal(t, []string{"X-Bar-Foo=zab"}, response.Header.Values("Cookie"))
+				assert.NotContains(t, response.Header, "Set-Cookie")
 			},
 		},
 		"successful rule execution - request method, path and hostname " +
@@ -383,10 +379,8 @@ func TestHandleDecisionEndpointRequest(t *testing.T) {
 				headerVal := response.Header.Get("X-Foo-Bar")
 				assert.Equal(t, "baz", headerVal)
 
-				cookies := response.Cookies()
-				require.Len(t, cookies, 1)
-				assert.Equal(t, "X-Bar-Foo", cookies[0].Name)
-				assert.Equal(t, "zab", cookies[0].Value)
+				assert.Equal(t, []string{"X-Bar-Foo=zab"}, response.Header.Values("Cookie"))
+				assert.NotContains(t, response.Header, "Set-Cookie")
 			},
 		},
 		"successful rule execution - only request method is sent via header" +
