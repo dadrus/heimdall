@@ -30,6 +30,7 @@ import (
 
 	"github.com/dadrus/heimdall/internal/config"
 	"github.com/dadrus/heimdall/internal/handler/requestcontext"
+	"github.com/dadrus/heimdall/internal/heimdall"
 	"github.com/dadrus/heimdall/internal/rules/rule"
 	mocks2 "github.com/dadrus/heimdall/internal/rules/rule/mocks"
 )
@@ -46,6 +47,7 @@ func TestRequestContextFinalize(t *testing.T) {
 
 	for uc, tc := range map[string]struct {
 		upstreamCalled bool
+		expectedError  error
 		useIPv6        bool
 		useHTTP        bool
 		headers        http.Header
@@ -190,6 +192,7 @@ func TestRequestContextFinalize(t *testing.T) {
 			headers: http.Header{
 				"X-Foo-Bar": []string{"bar", "foo"},
 				"X-Bar":     []string{"bar"},
+				"Cookie":    {"my_cookie_1=old; other=one", "my_cookie_1=older; other=two"},
 			},
 			setup: func(t *testing.T, ctx requestcontext.Context, upstreamURL *url.URL) rule.Backend {
 				t.Helper()
@@ -215,8 +218,8 @@ func TestRequestContextFinalize(t *testing.T) {
 				require.Len(t, req.Header, 12)
 				assert.NotEmpty(t, req.Header.Get("Accept-Encoding"))
 				assert.NotEmpty(t, req.Header.Get("Content-Length"))
-				assert.Contains(t, req.Header.Get("Cookie"), "my_cookie_1=my_value_1")
-				assert.Contains(t, req.Header.Get("Cookie"), "my_cookie_2=my_value_2")
+				assert.Equal(t, []string{"other=one; other=two; my_cookie_1=my_value_1; my_cookie_2=my_value_2"},
+					req.Header.Values("Cookie"))
 				assert.Equal(t, "for=192.0.2.1;host=\"foo.bar\";proto=https", req.Header.Get("Forwarded"))
 				assert.Equal(t, "192.0.2.1", req.Header.Get("X-Forwarded-For"))
 				assert.Equal(t, "foo.bar", req.Header.Get("X-Forwarded-Host"))
@@ -271,6 +274,50 @@ func TestRequestContextFinalize(t *testing.T) {
 				assert.ElementsMatch(t, req.Header.Values("X-Bar"), []string{"bar"})
 				assert.Equal(t, http.MethodDelete, req.Header.Get("X-Forwarded-Method"))
 				assert.Equal(t, "someid", req.Header.Get("X-User-Id"))
+			},
+		},
+		"connection-nominated cookies are not restored": {
+			upstreamCalled: true,
+			headers: http.Header{
+				"Connection": {"keep-alive, cOoKiE"},
+				"Cookie":     {"other=old"},
+			},
+			setup: func(t *testing.T, ctx requestcontext.Context, upstreamURL *url.URL) rule.Backend {
+				t.Helper()
+
+				ctx.AddCookieForUpstream("my_cookie", "new")
+
+				backend := mocks2.NewBackendMock(t)
+				backend.EXPECT().URL().Return(upstreamURL)
+				backend.EXPECT().ForwardHostHeader().Return(false)
+
+				return backend
+			},
+			assertRequest: func(t *testing.T, req *http.Request) {
+				t.Helper()
+
+				assert.Equal(t, []string{"my_cookie=new"}, req.Header.Values("Cookie"))
+			},
+		},
+		"malformed input cookies abort forwarding": {
+			expectedError: heimdall.ErrArgument,
+			headers:       http.Header{"Cookie": {"valid=one; malformed"}},
+			setup: func(t *testing.T, ctx requestcontext.Context, upstreamURL *url.URL) rule.Backend {
+				t.Helper()
+
+				ctx.AddHeaderForUpstream("X-User-Id", "someid")
+				ctx.AddCookieForUpstream("my_cookie", "new")
+
+				backend := mocks2.NewBackendMock(t)
+				backend.EXPECT().URL().Return(upstreamURL).Maybe()
+				backend.EXPECT().ForwardHostHeader().Return(false).Maybe()
+
+				return backend
+			},
+			assertRequest: func(t *testing.T, req *http.Request) {
+				t.Helper()
+
+				require.Fail(t, "Request should not have been sent to the server")
 			},
 		},
 		"Host header is manually set for upstream": {
@@ -490,8 +537,14 @@ func TestRequestContextFinalize(t *testing.T) {
 			// THEN
 			require.Equal(t, tc.upstreamCalled, upstreamCalled)
 
-			if !tc.upstreamCalled {
+			switch {
+			case tc.expectedError != nil:
+				require.ErrorIs(t, err, tc.expectedError)
+				assert.Empty(t, rw.Header())
+			case !tc.upstreamCalled:
 				require.Error(t, err)
+			default:
+				require.NoError(t, err)
 			}
 		})
 	}

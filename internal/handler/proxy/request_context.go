@@ -131,6 +131,10 @@ func (r *requestContext) Finalize(upstream rule.Backend) error {
 		return errorchain.NewWithMessage(heimdall.ErrConfiguration, "No upstream reference defined")
 	}
 
+	if err := r.MergeUpstreamCookies(); err != nil {
+		return err
+	}
+
 	logger.Info().
 		Str("_method", r.Request().Method).
 		Str("_upstream", upstream.URL().String()).
@@ -171,7 +175,6 @@ func (r *requestContext) rewriteRequest(targetURL *url.URL, passHostHeader bool)
 		proxyReq.Out.Header.Del("X-Forwarded-Path")
 
 		r.addUpstreamHeader(proxyReq.Out)
-		r.addUpstreamCookies(proxyReq.Out)
 		r.rewriteForwardedHeader(proxyReq.In, proxyReq.Out)
 
 		if host := proxyReq.Out.Header.Get("Host"); len(host) != 0 {
@@ -220,12 +223,6 @@ func (r *requestContext) rewriteForwardedHeader(in, out *http.Request) {
 		out.Header.Set("Forwarded", x.IfThenElseExec(len(current) == 0,
 			func() string { return entry },
 			func() string { return current + ", " + entry }))
-	}
-}
-
-func (r *requestContext) addUpstreamCookies(req *http.Request) {
-	for k, v := range r.UpstreamCookies() {
-		req.AddCookie(&http.Cookie{Name: k, Value: v}) //nolint:gosec
 	}
 }
 

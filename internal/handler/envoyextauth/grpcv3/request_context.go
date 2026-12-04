@@ -31,9 +31,9 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/peer"
 
+	"github.com/dadrus/heimdall/internal/handler/requestcontext"
 	"github.com/dadrus/heimdall/internal/heimdall"
 	"github.com/dadrus/heimdall/internal/rules/mechanisms/contenttype"
-	"github.com/dadrus/heimdall/internal/x"
 	"github.com/dadrus/heimdall/internal/x/httpx"
 	"github.com/dadrus/heimdall/internal/x/urlx"
 )
@@ -258,10 +258,20 @@ func (r *RequestContext) Finalize() (*envoy_auth.CheckResponse, error) {
 		return nil, r.err
 	}
 
+	if len(r.upstreamCookies) != 0 {
+		var values []string
+		if cookie, ok := r.reqHeaders["Cookie"]; ok {
+			values = []string{cookie}
+		}
+
+		if err := requestcontext.MergeUpstreamCookies(values, r.upstreamHeaders, r.upstreamCookies); err != nil {
+			return nil, err
+		}
+	}
+
 	zerolog.Ctx(r.ctx).Debug().Msg("Creating response")
 
-	headers := make([]*envoy_core.HeaderValueOption,
-		len(r.upstreamHeaders)+x.IfThenElse(len(r.upstreamCookies) == 0, 0, 1))
+	headers := make([]*envoy_core.HeaderValueOption, len(r.upstreamHeaders))
 	hidx := 0
 
 	for k := range r.upstreamHeaders {
@@ -273,23 +283,6 @@ func (r *RequestContext) Finalize() (*envoy_auth.CheckResponse, error) {
 		}
 
 		hidx++
-	}
-
-	if len(r.upstreamCookies) != 0 {
-		cookies := make([]string, len(r.upstreamCookies))
-		cidx := 0
-
-		for k, v := range r.upstreamCookies {
-			cookies[cidx] = k + "=" + v
-			cidx++
-		}
-
-		headers[hidx] = &envoy_core.HeaderValueOption{
-			Header: &envoy_core.HeaderValue{
-				Key:   "Cookie",
-				Value: strings.Join(cookies, ";"),
-			},
-		}
 	}
 
 	return &envoy_auth.CheckResponse{

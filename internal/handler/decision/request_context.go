@@ -91,6 +91,10 @@ func (r *requestContext) Finalize(_ rule.Backend) error {
 		return err
 	}
 
+	if err := r.MergeUpstreamCookies(); err != nil {
+		return err
+	}
+
 	zerolog.Ctx(r.Context()).Debug().Msg("Creating response")
 
 	uh := r.UpstreamHeaders()
@@ -98,10 +102,6 @@ func (r *requestContext) Finalize(_ rule.Backend) error {
 		for _, value := range values {
 			r.rw.Header().Add(name, value)
 		}
-	}
-
-	for k, v := range r.UpstreamCookies() {
-		http.SetCookie(r.rw, &http.Cookie{Name: k, Value: v}) //nolint:gosec
 	}
 
 	r.rw.WriteHeader(r.responseCode)

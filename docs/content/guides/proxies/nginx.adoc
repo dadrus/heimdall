@@ -57,12 +57,17 @@ With this method you don't set any headers. That means, you cannot rely on the u
 [source, nginx]
 ----
 # nginx.conf
+
+map $auth_cookie $heimdall_cookie {
+  ""       $http_cookie;
+  default  $auth_cookie;
+}
 ...
 
 location / {
   auth_request             /_auth;  <1>
-  auth_request_set         $auth_cookie $upstream_http_set_cookie;  <2>
-  add_header               Set-Cookie $auth_cookie;
+  auth_request_set         $auth_cookie $upstream_http_cookie;  <2>
+  proxy_set_header         Cookie $heimdall_cookie;
   auth_request_set         $authHeader0 $upstream_http_authorization;  <3>
   proxy_set_header         'Authorization' $authHeader0;
   # mitigate HTTPoxy Vulnerability
@@ -82,7 +87,7 @@ location = /_auth {  <4>
 }
 ----
 <1> Configures NGINX to forward every request to the internal `/_auth` endpoint (this is where the actual heimdall integration happens - see below).
-<2> When the response from heimdall returns, this and the next line set the Cookies set by heimdall in the response (whether you need this depends on your link:{{< relref "/docs/mechanisms/contextualizers.adoc" >}}[Contextualizers] and link:{{< relref "/docs/mechanisms/finalizers.adoc" >}}[Finalizers] configuration)
+<2> Forward the `Cookie` header returned by heimdall to the upstream service if a cookie mutation was performed by a link:{{< relref "/docs/mechanisms/finalizers.adoc" >}}[Finalizer]. The `map` in the `http` context preserves the original cookies when heimdall does not return this header.
 <3> When the response from heimdall returns, this and the next line set the `Authorization` header set by heimdall in the response (which header to set depends again on your link:{{< relref "/docs/mechanisms/contextualizers.adoc" >}}[Contextualizers] and link:{{< relref "/docs/mechanisms/finalizers.adoc" >}}[Finalizers] configuration)
 <4> This is where the "magic" happens
 <5> Configure NGINX to use the HTTP method used by its client. Without this setting the implementation of `proxy_path` will use the HTTP GET method.
@@ -144,7 +149,7 @@ global-auth-snippet: | # <3>
 ----
 <1> Configures the controller to use heimdall's main service endpoint with `<heimdall service name>`, `<namespace>` and `<port>` depending on your configuration.
 <2> Let NGINX forward the `Authorization` header set by heimdall to the upstream service upon successful response. This configuration depends on
-your link:{{< relref "/docs/mechanisms/contextualizers.adoc" >}}[Contextualizers] and link:{{< relref "/docs/mechanisms/finalizers.adoc" >}}[Finalizers] configuration. If not configured, NGINX will only react on `Set-Cookie` headers in responses from heimdall by default.
+your link:{{< relref "/docs/mechanisms/contextualizers.adoc" >}}[Contextualizers] and link:{{< relref "/docs/mechanisms/finalizers.adoc" >}}[Finalizers] configuration. Include `Cookie` in the list only if heimdall returns the complete updated `Cookie` header on every successful decision. Otherwise, use conditional forwarding with a `map` as shown in the alternative configuration below, so that requests without cookie mutations retain their original cookies.
 <3> Configures the required headers to pass the information about the used HTTP scheme, host and port, request path and used query parameters to be forwarded to heimdall.
 +
 NOTE: Without that, heimdall will not be able extracting relevant information from the NGINX request as it does not support NGINX proprietary `X-Original-Method` and `X-Original-Uri` used by it for the same purposes.
@@ -161,10 +166,15 @@ This example is an exact copy of the configuration used in the very first link:{
 
 [source, yaml]
 ----
+http-snippet: |
+  map $auth_cookie $heimdall_cookie {
+    ""       $http_cookie;
+    default  $auth_cookie;
+  }
 location-snippet: |
   auth_request               /_auth;
-  auth_request_set           $auth_cookie $upstream_http_set_cookie;
-  add_header                 Set-Cookie $auth_cookie;
+  auth_request_set           $auth_cookie $upstream_http_cookie;
+  proxy_set_header           Cookie $heimdall_cookie;
   auth_request_set           $auth_header $upstream_http_authorization;
   proxy_set_header           'Authorization' $auth_header;
   proxy_set_header Proxy     "";
@@ -206,14 +216,14 @@ nginx.ingress.kubernetes.io/auth-snippet: |
 
 Alternatively, if you don't want configuring `trusted_proxies` and do not rely on the used HTTP scheme, host and port in your rules, you can also use the `nginx.ingress.kubernetes.io/configuration-snippet` and `nginx.ingress.kubernetes.io/server-snippet` annotations and use the configuration shown below.
 
-This example is an exact copy of the configuration used in the very first link:{{< relref "#_first_option" >}}[integration option] described above.
+This example is an exact copy of the configuration used in the very first link:{{< relref "#_first_option" >}}[integration option] described above. Configure the `map` in the controller ConfigMap's `http-snippet` as shown in the alternative global configuration above.
 
 [source, yaml]
 ----
 nginx.ingress.kubernetes.io/configuration-snippet: |
   auth_request               /_auth;
-  auth_request_set           $auth_cookie $upstream_http_set_cookie;
-  add_header                 Set-Cookie $auth_cookie;
+  auth_request_set           $auth_cookie $upstream_http_cookie;
+  proxy_set_header           Cookie $heimdall_cookie;
   auth_request_set           $auth_header $upstream_http_authorization;
   proxy_set_header           'Authorization' $auth_header;
   proxy_set_header Proxy     "";

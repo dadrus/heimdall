@@ -75,18 +75,18 @@ Configuration using the `config` property is mandatory. Following properties are
 
 * *`cookies`*: _string map_ (mandatory, overridable)
 +
-Enables configuration of arbitrary cookies with any values build from available information (See also link:{{< relref "/docs/mechanisms/evaluation_objects.adoc#_templating" >}}[Templating]).
+Enables configuration of arbitrary cookies with values built from available information (See also link:{{< relref "/docs/mechanisms/evaluation_objects.adoc#_templating" >}}[Templating]).
 
 .Cookie finalizer configuration
 ====
 [source, yaml]
 ----
 id: foo
-type: cookies
+type: cookie
 config:
   cookies:
-    user_id_cookie: '{{ quote .Subject.ID }}'
-    user_email_cookie: '{{ index .Subject.Attributes "email" | quote }}'
+    user_id_cookie: '{{ .Subject.ID }}'
+    user_email_cookie: '{{ index .Subject.Attributes "email" }}'
 ----
 ====
 
