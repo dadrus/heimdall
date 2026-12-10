@@ -1,5 +1,55 @@
 # Changelog
 
+## [0.17.31](https://github.com/dadrus/heimdall/compare/v0.17.30...v0.17.31) (2026-12-10)
+
+
+### Deprecations
+
+* Opentracing OTEL bridge deprecated ([#3731](https://github.com/dadrus/heimdall/issues/3731)) ([2c7914f](https://github.com/dadrus/heimdall/commit/2c7914fb8f5176f9c7eeba9dec799776e1179460))
+* Zipkin exporter for OTEL deprecated ([#3731](https://github.com/dadrus/heimdall/issues/3731)) ([2c7914f](https://github.com/dadrus/heimdall/commit/2c7914fb8f5176f9c7eeba9dec799776e1179460))
+
+
+### Performance Improvements
+
+* Ensuring deterministic cache keys in the JWT finalizer ([#3735](https://github.com/dadrus/heimdall/issues/3735)) ([f3a70f7](https://github.com/dadrus/heimdall/commit/f3a70f7eabfa594f00ebcd7fee845902dfa7705b))
+
+
+### Bug Fixes
+
+* Considering percent-encoded unreserved characters when stripping path prefixes ([#3720](https://github.com/dadrus/heimdall/issues/3720)) ([14fbf36](https://github.com/dadrus/heimdall/commit/14fbf3682d3961c816774dab66b59197963cd7e3))
+* Consistent handling of upstream cookies ([#3732](https://github.com/dadrus/heimdall/issues/3732)) ([abe3a7b](https://github.com/dadrus/heimdall/commit/abe3a7b5f53a22b8ecc26b48b20ad7ed09dc45ea))
+* Cookie parsing in Envoy gRPC adapter aligned with HTTP ([#3717](https://github.com/dadrus/heimdall/issues/3717)) ([05d6777](https://github.com/dadrus/heimdall/commit/05d6777937742957c3f58b1a0b3b6bf15e94cfb9))
+* Matching URL schemes case-insensitively ([#3714](https://github.com/dadrus/heimdall/issues/3714)) ([c3549f2](https://github.com/dadrus/heimdall/commit/c3549f2197248570e06ef8ca71b6ef433bd491cc))
+* Preserving trailing question marks in request URLs ([#3724](https://github.com/dadrus/heimdall/issues/3724)) ([786a03c](https://github.com/dadrus/heimdall/commit/786a03ce901eeece06129d1e360d177e02baa513))
+* Proper handling of malformed query parameters during URL rewriting ([#3715](https://github.com/dadrus/heimdall/issues/3715)) ([4a9e429](https://github.com/dadrus/heimdall/commit/4a9e429747ae43d390d5d1735c797194bf2871bf))
+* Proper validation of `serve.trusted_proxies` ([#3722](https://github.com/dadrus/heimdall/issues/3722)) ([0cb95a8](https://github.com/dadrus/heimdall/commit/0cb95a831661e4985e9819595d75ae8866c511a9))
+* Rejecting invalid method exclusions ([#3713](https://github.com/dadrus/heimdall/issues/3713)) ([748050f](https://github.com/dadrus/heimdall/commit/748050f142c7fd0745fad4b288cc7578a65cb67a))
+* Returning authentication challenges when using the `www_authenticate` error handler ([#3727](https://github.com/dadrus/heimdall/issues/3727)) ([86681e8](https://github.com/dadrus/heimdall/commit/86681e88011e728c867d845aac1ade33a0f4da2a))
+
+
+### Documentation
+
+* First-party OIDC authentication example corrected and ARM support enabled ([#3729](https://github.com/dadrus/heimdall/issues/3729)) ([d5e77e3](https://github.com/dadrus/heimdall/commit/d5e77e3464fece7d742d846941d640c6b4bda662))
+* Showing how to handle missing endpoint template values ([#3709](https://github.com/dadrus/heimdall/issues/3709)) ([9ebdf26](https://github.com/dadrus/heimdall/commit/9ebdf26891ca06bfbc9d38c6c02b413fee5c913e))
+
+
+### Dependencies
+
+* update google.golang.org/genproto/googleapis/rpc digest to ec42e8b ([#3699](https://github.com/dadrus/heimdall/issues/3699)) ([836b925](https://github.com/dadrus/heimdall/commit/836b925bd2ab51a0c791401b7085fb1aaba9b721))
+* update kubernetes monorepo to v0.37.3 ([#3707](https://github.com/dadrus/heimdall/issues/3707)) ([848a7e9](https://github.com/dadrus/heimdall/commit/848a7e97c47822fb6850f96a3c4e4e4dfe0e39e5))
+* update kubernetes monorepo to v0.37.4 ([#3745](https://github.com/dadrus/heimdall/issues/3745)) ([dcd86bb](https://github.com/dadrus/heimdall/commit/dcd86bbfca38483451d6c9475620249b4a57a0c7))
+* update module github.com/ccoveille/go-safecast/v2 to v2.1.0 ([#3704](https://github.com/dadrus/heimdall/issues/3704)) ([0d8e3b4](https://github.com/dadrus/heimdall/commit/0d8e3b44318dd1f70f58c4f69a7a6990c849558a))
+* update module github.com/ccoveille/go-safecast/v2 to v2.1.1 ([#3725](https://github.com/dadrus/heimdall/issues/3725)) ([81e0a86](https://github.com/dadrus/heimdall/commit/81e0a86db05019a081931b993757e87893fe7c5c))
+* update module github.com/ccoveille/go-safecast/v2 to v2.1.2 ([#3740](https://github.com/dadrus/heimdall/issues/3740)) ([8d75e67](https://github.com/dadrus/heimdall/commit/8d75e67a3acb8dd0e860882b2e03945452df7023))
+* update module github.com/tidwall/gjson to v1.20.7 ([#3705](https://github.com/dadrus/heimdall/issues/3705)) ([ca5a0f3](https://github.com/dadrus/heimdall/commit/ca5a0f3637aee77302af143e831cbbd65ae9c29a))
+* update module github.com/tidwall/gjson to v1.21.0 ([#3730](https://github.com/dadrus/heimdall/issues/3730)) ([07e4847](https://github.com/dadrus/heimdall/commit/07e4847bf10d386629a8b256d27fb5cf2fd0397f))
+* update module github.com/tidwall/gjson to v1.21.2 ([#3736](https://github.com/dadrus/heimdall/issues/3736)) ([c1ee597](https://github.com/dadrus/heimdall/commit/c1ee5973fee1a22486c8ef18133d1b67cf2b7edc))
+* update module github.com/tidwall/gjson to v1.21.3 ([#3739](https://github.com/dadrus/heimdall/issues/3739)) ([c8f04f6](https://github.com/dadrus/heimdall/commit/c8f04f631cb2a71978bd656057c64c8f50e00d3d))
+* update module github.com/wi2l/jsondiff to v0.7.2 ([#3710](https://github.com/dadrus/heimdall/issues/3710)) ([125f906](https://github.com/dadrus/heimdall/commit/125f90618f3839e1be7d7b7460dab5e1bc4862e6))
+* update module gocloud.dev to v0.50.0 ([#3737](https://github.com/dadrus/heimdall/issues/3737)) ([cbba3d9](https://github.com/dadrus/heimdall/commit/cbba3d932f84a904490ce30665fc828984001772))
+* update module google.golang.org/grpc to v1.85.1 ([#3746](https://github.com/dadrus/heimdall/issues/3746)) ([74e9fa7](https://github.com/dadrus/heimdall/commit/74e9fa70486ecac39edaded5484c9c2efb29397e))
+* update opentelemetry-go monorepo to v1.48.0 ([#3731](https://github.com/dadrus/heimdall/issues/3731)) ([2c7914f](https://github.com/dadrus/heimdall/commit/2c7914fb8f5176f9c7eeba9dec799776e1179460))
+
 ## [0.17.30](https://github.com/dadrus/heimdall/compare/v0.17.29...v0.17.30) (2026-11-22)
 
 
