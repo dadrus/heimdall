@@ -177,7 +177,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Run hadolint
-        uses: reviewdog/action-hadolint@a3bc84c51f4ddbcbc5b91d950d0b66c15c88b113 # v1.56.0
+        uses: reviewdog/action-hadolint@a1cdd83bb88786e06c66709a6c7e0862c4ba575e # v1.57.0
         with:
           reporter: github-pr-review
           reviewdog_flags: -fail-level=error
@@ -526,7 +526,7 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Setup ruby
-        uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: ${{ env.RUBY_VERSION }}
       - name: Install asciidoctor
