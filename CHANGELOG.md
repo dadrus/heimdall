@@ -1,5 +1,76 @@
 # Changelog
 
+## [0.17.31](https://github.com/dadrus/heimdall/compare/v0.17.30...v0.17.31) (2026-12-13)
+
+
+### Deprecations
+
+* Opentracing OTEL bridge deprecated ([#3731](https://github.com/dadrus/heimdall/issues/3731)) ([2c7914f](https://github.com/dadrus/heimdall/commit/2c7914fb8f5176f9c7eeba9dec799776e1179460))
+* Zipkin exporter for OTEL deprecated ([#3731](https://github.com/dadrus/heimdall/issues/3731)) ([2c7914f](https://github.com/dadrus/heimdall/commit/2c7914fb8f5176f9c7eeba9dec799776e1179460))
+
+
+### Bug Fixes
+
+* Considering percent-encoded unreserved characters when stripping path prefixes ([#3720](https://github.com/dadrus/heimdall/issues/3720)) ([14fbf36](https://github.com/dadrus/heimdall/commit/14fbf3682d3961c816774dab66b59197963cd7e3))
+* Consistent handling of upstream cookies ([#3732](https://github.com/dadrus/heimdall/issues/3732)) ([abe3a7b](https://github.com/dadrus/heimdall/commit/abe3a7b5f53a22b8ecc26b48b20ad7ed09dc45ea))
+* Cookie parsing in Envoy gRPC adapter aligned with HTTP ([#3717](https://github.com/dadrus/heimdall/issues/3717)) ([05d6777](https://github.com/dadrus/heimdall/commit/05d6777937742957c3f58b1a0b3b6bf15e94cfb9))
+* Ensuring deterministic cache keys in the JWT finalizer ([#3735](https://github.com/dadrus/heimdall/issues/3735)) ([f3a70f7](https://github.com/dadrus/heimdall/commit/f3a70f7eabfa594f00ebcd7fee845902dfa7705b))
+* Matching URL schemes case-insensitively ([#3714](https://github.com/dadrus/heimdall/issues/3714)) ([c3549f2](https://github.com/dadrus/heimdall/commit/c3549f2197248570e06ef8ca71b6ef433bd491cc))
+* Preserving trailing question marks in request URLs ([#3724](https://github.com/dadrus/heimdall/issues/3724)) ([786a03c](https://github.com/dadrus/heimdall/commit/786a03ce901eeece06129d1e360d177e02baa513))
+* Proper handling of malformed query parameters during URL rewriting ([#3715](https://github.com/dadrus/heimdall/issues/3715)) ([4a9e429](https://github.com/dadrus/heimdall/commit/4a9e429747ae43d390d5d1735c797194bf2871bf))
+* Proper validation of `serve.trusted_proxies` ([#3722](https://github.com/dadrus/heimdall/issues/3722)) ([0cb95a8](https://github.com/dadrus/heimdall/commit/0cb95a831661e4985e9819595d75ae8866c511a9))
+* Rejecting invalid method exclusions ([#3713](https://github.com/dadrus/heimdall/issues/3713)) ([748050f](https://github.com/dadrus/heimdall/commit/748050f142c7fd0745fad4b288cc7578a65cb67a))
+* Returning authentication challenges when using the `www_authenticate` error handler ([#3727](https://github.com/dadrus/heimdall/issues/3727)) ([86681e8](https://github.com/dadrus/heimdall/commit/86681e88011e728c867d845aac1ade33a0f4da2a))
+
+
+### Documentation
+
+* First-party OIDC authentication example corrected and ARM support enabled ([#3729](https://github.com/dadrus/heimdall/issues/3729)) ([d5e77e3](https://github.com/dadrus/heimdall/commit/d5e77e3464fece7d742d846941d640c6b4bda662))
+* Showing how to handle missing endpoint template values ([#3709](https://github.com/dadrus/heimdall/issues/3709)) ([9ebdf26](https://github.com/dadrus/heimdall/commit/9ebdf26891ca06bfbc9d38c6c02b413fee5c913e))
+
+
+### Dependencies
+
+* update github.com/envoyproxy/go-control-plane/envoy digest to eaae2ef ([#3751](https://github.com/dadrus/heimdall/issues/3751)) ([cbec4ec](https://github.com/dadrus/heimdall/commit/cbec4ecc5550f4b3bdffea75f99d67f01eb4a2c7))
+* update golang to v1.27.5 ([#3743](https://github.com/dadrus/heimdall/issues/3743)) ([288c9d5](https://github.com/dadrus/heimdall/commit/288c9d5419f0ff48dc323c6822b5962054cce393))
+* update google.golang.org/genproto/googleapis/rpc digest to ec42e8b ([#3699](https://github.com/dadrus/heimdall/issues/3699)) ([836b925](https://github.com/dadrus/heimdall/commit/836b925bd2ab51a0c791401b7085fb1aaba9b721))
+* update kubernetes monorepo to v0.37.4 ([#3745](https://github.com/dadrus/heimdall/issues/3745)) ([dcd86bb](https://github.com/dadrus/heimdall/commit/dcd86bbfca38483451d6c9475620249b4a57a0c7))
+* update module github.com/ccoveille/go-safecast/v2 to v2.1.2 ([#3740](https://github.com/dadrus/heimdall/issues/3740)) ([8d75e67](https://github.com/dadrus/heimdall/commit/8d75e67a3acb8dd0e860882b2e03945452df7023))
+* update module github.com/tidwall/gjson to v1.21.3 ([#3739](https://github.com/dadrus/heimdall/issues/3739)) ([c8f04f6](https://github.com/dadrus/heimdall/commit/c8f04f631cb2a71978bd656057c64c8f50e00d3d))
+* update module github.com/wi2l/jsondiff to v0.7.2 ([#3710](https://github.com/dadrus/heimdall/issues/3710)) ([125f906](https://github.com/dadrus/heimdall/commit/125f90618f3839e1be7d7b7460dab5e1bc4862e6))
+* update module gocloud.dev to v0.50.0 ([#3737](https://github.com/dadrus/heimdall/issues/3737)) ([cbba3d9](https://github.com/dadrus/heimdall/commit/cbba3d932f84a904490ce30665fc828984001772))
+* update module google.golang.org/grpc to v1.86.0 ([#3748](https://github.com/dadrus/heimdall/issues/3748)) ([5149899](https://github.com/dadrus/heimdall/commit/5149899565ee67c4f459c9688dd993f0e6edebdc))
+* update opentelemetry-go monorepo to v1.48.0 ([#3731](https://github.com/dadrus/heimdall/issues/3731)) ([2c7914f](https://github.com/dadrus/heimdall/commit/2c7914fb8f5176f9c7eeba9dec799776e1179460))
+* update opentelemetry-go-contrib monorepo to v0.73.0 ([#3738](https://github.com/dadrus/heimdall/issues/3738)) ([371288b](https://github.com/dadrus/heimdall/commit/371288ba8ce2bd2559aa7ac6fccef1ade521604d))
+
+## [0.17.30](https://github.com/dadrus/heimdall/compare/v0.17.29...v0.17.30) (2026-11-22)
+
+
+### Bug Fixes
+
+* Inspecting encoded paths before normalization and applying encoded slash settings consistently during rule execution ([#3696](https://github.com/dadrus/heimdall/issues/3696)) ([a9b2d91](https://github.com/dadrus/heimdall/commit/a9b2d91e6188bd455e45aa6da4e0303749b4e3da))
+* Properly deep copy rule backend configuration ([#3694](https://github.com/dadrus/heimdall/issues/3694)) ([cfe2f8b](https://github.com/dadrus/heimdall/commit/cfe2f8b89408a74b0fb8054d2825785e8eca6210))
+* Rejecting duplicate named path wildcards in routes ([#3695](https://github.com/dadrus/heimdall/issues/3695)) ([495327a](https://github.com/dadrus/heimdall/commit/495327a4a3f6b5c2700922c9324f4e7cea365320))
+* Rejecting fragments in request URIs ([#3696](https://github.com/dadrus/heimdall/issues/3696)) ([a9b2d91](https://github.com/dadrus/heimdall/commit/a9b2d91e6188bd455e45aa6da4e0303749b4e3da))
+* Returning `InvalidArgument` instead of `OK` for malformed requests, together with the appropriate HTTP 400 response in envoy adapter ([#3696](https://github.com/dadrus/heimdall/issues/3696)) ([a9b2d91](https://github.com/dadrus/heimdall/commit/a9b2d91e6188bd455e45aa6da4e0303749b4e3da))
+
+
+### Documentation
+
+* Native OpenAPI integration ([#3685](https://github.com/dadrus/heimdall/issues/3685)) ([7bf6328](https://github.com/dadrus/heimdall/commit/7bf63282633a3ca89c43f6cd53a55b5dd94a73d7))
+
+
+### Dependencies
+
+* update golang to v1.27.4 ([#3670](https://github.com/dadrus/heimdall/issues/3670)) ([62026ca](https://github.com/dadrus/heimdall/commit/62026ca3f4dd98ca357387e4e164cec2005cc1a3))
+* update google.golang.org/genproto/googleapis/rpc digest to c8830f6 ([#3688](https://github.com/dadrus/heimdall/issues/3688)) ([e3b97df](https://github.com/dadrus/heimdall/commit/e3b97dff89b95ff31689281bc15fe20b60174ccb))
+* update module cel.dev/cel-go to v0.33.4 ([#3684](https://github.com/dadrus/heimdall/issues/3684)) ([494efe4](https://github.com/dadrus/heimdall/commit/494efe4122fff29a97e021a7efff32ce77ba8e22))
+* update module github.com/go-co-op/gocron/v2 to v2.23.2 ([#3689](https://github.com/dadrus/heimdall/issues/3689)) ([dc77a37](https://github.com/dadrus/heimdall/commit/dc77a370e9dfb21cd79d9976c710f660e91d9b8b))
+* update module github.com/redis/rueidis to v1.0.80 ([fc48f41](https://github.com/dadrus/heimdall/commit/fc48f41239cd8638a56dee2710a7fa41075a46e6))
+* update module github.com/redis/rueidis/rueidisotel to v1.0.80 ([#3680](https://github.com/dadrus/heimdall/issues/3680)) ([fc48f41](https://github.com/dadrus/heimdall/commit/fc48f41239cd8638a56dee2710a7fa41075a46e6))
+* update module github.com/tidwall/gjson to v1.20.6 ([#3693](https://github.com/dadrus/heimdall/issues/3693)) ([dff01f2](https://github.com/dadrus/heimdall/commit/dff01f28ab1287c7b10a4d00bd49569b13a006ff))
+* update module gocloud.dev to v0.49.0 ([#3674](https://github.com/dadrus/heimdall/issues/3674)) ([f70fccf](https://github.com/dadrus/heimdall/commit/f70fccf65e948f0cfa0ef40fb4841827cfb9eed9))
+
 ## [0.17.29](https://github.com/dadrus/heimdall/compare/v0.17.28...v0.17.29) (2026-11-09)
 
 

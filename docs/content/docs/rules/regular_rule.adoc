@@ -70,7 +70,9 @@ NOTE: Unless heimdall is started with the `--insecure-skip-upstream-tls-enforcem
 
 *** *`strip_path_prefix`*: _string_ (optional)
 +
-This middleware strips the specified prefix from the original URL path before forwarding. E.g. if the path of the original URL is `/api/v1/something` and the value of this property is set to `/api/v1`, the request to the upstream will have the URL path set to `/something`.
+This middleware strips the specified prefix from the original URL path before forwarding. E.g. if the path of the original url is `/api/v1/something` and the value of this property is set to `/api/v1`, the request to the upstream will have the url path set to `/something`.
++
+NOTE: Percent-encoded unreserved characters (such as `%61` and `a`) are treated as equivalent when matching the prefix. Reserved characters (such as `%2F` and `/`) are not; the remaining path retains its original encoding.
 
 *** *`add_path_prefix`*: _string_ (optional)
 +
@@ -225,9 +227,10 @@ The value of the matched segment, respectively segments available via the wildca
 
 There are some simple rules, which must be followed while using wildcards:
 
-- One can use as many single wildcards, as needed in any segment.
-- A segment must start with `:` or `*` to define a wildcard.
-- No segments are allowed after a free (named) wildcard.
+- One can use as many single wildcards, as needed in any segment
+- A segment must start with `:` or `*` to define a wildcard
+- A named wildcard must have a unique name within the same path expression
+- No segments are allowed after a free (named) wildcard
 - If a regular segment must start with `:` or `*`, but should not be considered as a wildcard, it must be escaped with `\`.
 
 Here some examples:

@@ -43,6 +43,10 @@ func TestCreateMethodMatcher(t *testing.T) {
 			configured:  []string{"FOO", ""},
 			shouldError: true,
 		},
+		"empty exclusion shall result in an error": {
+			configured:  []string{"ALL", "!"},
+			shouldError: true,
+		},
 		"duplicates should be removed": {
 			configured: []string{"BAR", "BAZ", "BAZ", "FOO", "FOO", "ZAB"},
 			expected:   methodMatcher{"BAR", "BAZ", "FOO", "ZAB"},
@@ -68,6 +72,18 @@ func TestCreateMethodMatcher(t *testing.T) {
 				http.MethodOptions, http.MethodPatch, http.MethodPut,
 			},
 		},
+		"contradictory method list shall result in an error": {
+			configured:  []string{"GET", "!GET"},
+			shouldError: true,
+		},
+		"error should be raised if only exclusions are configured": {
+			configured:  []string{"!GET"},
+			shouldError: true,
+		},
+		"error should be raised if exclusion for a not configured method is configured": {
+			configured:  []string{"POST", "!GET"},
+			shouldError: true,
+		},
 	} {
 		t.Run(uc, func(t *testing.T) {
 			// WHEN
@@ -77,6 +93,7 @@ func TestCreateMethodMatcher(t *testing.T) {
 			if tc.shouldError {
 				require.Error(t, err)
 			} else {
+				require.NoError(t, err)
 				require.Equal(t, tc.expected, res)
 			}
 		})
@@ -188,9 +205,10 @@ func TestSchemeMatcherMatches(t *testing.T) {
 		toMatch string
 		matches bool
 	}{
-		"matches any schemes": {matcher: schemeMatcher(""), toMatch: "foo", matches: true},
-		"matches":             {matcher: schemeMatcher("http"), toMatch: "http", matches: true},
-		"does not match":      {matcher: schemeMatcher("http"), toMatch: "https"},
+		"matches any schemes":      {matcher: schemeMatcher(""), toMatch: "foo", matches: true},
+		"matches":                  {matcher: schemeMatcher("http"), toMatch: "http", matches: true},
+		"matches case insensitive": {matcher: schemeMatcher("http"), toMatch: "HTTP", matches: true},
+		"does not match":           {matcher: schemeMatcher("http"), toMatch: "https"},
 	} {
 		t.Run(uc, func(t *testing.T) {
 			err := tc.matcher.Matches(
