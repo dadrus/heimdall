@@ -130,7 +130,7 @@ When configuring the actual secret provider – which in a simple form could be 
 
 * you can and should configure not only the private key, e.g., for signature creation purposes, but also the corresponding certificate chain. This way your upstream services are able not only to verify the signatures of the signed objects for cryptographic validity, but also perform verification of the revocation status of used certificates and also their time validity. All of that is crucial for secure communication.
 +
-The cryptographic material for the above said verification purposes is available via the link:{{< relref "/openapi/#tag/Well-Known/operation/well_known_jwks" >}}[JWKS endpoint] for the upstream services.
+The cryptographic material for the above said verification purposes is available via the link:{{< relref "/openapi/management/#well_known_jwks" >}}[JWKS endpoint] for the upstream services.
 
 == Verification of Heimdall Artifacts
 

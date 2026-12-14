@@ -261,7 +261,7 @@ That also means, if there is no heimdall deployment feeling responsible for the 
 +
 If configured, heimdall starts validation and conversion webhooks for integration with the Kubernetes API server. The validation webhook validates applied `RuleSet` resources before they are made available for loading and reports configuration errors directly during admission. The conversion webhook translates between supported `RuleSet` schema versions; see also link:{{< relref "/docs/operations/migration.adoc" >}}[Upgrade & Migration].
 +
-The HTTP contract is documented in the link:{{< relref "/openapi/_index.adoc#tag/Kubernetes-Admission-Controller" >}}[API] documentation. For listener and deployment details, see link:{{< relref "/docs/operations/services.adoc#_kubernetes_webhook_service" >}}[Kubernetes Webhook Service].
+The HTTP contract is documented in the link:{{< relref "/openapi/kubernetes-admission-controller/" >}}[API] documentation. For listener and deployment details, see link:{{< relref "/docs/operations/services.adoc#_kubernetes_webhook_service" >}}[Kubernetes Webhook Service].
 +
 [CAUTION]
 ====

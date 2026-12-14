@@ -20,7 +20,7 @@ tags:
     description: |
       The management service provides health information and public keys for
       verifying JWTs issued by heimdall. For available configuration options see
-      [management port](/docs/services/management/).
+      [Management Service](/docs/operations/services/#_management_service).
 
   - name: Well-Known
     parent: Management
@@ -39,7 +39,7 @@ tags:
       [proxy mode](/docs/concepts/operating_modes/#_proxy_mode), it forwards
       authorized requests to an upstream service.
 
-      For available configuration options see [main port](/docs/services/main/).
+      For available configuration options see [Main Service](/docs/operations/services/#_main_service).
 
   - name: Main Service
     parent: Main
@@ -52,33 +52,47 @@ tags:
   - name: Profiling
     kind: nav
     description: |
-      Runtime diagnostics include CPU and heap profiles, goroutine information,
-      and execution traces. For available configuration options see
-      [profiling port](/docs/operations/observability/#_runtime_profiling).
+      Provides runtime profiling information, including CPU, memory, goroutine, and execution trace profiles. 
+      
+      For available configuration options see
+      [Profiling Service](/docs/operations/services/#_profiling_service).
 
   - name: Metrics
     kind: nav
     description: |
-      Metrics for Prometheus cover process and Go runtime information, HTTP
-      request counts and durations, active requests, and certificate expiry.
-      For available configuration options see
-      [metrics port](/docs/operations/observability/#_metrics).
+      Provides Prometheus-style metrics, including:
 
-  - name: Validating Admission Controller
+      * Process information such as CPU, memory, file descriptor usage, and start time.
+      * Go runtime information, including garbage collection, goroutines, and OS threads.
+      * Metrics endpoint information, including collection errors and scrape counts.
+      * Decision and proxy request metrics, including HTTP request counts, durations, and in-progress requests.
+      * Expiry information for configured certificates.
+
+      For available configuration options see
+      [Metrics Service](/docs/operations/services/#_metrics_service).
+
+  - name: Kubernetes Admission Controller
     kind: nav
     description: |
-      A Kubernetes validating admission webhook checks heimdall `RuleSet`
-      resources when they are submitted to the Kubernetes API server. This
-      interface is available only for Kubernetes deployments using the
+      Provides a [validating admission webhook](https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/)
+      and a [conversion webhook](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definition-versioning/#webhook-conversion)
+      for integration with the Kubernetes API server.
+
+      The validation webhook reports invalid `RuleSet` resources directly during admission, without requiring operators
+      to inspect heimdall's logs. The conversion webhook converts `RuleSet` resources between supported CRD versions.
+
+      This functionality is available only in Kubernetes deployments using the
       [Kubernetes rules provider](/docs/rules/providers/#_kubernetes).
+      For listener and deployment details, see
+      [Kubernetes Webhook Service](/docs/operations/services/#_kubernetes_webhook_service).
 
 components:
   schemas:
     ETag:
       description: |
-        The ETag (or entity tag) HTTP response header is an identifier for a specific version of a resource. 
-        It lets caches be more efficient and save bandwidth, as a web server does not need to resend a full response
-        if the content was not changed. Example: `ETag: "33a64df551425fcc55e4d42a148795d9f25f89d4"`.
+        The `ETag` response header identifies a specific version of a resource. Clients can use it for conditional
+        requests, allowing the server to avoid resending unchanged content.
+        Example: `ETag: "33a64df551425fcc55e4d42a148795d9f25f89d4"`.
       type: string
 
     If-None-Match:
@@ -89,11 +103,11 @@ components:
 
     HealthStatus:
       title: Health status
-      description: Basic health information for the current heimdall instance.
+      description: Health status of a heimdall instance.
       type: object
       properties:
         status:
-          description: The health status
+          description: Current health status.
           type: string
 
     JWKS:
@@ -105,9 +119,8 @@ components:
       properties:
         keys:
           description: |
-            The value of the 'keys' parameter is an array of JWK values. By default, the order of the JWK values
-            within the array does not imply an order of preference among them, although applications of JWK Sets
-            can choose to assign a meaning to the order for their purposes, if desired.
+            Array of JSON Web Keys (JWKs). The order does not imply preference unless an application defines
+            its own ordering semantics.
           type: array
           items:
             type: object
@@ -116,70 +129,74 @@ components:
             properties:
               crv:
                 description: |
-                  The name of the curve, if the entry represents an EC key (see 
-                  [RFC 7518](https://www.rfc-editor.org/rfc/rfc7518) for more details)
+                  Name of the elliptic curve for an EC key. See
+                  [RFC 7518](https://www.rfc-editor.org/rfc/rfc7518) for details.
                 type: string
               x:
-                description: X parameter of the elliptic curve, if the entry represents an EC key
+                description: X coordinate of the elliptic curve, if the entry represents an EC key
                 type: string
               y:
-                description: Y parameter of the elliptic curve, if the entry represents an EC key
+                description: Y coordinate of the elliptic curve, if the entry represents an EC key
                 type: string
               n:
                 description: |
-                  Modulus parameter of an RSA public key, if the entry represents an RSA public key (see 
+                  Modulus of the RSA public key, if the entry represents an RSA public key (see 
                   [RFC 7518](https://www.rfc-editor.org/rfc/rfc7518) for more details)
                 type: string
               e:
-                description: Exponent parameter of an RSA public key, if the entry represents an RSA public key
+                description: Exponent of the RSA public key, if the entry represents an RSA public key.
                 type: string
               kty:
-                description: Identifies the cryptographic algorithm family used with the key, such as 'RSA' or 'EC'
+                description: Cryptographic algorithm family of the key, such as `RSA` or `EC`.
                 type: string
               use:
-                description: Identifies the intended use of the public key, such as 'sig', or 'enc'
+                description: Intended use of the public key, such as `sig` for signing or `enc` for encryption.
                 type: string
               key_ops:
-                description: Identifies the operation(s) for which the key is intended to be used
+                description: Operations for which the key is intended to be used.
                 type: string
               alg:
-                description: Identifies the algorithm intended for use with the key
+                description: Algorithm intended for use with the key.
                 type: string
               kid:
-                description: The identifier of the key
+                description: Identifier of the key.
                 type: string
               x5u:
                 description: |
-                  X.509 URL parameter is a URI [RFC3986](https://www.rfc-editor.org/rfc/rfc3986) that refers to a
-                  resource for an X.509 public key certificate or certificate chain 
-                  [RFC5280](https://www.rfc-editor.org/rfc/rfc5280).
+                  URI that refers to an X.509 public key certificate or certificate chain. See
+                  [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986) and
+                  [RFC 5280](https://www.rfc-editor.org/rfc/rfc5280).
                 type: string
                 format: uri
               x5c:
                 description: |
-                  Stands for an X.509 certificate chain. This parameter contains a chain of one or more PKIX 
-                  certificates [RFC5280](https://www.rfc-editor.org/rfc/rfc5280). The certificate chain is
-                  represented as a JSON array of certificate value strings. Each string in the array is base64-encoded
+                  X.509 certificate chain represented as a JSON array of base64-encoded certificate strings. See
+                  [RFC 5280](https://www.rfc-editor.org/rfc/rfc5280).
                 type: array
                 items:
                   type: string
               x5t:
                 description: |
-                  Stands for X.509 certificate SHA-1 thumbprint. This parameter is a base64url-encoded SHA-1 thumbprint
-                  (a.k.a. digest) of the DER encoding of an X.509 certificate 
-                  [RFC5280](https://www.rfc-editor.org/rfc/rfc5280)
+                  Base64url-encoded SHA-1 thumbprint of the DER-encoded X.509 certificate. See
+                  [RFC 5280](https://www.rfc-editor.org/rfc/rfc5280).
                 type: string
               x5t#S256:
-                description: Stands for X.509 certificate SHA-256 thumbprint. This parameter is a base64url-encoded
-                  SHA-256 thumbprint (a.k.a. digest) of the DER encoding of an X.509 certificate
-                  [RFC5280](https://www.rfc-editor.org/rfc/rfc5280)
+                description: |
+                  Base64url-encoded SHA-256 thumbprint of the DER-encoded X.509 certificate. See
+                  [RFC 5280](https://www.rfc-editor.org/rfc/rfc5280).
                 type: string
 
   responses:
     NotModified:
-      description: Not Modified. Returned when the resource has not changed since the supplied `If-None-Match` value.
+      description: Not Modified. Returned when `If-None-Match` matches the current `ETag` value.
+    ContentTooLarge:
+      description: Content Too Large. Returned when the request body exceeds the configured maximum size.
+    RequestHeaderFieldsTooLarge:
+      description: Request Header Fields Too Large. Returned when the request headers exceed the configured maximum size.
+    ServiceUnavailable:
+      description: Service Unavailable. Returned when heimdall's request admission capacity is exhausted.
     InternalServerError:
-      description: Internal Server Error. Returned when the service cannot process the request because of an internal error.
+      description: Internal Server Error. Returned when an internal error prevents the request from being served.
 
 security: []
 
@@ -188,17 +205,15 @@ paths:
     get:
       summary: Get Prometheus metrics
       description: |
-        Returns metrics for scraping by Prometheus or compatible monitoring
-        systems. The `/metrics` path is configurable and may differ between
-        deployments.
+        Returns metrics for scraping by Prometheus or compatible monitoring systems.
       tags:
         - Metrics
       operationId: metrics_get
       responses:
         '200':
-          description: The metrics exposed by this heimdall instance.
+          description: Available metrics.
           content:
-            text/html:
+            text/plain:
               schema:
                 type: string
 
@@ -213,7 +228,7 @@ paths:
       operationId: pprof_list
       responses:
         '200':
-          description: List of available profiles
+          description: Available profiles.
           content:
             text/html:
               schema:
@@ -232,45 +247,43 @@ paths:
       parameters:
         - name: profile_name
           description: |
-            Defines the profiling information to retrieve. Following profiles are available:
-            
+            Defines which profile to retrieve. The following profiles are available:
+
             * `allocs` - A sampling of all past memory allocations.
             * `block` - Stack traces that led to blocking on synchronization primitives.
-            * `cmdline` - The command line invocation of the current program, with arguments separated by NUL bytes.
+            * `cmdline` - The command-line invocation of the current program, with arguments separated by NUL bytes.
             * `goroutine` - Stack traces of all current goroutines.
             * `heap` - A sampling of memory allocations of live objects.
             * `mutex` - Stack traces of holders of contended mutexes.
-            * `profile` - CPU profile. Profiling lasts for duration specified in `seconds` parameter, or for 30 seconds if not specified
-            * `symbol` - Looks up the program counters listed in the request, responding with a table mapping program counters to function names.
+            * `profile` - CPU profile. Profiling lasts for the duration specified by `seconds`, or 30 seconds if omitted.
+            * `symbol` - Looks up program counters from the request and maps them to function names.
             * `threadcreate` - Stack traces that led to the creation of new OS threads.
-            * `trace` - Execution trace in binary form. Tracing lasts for duration specified in `seconds` parameter, or for 1 second if not specified.
+            * `trace` - Execution trace in binary form. Tracing lasts for the duration specified by `seconds`, or 1 second if omitted.
           in: path
           required: true
           schema:
             type: string
         - name: seconds
           description: |
-            Specifies the duration of sampling. Ignored, if the profile does not support sampling.
-            
-            If `profile` profile is used and this parameter is not specified, defaults to 30s.
-            
-            If `trace` profile is used and this parameter is not specified, defaults to 1s.
+            Sampling duration. Ignored if the selected profile does not support sampling.
+
+            For `profile`, the default is 30 seconds. For `trace`, the default is 1 second.
           in: query
           required: false
           schema:
             type: integer
         - name: gc
           description: |
-            Specifies for the `heap` profile whether the GC should be invoked before the sampling should be done.
-            Any value > 0 means GC should be invoked.
+            For the `heap` profile, specifies whether to run garbage collection before sampling.
+            Any value greater than `0` triggers garbage collection.
           in: query
           required: false
           schema:
             type: integer
         - name: debug
           description: |
-            Specifies whether the profile information should be rendered as text and not in the `profile.proto` format.
-            Any value > 0 means profile information should be rendered as text.
+            Controls whether the profile is rendered as text instead of in `profile.proto` format.
+            Any value greater than `0` enables text output.
           in: query
           required: false
           schema:
@@ -278,16 +291,16 @@ paths:
       responses:
         '200':
           description: |
-            The requested profiling information. If the `debug` query parameter was set to a value > 0 the 
-            MIME type of the response is `text/html`, otherwise it is `application/octet-stream`
+            Requested profiling information. If `debug` is greater than `0`, the response MIME type is `text/html`;
+            otherwise, it is `application/octet-stream`.
           headers:
             X-Content-Type-Options:
-              description: Set to `nosniff` value.
+              description: Set to `nosniff`.
               schema:
                 type: string
             Content-Disposition:
               description: |
-                Set to `attachment; filename="<used profile name>"`
+                Set to `attachment; filename="<profile name>"`.
               schema:
                 type: string
           content:
@@ -298,9 +311,9 @@ paths:
               schema:
                 type: string
         '400':
-          description: Bad Request. Returned if the `seconds` parameter would exceed the server's write timeout.
+          description: Bad Request. Returned when the requested sampling duration exceeds the server's write timeout.
         '404':
-          description: Not Found. Returned if requested profile is not supported/known.
+          description: Not Found. Returned when the requested profile is unknown or unsupported.
 
   /.well-known/health:
     get:
@@ -313,15 +326,19 @@ paths:
       summary: Get health status
       responses:
         '200':
-          description: The current health status.
+          description: Current health status of a heimdall instance.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/HealthStatus'
               example:
                 status: ok
+        '431':
+          $ref: '#/components/responses/RequestHeaderFieldsTooLarge'
         '500':
           $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   /.well-known/jwks:
     get:
@@ -346,7 +363,7 @@ paths:
             $ref: '#/components/schemas/If-None-Match'
       responses:
         '200':
-          description: JWKS containing verification keys and optional certificate chains.
+          description: JWKS containing verification keys and, when configured, certificate chains.
           headers:
             ETag:
               schema:
@@ -377,18 +394,22 @@ paths:
                     y: elcChdCImsIaRT7xVLslehBpVaWKlNnCSTPhJLYXwcB1dS24bpUkwAiVijejZ0J0
         '304':
           $ref: '#/components/responses/NotModified'
+        '431':
+          $ref: '#/components/responses/RequestHeaderFieldsTooLarge'
         '500':
           $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
-  /validate-ruleset:
+  /validate:
     post:
-      summary: Validate RuleSet
+      summary: Validate `RuleSet` resources
       description: |
         Validates a heimdall `RuleSet` submitted in a Kubernetes
         [AdmissionReview](https://kubernetes.io/docs/reference/config-api/apiserver-admission.v1/#admission-k8s-io-v1-AdmissionReview)
         request and returns the admission decision with validation feedback.
       tags:
-        - Validating Admission Controller
+        - Kubernetes Admission Controller
       operationId: admission_controller_validate_ruleset
       parameters:
         - name: timeout
@@ -402,7 +423,8 @@ paths:
           example: 5s
       requestBody:
         description: |
-          A Kubernetes [AdmissionReview](https://kubernetes.io/docs/reference/config-api/apiserver-admission.v1/#admission-k8s-io-v1-AdmissionReview)
+          A Kubernetes
+          [AdmissionReview](https://kubernetes.io/docs/reference/config-api/apiserver-admission.v1/#admission-k8s-io-v1-AdmissionReview)
           request containing the `RuleSet` to validate.
         required: true
         content:
@@ -414,22 +436,22 @@ paths:
                 "uid": "ce409862-eae0-4704-b7d5-46634efdaf9b",
                 "kind": {
                   "group": "heimdall.dadrus.github.com",
-                  "version": "v1alpha4",
+                  "version": "v1beta1",
                   "kind": "RuleSet"
                 },
                 "resource": {
                   "group": "heimdall.dadrus.github.com",
-                  "version": "v1alpha4",
+                  "version": "v1beta1",
                   "resource": "rulesets"
                 },
                 "requestKind": {
                   "group": "heimdall.dadrus.github.com",
-                  "version": "v1alpha4",
+                  "version": "v1beta1",
                   "kind": "RuleSet"
                 },
                 "requestResource": {
                   "group": "heimdall.dadrus.github.com",
-                  "version": "v1alpha4",
+                  "version": "v1beta1",
                   "resource": "rulesets"
                 },
                 "name": "echo-app-rules",
@@ -443,17 +465,20 @@ paths:
                   ]
                 },
                 "object": {
-                  "apiVersion": "heimdall.dadrus.github.com/v1alpha4",
+                  "apiVersion": "heimdall.dadrus.github.com/v1beta1",
                   "kind": "RuleSet",
                   "metadata": {
-                    "creationTimestamp": "2023-10-25T17:13:37Z",
+                    "annotations": {
+                      "kubectl.kubernetes.io/last-applied-configuration": "..."
+                    },
+                    "creationTimestamp": "2025-08-12T09:15:29Z",
                     "generation": 1,
                     "labels": {
                       "app.kubernetes.io/name": "echo-app"
                     },
                     "managedFields": [
                       {
-                        "apiVersion": "heimdall.dadrus.github.com/v1alpha4",
+                        "apiVersion": "heimdall.dadrus.github.com/v1beta1",
                         "fieldsType": "FieldsV1",
                         "fieldsV1": {
                           "f:metadata": {
@@ -474,7 +499,7 @@ paths:
                         },
                         "manager": "kubectl-client-side-apply",
                         "operation": "Update",
-                        "time": "2023-10-25T17:13:37Z"
+                        "time": "2025-08-12T09:15:29Z"
                       }
                     ],
                     "name": "echo-app-rules",
@@ -498,7 +523,11 @@ paths:
                         },
                         "id": "public-access",
                         "match": {
-                          "path": "/pub/**"
+                          "http": {
+                            "paths": [
+                              { "path": "/pub/**" }
+                            ]
+                          }
                         }
                       },
                       {
@@ -512,7 +541,11 @@ paths:
                         },
                         "id": "anonymous-access",
                         "match": {
-                          "path": "/anon/**"
+                          "http": {
+                            "paths": [
+                              { "path": "/anon/**" }
+                            ]
+                          }
                         }
                       },
                       {
@@ -526,7 +559,11 @@ paths:
                         },
                         "id": "redirect",
                         "match": {
-                          "path": "/redir/**"
+                          "http": {
+                            "paths": [
+                              { "path": "/redir/**" }
+                            ]
+                          }
                         }
                       }
                     ]
@@ -546,8 +583,9 @@ paths:
       responses:
         '200':
           description: |
-            A Kubernetes [AdmissionReview](https://kubernetes.io/docs/reference/config-api/apiserver-admission.v1/#admission-k8s-io-v1-AdmissionReview)
-            response containing the validation decision for the submitted `RuleSet`.
+            A Kubernetes
+            [AdmissionReview](https://kubernetes.io/docs/reference/config-api/apiserver-admission.v1/#admission-k8s-io-v1-AdmissionReview)
+            response containing the validation result.
           content:
             application/json:
               example: {
@@ -567,6 +605,263 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
+  /convert:
+    post:
+      summary: Convert `RuleSet` resources
+      description: |
+        Converts `RuleSet` resources between supported CRD schema versions. The resources are supplied in a Kubernetes
+        [ConversionReview](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definition-versioning/#conversionreview-request-0)
+        request, as defined by the Kubernetes webhook conversion specification.
+      tags:
+        - Kubernetes Admission Controller
+      operationId: admission_controller_convert_ruleset
+      parameters:
+        - name: timeout
+          description: |
+            Maximum duration allowed for validation, such as `5s` or `250ms`.
+            Accepted units are `ns`, `us`, `ms`, `s`, `m`, and `h`.
+          in: query
+          required: false
+          schema:
+            type: string
+          example: 5s
+      requestBody:
+        description: |
+          A Kubernetes
+          [ConversionReview](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definition-versioning/#conversionreview-request-0)
+          request containing the `RuleSet` resources to convert.
+        required: true
+        content:
+          application/json:
+            example: {
+              "kind": "ConversionReview",
+              "apiVersion": "apiextensions.k8s.io/v1",
+              "request": {
+                "uid": "705ab4f5-6393-11e8-b7cc-42010a800002",
+                "desiredAPIVersion": "heimdall.dadrus.github.com/v1beta1",
+                "objects": [
+                  {
+                    "apiVersion": "heimdall.dadrus.github.com/v1alpha4",
+                    "kind": "RuleSet",
+                    "metadata": {
+                      "annotations": {
+                        "kubectl.kubernetes.io/last-applied-configuration": "..."
+                      },
+                      "creationTimestamp": "2025-08-12T09:15:29Z",
+                      "generation": 1,
+                      "labels": {
+                        "app.kubernetes.io/name": "echo-app"
+                      },
+                      "managedFields": [
+                        {
+                          "apiVersion": "heimdall.dadrus.github.com/v1beta1",
+                          "fieldsType": "FieldsV1",
+                          "fieldsV1": {
+                            "f:metadata": {
+                              "f:annotations": {
+                                ".": { },
+                                "f:kubectl.kubernetes.io/last-applied-configuration": { }
+                              },
+                              "f:labels": {
+                                ".": { },
+                                "f:app.kubernetes.io/name": { }
+                              }
+                            },
+                            "f:spec": {
+                              ".": { },
+                              "f:authClassName": { },
+                              "f:rules": { }
+                            }
+                          },
+                          "manager": "kubectl-client-side-apply",
+                          "operation": "Update",
+                          "time": "2025-08-12T09:15:29Z"
+                        }
+                      ],
+                      "name": "echo-app-rules",
+                      "namespace": "quickstarts",
+                      "uid": "28703aca-bb5a-4355-8542-4b37b1146553"
+                    },
+                    "spec": {
+                      "authClassName": "default",
+                      "rules": [
+                        {
+                          "execute": [
+                            {
+                              "authorizer": "allow_all_requests"
+                            },
+                            {
+                              "finalizer": "noop_finalizer"
+                            }
+                          ],
+                          "id": "public-access",
+                          "match": {
+                            "routes": [
+                              { "path": "/public" }
+                            ]
+                          }
+                        },
+                        {
+                          "execute": [
+                            {
+                              "authorizer": "allow_all_requests"
+                            }
+                          ],
+                          "id": "anonymous-access",
+                          "match": {
+                            "routes": [
+                              { "path": "/anon/**" }
+                            ]
+                          }
+                        },
+                        {
+                          "execute": [
+                            {
+                              "authenticator": "deny_authenticator"
+                            }
+                          ],
+                          "forward_to": {
+                            "host": "echo-app.quickstarts.svc.cluster.local:8080"
+                          },
+                          "id": "redirect",
+                          "match": {
+                            "routes": [
+                              { "path": "/redir/**" }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+
+      responses:
+        '200':
+          description: |
+            A Kubernetes
+            [ConversionReview](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definition-versioning/#conversionreview-response-success-0)
+            response containing the converted `RuleSet` resources.
+          content:
+            application/json:
+              example: {
+                "kind": "ConversionReview",
+                "apiVersion": "apiextensions.k8s.io/v1",
+                "response": {
+                  "uid": "705ab4f5-6393-11e8-b7cc-42010a800002",
+                  "result": {
+                    "metadata": {},
+                    "status": "Success",
+                    "message": "rulesets converted",
+                    "code": 200
+                  },
+                  "convertedObjects": [
+                    {
+                      "apiVersion": "heimdall.dadrus.github.com/v1beta1",
+                      "kind": "RuleSet",
+                      "metadata": {
+                        "annotations": {
+                          "kubectl.kubernetes.io/last-applied-configuration": "..."
+                        },
+                        "creationTimestamp": "2025-08-12T09:15:29Z",
+                        "generation": 1,
+                        "labels": {
+                          "app.kubernetes.io/name": "echo-app"
+                        },
+                        "managedFields": [
+                          {
+                            "apiVersion": "heimdall.dadrus.github.com/v1beta1",
+                            "fieldsType": "FieldsV1",
+                            "fieldsV1": {
+                              "f:metadata": {
+                                "f:annotations": {
+                                  ".": { },
+                                  "f:kubectl.kubernetes.io/last-applied-configuration": { }
+                                },
+                                "f:labels": {
+                                  ".": { },
+                                  "f:app.kubernetes.io/name": { }
+                                }
+                              },
+                              "f:spec": {
+                                ".": { },
+                                "f:authClassName": { },
+                                "f:rules": { }
+                              }
+                            },
+                            "manager": "kubectl-client-side-apply",
+                            "operation": "Update",
+                            "time": "2025-08-12T09:15:29Z"
+                          }
+                        ],
+                        "name": "echo-app-rules",
+                        "namespace": "quickstarts",
+                        "uid": "28703aca-bb5a-4355-8542-4b37b1146553"
+                      },
+                      "spec": {
+                        "authClassName": "default",
+                        "rules": [
+                          {
+                            "execute": [
+                              {
+                                "authorizer": "allow_all_requests"
+                              },
+                              {
+                                "finalizer": "noop_finalizer"
+                              }
+                            ],
+                            "id": "public-access",
+                            "match": {
+                              "http": {
+                                "paths": [
+                                  { "path": "/public" }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "execute": [
+                              {
+                                "authorizer": "allow_all_requests"
+                              }
+                            ],
+                            "id": "anonymous-access",
+                            "match": {
+                              "http": {
+                                "paths": [
+                                  { "path": "/anon/**" }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "execute": [
+                              {
+                                "authenticator": "deny_authenticator"
+                              }
+                            ],
+                            "forward_to": {
+                              "host": "echo-app.quickstarts.svc.cluster.local:8080"
+                            },
+                            "id": "redirect",
+                            "match": {
+                              "http": {
+                                "paths": [
+                                  { "path": "/redir/**" }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
   /{path_and_query_params}:
     get:
       summary: Process an HTTP request
@@ -574,8 +869,8 @@ paths:
         This operation represents heimdall's main HTTP request interface. It is
         not limited to `GET`. All other HTTP verbs are also supported and are subject
         to the configured rules. Method-specific HTTP semantics
-        still apply: HEAD responses have no body, and configured CORS preflight
-        OPTIONS requests can be handled without rule evaluation.
+        still apply: HEAD responses have no body. In proxy mode, configured CORS
+        preflight OPTIONS requests can be handled without rule evaluation.
 
         Requests may have nested paths and query strings. The path placeholder
         shown above is illustrative: it does not express a single-segment
@@ -587,7 +882,7 @@ paths:
 
         `X-Forwarded-*` and `Forwarded` headers are trusted only when the
         sender matches the configured
-        [`trusted_proxies`](/docs/services/main/#_trusted_proxies).
+        [`trusted_proxies`](/docs/operations/services/#_trusted_proxies).
         Additional application-specific headers and cookies can be evaluated
         by the configured rules.
       tags:
@@ -597,43 +892,49 @@ paths:
         - name: path_and_query_params
           in: path
           required: true
-          description: |
-            Actual requested path, including any nested segments and optional
-            query string, to be evaluated against the configured rules.
+          description: Request path and query string used for rule matching and request processing.
           schema:
             type: string
         - name: X-Forwarded-Method
           in: header
           description: |
-            HTTP method to use for rule evaluation. Defaults to the method of
-            the request received by heimdall when this header is absent.
+            For requests from trusted proxies, overrides the HTTP method used for rule matching. If omitted, heimdall
+            uses the method of the incoming request.
           schema:
             type: string
         - name: X-Forwarded-Proto
           in: header
           description: |
-            HTTP scheme to use when evaluating the request URL. When absent,
-            heimdall uses the scheme of the incoming request.
+            For requests from trusted proxies, overrides the URL scheme used for rule matching. If omitted, heimdall
+            derives the scheme from the incoming connection.
           schema:
             type: string
         - name: X-Forwarded-Host
           in: header
-          description: Original request host to use when evaluating the request URL.
+          description: |
+            For requests from trusted proxies, overrides the host used for rule matching. If omitted, heimdall uses
+            the host of the incoming request.
           schema:
             type: string
         - name: X-Forwarded-Uri
           in: header
-          description: Original request path and query string to use for rule evaluation.
+          description: |
+            For requests from trusted proxies, overrides the path and query string used for rule matching. If omitted,
+            heimdall uses the URI of the incoming request.
           schema:
             type: string
         - name: X-Forwarded-For
           in: header
-          description: Client IP address information supplied by a trusted proxy.
+          description: |
+            For requests from trusted proxies, provides the client IP chain in `X-Forwarded-For` format. heimdall uses
+            it when no client addresses are available from the `Forwarded` header.
           schema:
             type: string
         - name: Forwarded
           in: header
-          description: Standardized information about the original request and its proxy forwarding chain.
+          description: |
+            For requests from trusted proxies, provides client address information using the standard `Forwarded`
+            header. heimdall reads `for=` parameters and prefers them over `X-Forwarded-For`.
           schema:
             type: string
         - name: <Application Specific>
@@ -655,8 +956,10 @@ paths:
             status and body; HTTP 200 is only one possible result.
         '400':
           description: |
-            Bad Request. Returned if the evaluated request path contains dot segments (`.` or `..`), including
-            URL-encoded variants (case-insensitive), e.g. `%2e`, `%2f`, and `%5c` combinations, to prevent path traversal.
+            Bad Request. Returned for invalid request authority, ambiguous request override headers, or an invalid
+            `X-Forwarded-Uri`. Literal dot segments are normalized before rule lookup. Requests with remaining
+            ambiguous or encoded dot-segment patterns are rejected, including sequences that combine plain or
+            URL-encoded dots with encoded slash or backslash separators.
         '401':
           description: Unauthorized. Returned if a matching rule could not verify the authentication status of the subject related to the request.
         '403':
@@ -664,10 +967,17 @@ paths:
         '404':
           description: Not Found. Returned if there was no rule found, which could be used to verify the request.
         '405':
-          description: Method Not Allowed. Returned if the matched rule does not permit the HTTP method.
+          description: Method Not Allowed. Returned when the matched rule does not allow the requested HTTP method.
+        '413':
+          $ref: '#/components/responses/ContentTooLarge'
+        '431':
+          $ref: '#/components/responses/RequestHeaderFieldsTooLarge'
         '500':
           $ref: '#/components/responses/InternalServerError'
         '502':
           description: |
             Bad Gateway. Returned if communication with an upstream service
             fails, for example because of DNS or timeout errors.
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
