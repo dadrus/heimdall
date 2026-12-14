@@ -20,6 +20,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestReverseHost(t *testing.T) {
@@ -37,6 +38,39 @@ func TestReverseHost(t *testing.T) {
 			result := reverseHost(values[0])
 
 			assert.Equal(t, values[1], result)
+		})
+	}
+}
+
+func TestValidatePathWildcardNames(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN
+	for name, tc := range map[string]struct {
+		path          string
+		duplicateName string
+	}{
+		"distinct named single wildcards":           {path: "/org/:tenant/files/:file"},
+		"distinct named single and free wildcards":  {path: "/org/:tenant/*remaining"},
+		"unnamed single wildcards":                  {path: "/org/:*/files/:*"},
+		"unnamed free wildcard":                     {path: "/org/:tenant/**"},
+		"escaped single wildcard":                   {path: `/org/:tenant/files/\:tenant`},
+		"escaped free wildcard":                     {path: `/org/:tenant/files/\*tenant`},
+		"wildcard marker within literal segment":    {path: "/org/:tenant/files/file:tenant"},
+		"distinct names differing in case":          {path: "/org/:tenant/files/:Tenant"},
+		"repeated named single wildcard":            {path: "/org/:tenant/files/:tenant", duplicateName: "tenant"},
+		"named single and free wildcard share name": {path: "/org/:tenant/*tenant", duplicateName: "tenant"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			// WHEN
+			err := ValidatePathWildcardNames(tc.path)
+
+			// THEN
+			if tc.duplicateName == "" {
+				require.NoError(t, err)
+			} else {
+				require.ErrorContains(t, err, "duplicate parameter name '"+tc.duplicateName+"'")
+			}
 		})
 	}
 }
