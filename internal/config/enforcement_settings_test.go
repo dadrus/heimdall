@@ -112,40 +112,55 @@ func TestEnforcementSettingsValidate(t *testing.T) {
 		},
 		"secure networks is not enforced": {
 			param:         paramSecureNetworks,
-			es:            EnforcementSettings{EnforceSecureTrustedProxies: false},
-			field:         reflect.ValueOf([]string{"0.0.0.0.0/0"}),
+			field:         reflect.ValueOf("0.0.0.0/0"),
+			shouldBeValid: true,
+		},
+		"secure networks is enforced and valid IPv4 is accepted": {
+			param:         paramSecureNetworks,
+			es:            EnforcementSettings{EnforceSecureTrustedProxies: true},
+			field:         reflect.ValueOf("127.0.0.1"),
+			shouldBeValid: true,
+		},
+		"secure networks is enforced and valid IPv6 is accepted": {
+			param:         paramSecureNetworks,
+			es:            EnforcementSettings{EnforceSecureTrustedProxies: true},
+			field:         reflect.ValueOf("::1"),
 			shouldBeValid: true,
 		},
 		"secure networks is enforced and succeeds": {
 			param:         paramSecureNetworks,
 			es:            EnforcementSettings{EnforceSecureTrustedProxies: true},
-			field:         reflect.ValueOf([]string{"10.2.10.0/16"}),
+			field:         reflect.ValueOf("10.2.10.0/16"),
 			shouldBeValid: true,
 		},
 		"secure networks is enforced and fails for IPv4": {
-			param:         paramSecureNetworks,
-			es:            EnforcementSettings{EnforceSecureTrustedProxies: true},
-			field:         reflect.ValueOf([]string{"10.2.0.0/0"}),
-			shouldBeValid: false,
+			param: paramSecureNetworks,
+			es:    EnforcementSettings{EnforceSecureTrustedProxies: true},
+			field: reflect.ValueOf("10.2.0.0/0"),
 		},
 		"secure networks is enforced and fails for IPv6": {
-			param:         paramSecureNetworks,
-			es:            EnforcementSettings{EnforceSecureTrustedProxies: true},
-			field:         reflect.ValueOf([]string{"04c9:3cda:907e:eb5a:b55d:ebc2:186c:9995/0"}),
-			shouldBeValid: false,
+			param: paramSecureNetworks,
+			es:    EnforcementSettings{EnforceSecureTrustedProxies: true},
+			field: reflect.ValueOf("04c9:3cda:907e:eb5a:b55d:ebc2:186c:9995/0"),
 		},
 		"secure networks is enforced and fails for ::/0": {
-			param:         paramSecureNetworks,
-			es:            EnforcementSettings{EnforceSecureTrustedProxies: true},
-			field:         reflect.ValueOf([]string{"::/0"}),
-			shouldBeValid: false,
+			param: paramSecureNetworks,
+			es:    EnforcementSettings{EnforceSecureTrustedProxies: true},
+			field: reflect.ValueOf("::/0"),
 		},
 		"unknown param": {
 			param: "unknown",
 		},
 	} {
 		t.Run(uc, func(t *testing.T) {
-			assert.Equal(t, tc.shouldBeValid, tc.es.Validate(tc.param, tc.field))
+			// GIVEN
+			es := tc.es
+
+			// WHEN
+			valid := es.Validate(tc.param, tc.field)
+
+			// THEN
+			assert.Equal(t, tc.shouldBeValid, valid)
 		})
 	}
 }

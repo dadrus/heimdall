@@ -75,9 +75,13 @@ func TestValidateConfig(t *testing.T) {
 			args:   []string{"--" + flags.Config, "doesnotexist.yaml"},
 			expErr: "stat doesnotexist.yaml",
 		},
+		"invalid trusted proxies configured": {
+			args:   []string{"--" + flags.Config, "test_data/config-invalid-trusted-proxies.yaml"},
+			expErr: "'trusted_proxies'[0]",
+		},
 		"insecure trusted proxies configured": {
 			args:   []string{"--" + flags.Config, "test_data/config-insecure-trusted-proxies.yaml"},
-			expErr: "'serve'.'trusted_proxies' contains insecure networks",
+			expErr: "'serve'.'trusted_proxies'[0] contains insecure networks",
 		},
 		"no TLS configured for ingres services": {
 			args:   []string{"--" + flags.Config, "test_data/config-no-tls-config-for-ingres-services.yaml"},
