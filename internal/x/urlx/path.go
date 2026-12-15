@@ -201,6 +201,63 @@ func (opts UnescapeOptions) shouldUnescape(ch byte) bool {
 	}
 }
 
+// PrefixLen returns the number of bytes matched at the start of path, or -1 if
+// prefix does not match. Percent-encoded unreserved characters are compared as their
+// decoded values; reserved characters retain their encoded representation.
+//
+// nolint: cyclop
+func PrefixLen(path, prefix string) int {
+	const escapedByteLen = 3
+
+	if strings.HasPrefix(path, prefix) {
+		return len(prefix)
+	}
+
+	prefix = PathUnescape(prefix, UnescapeOptions{Mode: UnescapeUnreserved})
+
+	i, j := 0, 0
+	for j < len(prefix) {
+		if i == len(path) {
+			return -1
+		}
+
+		if path[i] == '%' && i+escapedByteLen <= len(path) { // nolint: nestif
+			high, low := hexValue(path[i+1]), hexValue(path[i+2])
+			if high != 0xFF && low != 0xFF { //nolint:mnd
+				decoded := high<<4 | low //nolint:mnd
+				if isUnreserved(decoded) {
+					if decoded != prefix[j] {
+						return -1
+					}
+
+					i += escapedByteLen
+					j++
+
+					continue
+				}
+
+				if !strings.HasPrefix(prefix[j:], path[i:i+escapedByteLen]) {
+					return -1
+				}
+
+				i += escapedByteLen
+				j += escapedByteLen
+
+				continue
+			}
+		}
+
+		if path[i] != prefix[j] {
+			return -1
+		}
+
+		i++
+		j++
+	}
+
+	return i
+}
+
 // PathUnescape decodes percent-encoded octets according to opts.
 // Malformed percent-encoded sequences are preserved unchanged.
 // Decoding is performed in a single pass.

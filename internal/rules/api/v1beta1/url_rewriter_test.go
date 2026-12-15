@@ -53,14 +53,38 @@ func TestPrefixCutterCurFrom(t *testing.T) {
 func TestQueryParamsRemoverRemoveFrom(t *testing.T) {
 	t.Parallel()
 
-	// GIVEN
-	remover := QueryParamsRemover{"foo", "bar"}
+	for uc, tc := range map[string]struct {
+		input    string
+		expected string
+	}{
+		"valid query": {
+			input:    "baz=bar&bar=foo&foo=baz",
+			expected: "baz=bar",
+		},
+		"invalid percent encoding": {
+			input:    "foo=baz&bad=%ZZ&baz=bar",
+			expected: "baz=bar",
+		},
+		"invalid semicolon": {
+			input:    "foo=baz&bad=1;2&baz=bar",
+			expected: "baz=bar",
+		},
+		"only invalid parameters": {
+			input:    "bad=%ZZ",
+			expected: "",
+		},
+	} {
+		t.Run(uc, func(t *testing.T) {
+			// GIVEN
+			remover := QueryParamsRemover{"foo", "bar"}
 
-	// WHEN
-	result := remover.RemoveFrom("baz=bar&bar=foo&foo=baz")
+			// WHEN
+			result := remover.RemoveFrom(tc.input)
 
-	// THEN
-	assert.Equal(t, "baz=bar", result)
+			// THEN
+			assert.Equal(t, tc.expected, result)
+		})
+	}
 }
 
 func TestURLRewriterRewrite(t *testing.T) {
@@ -83,6 +107,21 @@ func TestURLRewriterRewrite(t *testing.T) {
 			original: "http://foo.bar/foo/bar?baz=bar&bar=foo&foo=baz",
 			rewriter: &URLRewriter{PathPrefixToCut: "/foo"},
 			expected: "http://foo.bar/bar?baz=bar&bar=foo&foo=baz",
+		},
+		"cut unreserved-encoded path prefix while preserving the suffix": {
+			original: "http://foo.bar/%61pi/%70rivate%2Fv1",
+			rewriter: &URLRewriter{PathPrefixToCut: "/api"},
+			expected: "http://foo.bar/%70rivate%2Fv1",
+		},
+		"cut unreserved-encoded configured prefix": {
+			original: "http://foo.bar/api/private%2Fv1",
+			rewriter: &URLRewriter{PathPrefixToCut: "/%61pi"},
+			expected: "http://foo.bar/private%2Fv1",
+		},
+		"do not treat encoded slashes as literal slashes": {
+			original: "http://foo.bar/foo%2Fbar/test",
+			rewriter: &URLRewriter{PathPrefixToCut: "/foo/bar"},
+			expected: "http://foo.bar/foo%2Fbar/test",
 		},
 		"cut only the urlencoded path prefix": {
 			original: "http://foo.bar/%5Bid%5D/bar?baz=bar&bar=foo&foo=baz",
