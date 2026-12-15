@@ -232,7 +232,7 @@ func TestCommitterCommit(t *testing.T) {
 				err := ctx.UpstreamRequest().SetCookie("my_cookie_1", "my_value_1")
 				require.NoError(t, err)
 
-				err = ctx.UpstreamRequest().SetCookie("my_cookie_2", "my_value_2")				
+				err = ctx.UpstreamRequest().SetCookie("my_cookie_2", "my_value_2")
 				require.NoError(t, err)
 			},
 			assert: func(t *testing.T, err error, req *http.Request) {

@@ -118,7 +118,7 @@ func TestCommitterCommit(t *testing.T) {
 				t.Helper()
 
 				rc.PrepareUpstreamView(nil)
-				
+
 				err := rc.UpstreamRequest().SetCookie("x-foo", "bar")
 				require.NoError(t, err)
 			},
