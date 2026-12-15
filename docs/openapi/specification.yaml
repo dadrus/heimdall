@@ -957,9 +957,7 @@ paths:
         '400':
           description: |
             Bad Request. Returned for invalid request authority, ambiguous request override headers, or an invalid
-            `X-Forwarded-Uri`. Literal dot segments are normalized before rule lookup. Requests with remaining
-            ambiguous or encoded dot-segment patterns are rejected, including sequences that combine plain or
-            URL-encoded dots with encoded slash or backslash separators.
+            `X-Forwarded-Uri`.
         '401':
           description: Unauthorized. Returned if a matching rule could not verify the authentication status of the subject related to the request.
         '403':
