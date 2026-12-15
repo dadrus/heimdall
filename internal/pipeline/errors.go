@@ -17,6 +17,8 @@
 package pipeline
 
 import (
+	"encoding/json"
+	"encoding/xml"
 	"errors"
 	"reflect"
 )
@@ -61,6 +63,14 @@ func NewAuthenticationChallengeError(err error, challenge string) error {
 func (e *AuthenticationChallengeError) Error() string     { return e.err.Error() }
 func (e *AuthenticationChallengeError) Unwrap() error     { return e.err }
 func (e *AuthenticationChallengeError) Challenge() string { return e.challenge }
+
+func (e *AuthenticationChallengeError) MarshalJSON() ([]byte, error) {
+	return json.Marshal(e.Unwrap())
+}
+
+func (e *AuthenticationChallengeError) MarshalXML(encoder *xml.Encoder, _ xml.StartElement) error {
+	return encoder.Encode(e.Unwrap())
+}
 
 type ErrorResponse struct {
 	Code    int

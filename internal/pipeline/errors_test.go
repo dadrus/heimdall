@@ -17,13 +17,48 @@
 package pipeline
 
 import (
+	"encoding/xml"
 	"testing"
 
+	"github.com/goccy/go-json"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/dadrus/heimdall/internal/x/errorchain"
 )
+
+func TestAuthenticationChallengeErrorMarshalJSON(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN
+	cause := errorchain.NewWithMessage(ErrAuthentication, "authentication failed")
+	challengeErr := NewAuthenticationChallengeError(cause, `Basic realm="Please authenticate"`)
+	want, err := json.Marshal(cause)
+	require.NoError(t, err)
+
+	// WHEN
+	got, err := json.Marshal(challengeErr)
+
+	// THEN
+	require.NoError(t, err)
+	assert.JSONEq(t, string(want), string(got))
+}
+
+func TestAuthenticationChallengeErrorMarshalXML(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN
+	challengeErr := NewAuthenticationChallengeError(ErrAuthentication, `Basic realm="Please authenticate"`)
+	want, err := xml.Marshal(ErrAuthentication)
+	require.NoError(t, err)
+
+	// WHEN
+	got, err := xml.Marshal(challengeErr)
+
+	// THEN
+	require.NoError(t, err)
+	assert.Equal(t, want, got)
+}
 
 type testErrorResponseDecorator struct {
 	code    int
