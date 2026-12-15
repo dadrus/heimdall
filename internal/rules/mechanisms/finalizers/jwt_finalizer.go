@@ -17,6 +17,8 @@
 package finalizers
 
 import (
+	"maps"
+	"slices"
 	"time"
 
 	"github.com/goccy/go-json"
@@ -62,6 +64,7 @@ type jwtFinalizer struct {
 	headerScheme string
 	signer       *jwtSigner
 	v            values.Values
+	valueNames   []string // sorted names of the immutable values configuration
 }
 
 func newJWTFinalizer(app app.Context, name string, rawConfig map[string]any) (types.Mechanism, error) {
@@ -118,8 +121,9 @@ func newJWTFinalizer(app app.Context, name string, rawConfig map[string]any) (ty
 		headerScheme: x.IfThenElseExec(conf.Header != nil,
 			func() string { return conf.Header.Scheme },
 			func() string { return "Bearer" }),
-		signer: signer,
-		v:      conf.Values,
+		signer:     signer,
+		v:          conf.Values,
+		valueNames: slices.Sorted(maps.Keys(conf.Values)),
 	}
 
 	return fin, nil
@@ -210,6 +214,8 @@ func (f *jwtFinalizer) CreateStep(
 		).CausedBy(err)
 	}
 
+	mergedValues := f.v.Merge(conf.Values)
+
 	return &jwtFinalizer{
 		name:   f.name,
 		id:     x.IfThenElse(len(def.ID) == 0, f.id, def.ID),
@@ -221,7 +227,8 @@ func (f *jwtFinalizer) CreateStep(
 		headerName:   f.headerName,
 		headerScheme: f.headerScheme,
 		signer:       f.signer,
-		v:            f.v.Merge(conf.Values),
+		v:            mergedValues,
+		valueNames:   slices.Sorted(maps.Keys(mergedValues)),
 	}, nil
 }
 
@@ -300,9 +307,9 @@ func (f *jwtFinalizer) calculateCacheKey(ctx pipeline.Context, sub pipeline.Subj
 
 	key.WriteUint64(uint64(len(f.v)))
 
-	for name, value := range f.v {
+	for _, name := range f.valueNames {
 		key.WriteString(name)
-		key.WriteBytes(value.Hash())
+		key.WriteBytes(f.v[name].Hash())
 	}
 
 	results := ctx.Outputs()
