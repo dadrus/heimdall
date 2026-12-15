@@ -42,12 +42,13 @@ type BodySource interface {
 }
 
 type Input struct {
-	Context    context.Context // nolint: containedctx
-	Method     string
-	URL        url.URL
-	Headers    http.Header
-	RemoteAddr string
-	Body       BodySource
+	Context                          context.Context // nolint: containedctx
+	Method                           string
+	URL                              url.URL
+	Headers                          http.Header
+	RemoteAddr                       string
+	Body                             BodySource
+	OriginalPathContainsEncodedSlash bool
 }
 
 type requestFunctions struct {
@@ -65,6 +66,8 @@ type RequestContext struct {
 	hmdlReq         *pipeline.Request
 	ctx             context.Context //nolint: containedctx
 	bodySource      BodySource
+
+	originalPathContainsEncodedSlash bool
 
 	// the following properties are created lazy and cached
 	err       error
@@ -112,6 +115,7 @@ func (r *RequestContext) Init(input Input) {
 	)
 	r.ctx = input.Context
 	r.bodySource = input.Body
+	r.originalPathContainsEncodedSlash = input.OriginalPathContainsEncodedSlash
 
 	for name := range ConnectionOptions(input.Headers) {
 		r.connectionSpecificHeaders[name] = struct{}{}
@@ -125,6 +129,7 @@ func (r *RequestContext) Reset() {
 	r.rawBody = nil
 	r.err = nil
 	r.ctx = nil
+	r.originalPathContainsEncodedSlash = false
 
 	clear(r.outputs)
 	clear(r.headers)
@@ -135,6 +140,10 @@ func (r *RequestContext) Reset() {
 	r.hmdlReq.Method = ""
 	r.hmdlReq.ClientIPAddresses = r.hmdlReq.ClientIPAddresses[:0]
 	clear(r.hmdlReq.URL.Captures)
+}
+
+func (r *RequestContext) OriginalPathContainsEncodedSlash() bool {
+	return r.originalPathContainsEncodedSlash
 }
 
 func (r *RequestContext) Method() string {

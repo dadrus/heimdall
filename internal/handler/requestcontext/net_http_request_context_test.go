@@ -85,7 +85,7 @@ func TestNetHTTPRequestContextInit(t *testing.T) {
 			assert: func(t *testing.T, _ *http.Request, ctx *NetHTTPRequestContext, err error) {
 				t.Helper()
 
-				require.ErrorIs(t, err, ErrInvalidForwardedURI)
+				require.ErrorIs(t, err, ErrInvalidRequestURI)
 				assert.Nil(t, ctx.req)
 				assert.Nil(t, ctx.Context())
 			},
@@ -243,13 +243,14 @@ func TestNetHTTPRequestContextReset(t *testing.T) {
 	req := httptest.NewRequestWithContext(
 		t.Context(),
 		http.MethodPost,
-		"https://foo.bar/test",
+		"https://foo.bar/test%2Fone",
 		bytes.NewBufferString("content=heimdall"),
 	)
 
 	ctx := New()
 	err := ctx.Init(req)
 	require.NoError(t, err)
+	require.True(t, ctx.OriginalPathContainsEncodedSlash())
 	_, err = ctx.RawBody()
 	require.NoError(t, err)
 
@@ -261,4 +262,35 @@ func TestNetHTTPRequestContextReset(t *testing.T) {
 	assert.Nil(t, ctx.bodySource.req)
 	assert.Nil(t, ctx.RequestContext.inputHeaders)
 	assert.Nil(t, ctx.RequestContext.bodySource)
+	assert.False(t, ctx.OriginalPathContainsEncodedSlash())
+}
+
+func TestNetHTTPRequestContextReinitialization(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN
+	req := httptest.NewRequestWithContext(
+		t.Context(),
+		http.MethodPost,
+		"https://foo.bar/test%2Fone",
+		bytes.NewBufferString("content=heimdall"),
+	)
+
+	ctx := New()
+	err := ctx.Init(req)
+	require.NoError(t, err)
+	require.True(t, ctx.OriginalPathContainsEncodedSlash())
+	_, err = ctx.RawBody()
+	require.NoError(t, err)
+
+	ctx.Reset()
+
+	plain := httptest.NewRequestWithContext(t.Context(), http.MethodHead, "https://foo.bar/plain", nil)
+
+	// WHEN
+	err = ctx.Init(plain)
+
+	// THEN
+	require.NoError(t, err)
+	assert.False(t, ctx.OriginalPathContainsEncodedSlash())
 }

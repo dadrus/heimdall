@@ -74,6 +74,7 @@ The link:{{< relref "/guides/proxies/_index.adoc" >}}[API Gateways & Proxies Gui
 
 Before rule lookup, heimdall applies the following path handling:
 
+* Request targets containing a fragment (`#`) are rejected with `400 Bad Request`.
 * Literal dot segments (`.` and `..`) delimited by `/` are removed, adjacent literal slashes are merged, and a trailing slash is preserved. For example, `/user/../admin` becomes `/admin`, and `/api//admin` becomes `/api/admin`.
 * Percent-encoded https://datatracker.ietf.org/doc/html/rfc3986#section-2.3[RFC 3986] unreserved characters (`ALPHA`, `DIGIT`, `-`, `.`, `_`, and `~`) are treated equivalently during rule lookup. For example, `/api/%61dmin` is matched as `/api/admin`.
 * Encoded dot-segment forms are detected case-insensitively, including forms that use encoded slash (`%2f`) or backslash (`%5c`) as separators, and are rejected before rule execution.

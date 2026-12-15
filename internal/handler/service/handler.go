@@ -42,7 +42,7 @@ func NewHandler(coordinator requestCoordinator, eh errorhandler.ErrorHandler) ht
 
 func (h *handler) ServeHTTP(rw http.ResponseWriter, req *http.Request) {
 	if _, err := h.c.Handle(req, rw); err != nil {
-		if errors.Is(err, requestcontext.ErrInvalidForwardedURI) {
+		if errors.Is(err, requestcontext.ErrInvalidRequestURI) {
 			rw.WriteHeader(http.StatusBadRequest)
 
 			return

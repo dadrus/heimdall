@@ -270,7 +270,7 @@ func TestPathParamsMatcherMatches(t *testing.T) {
 			keys:   []string{"bar"},
 			values: []string{"baz"},
 		},
-		"encoded slashes are not allowed": {
+		"matches with path having disallowed but not decoded encoded slashes": {
 			conf: []v1beta1.CaptureMatcher{
 				{Name: "foo", Type: "exact", Value: "bar%2Fbaz"},
 			},
@@ -278,15 +278,7 @@ func TestPathParamsMatcherMatches(t *testing.T) {
 			keys:          []string{"foo"},
 			values:        []string{"bar%2Fbaz"},
 			toMatch:       "http://example.com/bar%2Fbaz",
-		},
-		"lowercase encoded slashes are not allowed": {
-			conf: []v1beta1.CaptureMatcher{
-				{Name: "foo", Type: "exact", Value: "bar%2fbaz"},
-			},
-			slashHandling: v1beta1.EncodedSlashesOff,
-			keys:          []string{"foo"},
-			values:        []string{"bar%2fbaz"},
-			toMatch:       "http://example.com/bar%2fbaz",
+			matches:       true,
 		},
 		"matches with path having allowed but not decoded encoded slashes": {
 			conf: []v1beta1.CaptureMatcher{
@@ -350,14 +342,17 @@ func TestPathParamsMatcherMatches(t *testing.T) {
 		},
 	} {
 		t.Run(uc, func(t *testing.T) {
+			// GIVEN
 			hm, err := createPathParamsMatcher(tc.conf, tc.slashHandling)
 			require.NoError(t, err)
 
 			uri, err := url.Parse(tc.toMatch)
 			require.NoError(t, err)
 
+			// WHEN
 			err = hm.Matches(&pipeline.Request{URL: &pipeline.URL{URL: *uri}}, tc.keys, tc.values)
 
+			// THEN
 			if tc.matches {
 				require.NoError(t, err)
 			} else {

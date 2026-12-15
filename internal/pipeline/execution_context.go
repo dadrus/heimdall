@@ -19,5 +19,7 @@ package pipeline
 type ExecutionContext interface {
 	Context
 
+	OriginalPathContainsEncodedSlash() bool
+
 	PrepareUpstreamView(target UpstreamTarget)
 }

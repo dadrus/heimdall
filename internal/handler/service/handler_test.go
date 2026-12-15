@@ -47,7 +47,7 @@ func TestHandlerServeHTTP(t *testing.T) {
 			},
 		},
 		"invalid forwarded URI": {
-			err:    requestcontext.ErrInvalidForwardedURI,
+			err:    requestcontext.ErrInvalidRequestURI,
 			status: http.StatusBadRequest,
 		},
 		"with error": {

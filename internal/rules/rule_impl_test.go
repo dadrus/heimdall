@@ -58,6 +58,8 @@ func TestRuleExecute(t *testing.T) {
 			) {
 				t.Helper()
 
+				ctx.EXPECT().OriginalPathContainsEncodedSlash().Return(false)
+
 				testErr := assert.AnError
 
 				ctx.EXPECT().Request().Return(&pipeline.Request{URL: &pipeline.URL{}})
@@ -83,6 +85,8 @@ func TestRuleExecute(t *testing.T) {
 			) {
 				t.Helper()
 
+				ctx.EXPECT().OriginalPathContainsEncodedSlash().Return(false)
+
 				testErr := assert.AnError
 
 				ctx.EXPECT().Request().Return(&pipeline.Request{URL: &pipeline.URL{}})
@@ -107,6 +111,8 @@ func TestRuleExecute(t *testing.T) {
 				errHandler *heimdallmocks.StepMock,
 			) {
 				t.Helper()
+
+				ctx.EXPECT().OriginalPathContainsEncodedSlash().Return(false)
 
 				testErr := assert.AnError
 
@@ -136,6 +142,8 @@ func TestRuleExecute(t *testing.T) {
 			) {
 				t.Helper()
 
+				ctx.EXPECT().OriginalPathContainsEncodedSlash().Return(false)
+
 				testErr := assert.AnError
 
 				ctx.EXPECT().Request().Return(&pipeline.Request{URL: &pipeline.URL{}})
@@ -164,6 +172,8 @@ func TestRuleExecute(t *testing.T) {
 				errHandler *heimdallmocks.StepMock,
 			) {
 				t.Helper()
+
+				ctx.EXPECT().OriginalPathContainsEncodedSlash().Return(false)
 
 				testErr := assert.AnError
 
@@ -196,6 +206,8 @@ func TestRuleExecute(t *testing.T) {
 				errHandler *heimdallmocks.StepMock,
 			) {
 				t.Helper()
+
+				ctx.EXPECT().OriginalPathContainsEncodedSlash().Return(false)
 
 				testErr := assert.AnError
 
@@ -232,6 +244,8 @@ func TestRuleExecute(t *testing.T) {
 			) {
 				t.Helper()
 
+				ctx.EXPECT().OriginalPathContainsEncodedSlash().Return(true)
+
 				targetURL, _ := url.Parse("http://foo.local/api%2Fv1/foo%5Bid%5D")
 				ctx.EXPECT().Request().Return(&pipeline.Request{
 					URL: &pipeline.URL{
@@ -258,12 +272,39 @@ func TestRuleExecute(t *testing.T) {
 			) {
 				t.Helper()
 
+				ctx.EXPECT().OriginalPathContainsEncodedSlash().Return(true)
+
 				targetURL, _ := url.Parse("http://foo.local/api%2fv1/foo%5Bid%5D")
 				ctx.EXPECT().Request().Return(&pipeline.Request{
 					URL: &pipeline.URL{
 						URL:      *targetURL,
 						Captures: map[string]string{"first": "api%2fv1", "second": "foo%5Bid%5D"},
 					},
+				})
+			},
+			assert: func(t *testing.T, err error, _ map[string]string) {
+				t.Helper()
+
+				require.Error(t, err)
+				require.ErrorIs(t, err, pipeline.ErrArgument)
+				require.ErrorContains(t, err, "path contains encoded slash")
+			},
+		},
+		"disallowed urlencoded slash in original path but not in normalized path": {
+			slashHandling: v1beta1.EncodedSlashesOff,
+			backend: &v1beta1.Backend{
+				Host: "foo.bar",
+			},
+			configureMocks: func(t *testing.T, ctx *heimdallmocks.ExecutionContextMock, _ *heimdallmocks.StepMock,
+				_ *heimdallmocks.StepMock, _ *heimdallmocks.StepMock, _ *heimdallmocks.StepMock,
+			) {
+				t.Helper()
+
+				ctx.EXPECT().OriginalPathContainsEncodedSlash().Return(true)
+
+				targetURL, _ := url.Parse("http://foo.local/api/c")
+				ctx.EXPECT().Request().Return(&pipeline.Request{
+					URL: &pipeline.URL{URL: *targetURL},
 				})
 			},
 			assert: func(t *testing.T, err error, _ map[string]string) {
@@ -548,6 +589,8 @@ func TestRuleExecute(t *testing.T) {
 			) {
 				t.Helper()
 
+				ctx.EXPECT().OriginalPathContainsEncodedSlash().Return(false)
+
 				authenticator.EXPECT().Execute(ctx, mock.MatchedBy(
 					func(sub pipeline.Subject) bool { return sub != nil },
 				)).Return(nil)
@@ -592,6 +635,8 @@ func TestRuleExecute(t *testing.T) {
 			) {
 				t.Helper()
 
+				ctx.EXPECT().OriginalPathContainsEncodedSlash().Return(false)
+
 				authenticator.EXPECT().Execute(ctx, mock.MatchedBy(
 					func(sub pipeline.Subject) bool { return sub != nil },
 				)).Return(nil)
@@ -635,6 +680,8 @@ func TestRuleExecute(t *testing.T) {
 				_ *heimdallmocks.StepMock,
 			) {
 				t.Helper()
+
+				ctx.EXPECT().OriginalPathContainsEncodedSlash().Return(false)
 
 				authenticator.EXPECT().Execute(ctx, mock.MatchedBy(
 					func(sub pipeline.Subject) bool { return sub != nil },

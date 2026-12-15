@@ -52,7 +52,7 @@ func TestRequestContextInit(t *testing.T) {
 			assert: func(t *testing.T, _ *http.Request, ctx *requestContext, err error) {
 				t.Helper()
 
-				require.ErrorIs(t, err, requestcontext.ErrInvalidForwardedURI)
+				require.ErrorIs(t, err, requestcontext.ErrInvalidRequestURI)
 				assert.Nil(t, ctx.req)
 			},
 		},

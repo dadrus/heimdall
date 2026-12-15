@@ -17,10 +17,19 @@ func NewExecutionContextMock(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *ExecutionContextMock {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &ExecutionContextMock{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -124,6 +133,50 @@ func (_c *ExecutionContextMock_Error_Call) Return(err error) *ExecutionContextMo
 }
 
 func (_c *ExecutionContextMock_Error_Call) RunAndReturn(run func() error) *ExecutionContextMock_Error_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// OriginalPathContainsEncodedSlash provides a mock function for the type ExecutionContextMock
+func (_mock *ExecutionContextMock) OriginalPathContainsEncodedSlash() bool {
+	ret := _mock.Called()
+
+	if len(ret) == 0 {
+		panic("no return value specified for OriginalPathContainsEncodedSlash")
+	}
+
+	var r0 bool
+	if returnFunc, ok := ret.Get(0).(func() bool); ok {
+		r0 = returnFunc()
+	} else {
+		r0 = ret.Get(0).(bool)
+	}
+	return r0
+}
+
+// ExecutionContextMock_OriginalPathContainsEncodedSlash_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'OriginalPathContainsEncodedSlash'
+type ExecutionContextMock_OriginalPathContainsEncodedSlash_Call struct {
+	*mock.Call
+}
+
+// OriginalPathContainsEncodedSlash is a helper method to define mock.On call
+func (_e *ExecutionContextMock_Expecter) OriginalPathContainsEncodedSlash() *ExecutionContextMock_OriginalPathContainsEncodedSlash_Call {
+	return &ExecutionContextMock_OriginalPathContainsEncodedSlash_Call{Call: _e.mock.On("OriginalPathContainsEncodedSlash")}
+}
+
+func (_c *ExecutionContextMock_OriginalPathContainsEncodedSlash_Call) Run(run func()) *ExecutionContextMock_OriginalPathContainsEncodedSlash_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		run()
+	})
+	return _c
+}
+
+func (_c *ExecutionContextMock_OriginalPathContainsEncodedSlash_Call) Return(b bool) *ExecutionContextMock_OriginalPathContainsEncodedSlash_Call {
+	_c.Call.Return(b)
+	return _c
+}
+
+func (_c *ExecutionContextMock_OriginalPathContainsEncodedSlash_Call) RunAndReturn(run func() bool) *ExecutionContextMock_OriginalPathContainsEncodedSlash_Call {
 	_c.Call.Return(run)
 	return _c
 }
