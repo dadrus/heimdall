@@ -34,7 +34,7 @@ linters:
       max-complexity: 11
     exhaustive:
       default-signifies-exhaustive: true
-      ignore-enum-members: POT.+
+      ignore-constants: POT.+
     funlen:
       lines: 80
     mnd:
