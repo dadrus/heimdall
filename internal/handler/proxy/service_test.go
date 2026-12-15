@@ -948,7 +948,7 @@ func TestProxyService(t *testing.T) {
 				req, err := http.NewRequestWithContext(
 					t.Context(),
 					http.MethodPost,
-					fmt.Sprintf("http://%s/foobar", host),
+					fmt.Sprintf("http://%s/foobar?", host),
 					strings.NewReader("hello"))
 				require.NoError(t, err)
 
@@ -969,11 +969,8 @@ func TestProxyService(t *testing.T) {
 				t.Helper()
 
 				target.EXPECT().ApplyTo(mock.Anything).Run(func(targetURL *url.URL) {
-					*targetURL = url.URL{
-						Scheme: upstreamURL.Scheme,
-						Host:   upstreamURL.Host,
-						Path:   "/foobar",
-					}
+					targetURL.Scheme = upstreamURL.Scheme
+					targetURL.Host = upstreamURL.Host
 				})
 				target.EXPECT().ForwardHostHeader().Return(true)
 
@@ -983,7 +980,7 @@ func TestProxyService(t *testing.T) {
 						ctx.UpstreamRequest().AddHeader("X-Foo-Bar", "baz")
 						ctx.UpstreamRequest().SetCookie("X-Bar-Foo", "zab")
 
-						pathMatched := ctx.Request().URL.Path == "/foobar"
+						pathMatched := ctx.Request().URL.Path == "/foobar" && ctx.Request().URL.ForceQuery
 						methodMatched := ctx.Request().Method == http.MethodPost
 
 						return pathMatched && methodMatched
@@ -997,6 +994,7 @@ func TestProxyService(t *testing.T) {
 
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/foobar", req.URL.Path)
+				assert.Equal(t, "/foobar?", req.RequestURI)
 
 				assert.Equal(t, "baz", req.Header.Get("X-Foo-Bar"))
 				cookie, err := req.Cookie("X-Bar-Foo")

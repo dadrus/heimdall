@@ -32,6 +32,56 @@ import (
 	"github.com/dadrus/heimdall/internal/x"
 )
 
+func TestRuleApplyTo(t *testing.T) {
+	t.Parallel()
+
+	for uc, tc := range map[string]struct {
+		backend  *v1beta1.Backend
+		original string
+		expected string
+	}{
+		"set host and rewrite scheme": {
+			backend:  &v1beta1.Backend{Host: "bar.foo", URLRewriter: &v1beta1.URLRewriter{Scheme: "https"}},
+			original: "http://foo.bar/foo/bar?baz=bar&bar=foo&foo=baz",
+			expected: "https://bar.foo/foo/bar?baz=bar&bar=foo&foo=baz",
+		},
+		"preserve explicit empty query": {
+			backend:  &v1beta1.Backend{Host: "bar.foo"},
+			original: "http://foo.bar/foo?",
+			expected: "http://bar.foo/foo?",
+		},
+		"preserve explicit empty query with scheme rewrite": {
+			backend:  &v1beta1.Backend{Host: "bar.foo", URLRewriter: &v1beta1.URLRewriter{Scheme: "https"}},
+			original: "http://foo.bar/foo?",
+			expected: "https://bar.foo/foo?",
+		},
+		"set host only": {
+			backend:  &v1beta1.Backend{Host: "bar.foo"},
+			original: "http://foo.bar/foo/bar?baz=bar&bar=foo&foo=baz",
+			expected: "http://bar.foo/foo/bar?baz=bar&bar=foo&foo=baz",
+		},
+		"set host only for url with urlencoded path fragment": {
+			backend:  &v1beta1.Backend{Host: "bar.foo"},
+			original: "http://foo.bar/foo/%5Bid%5D?baz=bar&bar=foo&foo=baz",
+			expected: "http://bar.foo/foo/%5Bid%5D?baz=bar&bar=foo&foo=baz",
+		},
+	} {
+		t.Run(uc, func(t *testing.T) {
+			// GIVEN
+			rul := &ruleImpl{backend: tc.backend}
+
+			requestURL, err := url.Parse(tc.original)
+			require.NoError(t, err)
+
+			// WHEN
+			rul.ApplyTo(requestURL)
+
+			// THEN
+			assert.Equal(t, tc.expected, requestURL.String())
+		})
+	}
+}
+
 func TestRuleExecute(t *testing.T) {
 	t.Parallel()
 

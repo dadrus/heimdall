@@ -17,50 +17,11 @@
 package v1alpha4
 
 import (
-	"net/url"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
-
-func TestBackendCreateURL(t *testing.T) {
-	t.Parallel()
-
-	for uc, tc := range map[string]struct {
-		backend  *Backend
-		original string
-		expected string
-	}{
-		"set host and rewrite scheme": {
-			backend:  &Backend{Host: "bar.foo", URLRewriter: &URLRewriter{Scheme: "https"}},
-			original: "http://foo.bar/foo/bar?baz=bar&bar=foo&foo=baz",
-			expected: "https://bar.foo/foo/bar?baz=bar&bar=foo&foo=baz",
-		},
-		"set host only": {
-			backend:  &Backend{Host: "bar.foo"},
-			original: "http://foo.bar/foo/bar?baz=bar&bar=foo&foo=baz",
-			expected: "http://bar.foo/foo/bar?baz=bar&bar=foo&foo=baz",
-		},
-		"set host only for url with urlencoded path fragment": {
-			backend:  &Backend{Host: "bar.foo"},
-			original: "http://foo.bar/foo/%5Bid%5D?baz=bar&bar=foo&foo=baz",
-			expected: "http://bar.foo/foo/%5Bid%5D?baz=bar&bar=foo&foo=baz",
-		},
-	} {
-		t.Run(uc, func(t *testing.T) {
-			// GIVEN
-			requestURL, err := url.Parse(tc.original)
-			require.NoError(t, err)
-
-			// WHEN
-			result := tc.backend.CreateURL(requestURL)
-
-			// THEN
-			assert.Equal(t, tc.expected, result.String())
-		})
-	}
-}
 
 func TestBackendDeepCopyInto(t *testing.T) {
 	t.Parallel()

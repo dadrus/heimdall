@@ -19,7 +19,6 @@ package v1beta1
 import (
 	"net/http"
 	"net/http/httptest"
-	"net/url"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -28,6 +27,8 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/watch"
 	"k8s.io/client-go/rest"
+
+	"github.com/dadrus/heimdall/internal/rules/api/v1beta1"
 )
 
 const watchResponse = `{
@@ -159,12 +160,15 @@ func verifyRuleSetList(t *testing.T, rls *RuleSetList) {
 	assert.Equal(t, "127.0.0.1", rule.Matcher.HTTP.Hosts[0])
 	assert.ElementsMatch(t, rule.Matcher.HTTP.Methods, []string{"GET", "POST"})
 	assert.Empty(t, rule.ErrorHandler)
-	assert.Equal(t, "https://foo.bar/baz/bar?foo=bar", rule.Backend.CreateURL(&url.URL{
-		Scheme:   "http",
-		Host:     "bar.foo:8888",
-		Path:     "/foo/bar",
-		RawQuery: url.Values{"boo": []string{"foo"}, "foo": []string{"bar"}}.Encode(),
-	}).String())
+	assert.Equal(t, &v1beta1.Backend{
+		Host: "foo.bar",
+		URLRewriter: &v1beta1.URLRewriter{
+			Scheme:              "https",
+			PathPrefixToCut:     "/foo",
+			PathPrefixToAdd:     "/baz",
+			QueryParamsToRemove: v1beta1.QueryParamsRemover{"boo"},
+		},
+	}, rule.Backend)
 	assert.Len(t, rule.Execute, 2)
 	assert.Equal(t, "test_authn", rule.Execute[0].AuthenticatorRef)
 	assert.Equal(t, "test_authz", rule.Execute[1].AuthorizerRef)

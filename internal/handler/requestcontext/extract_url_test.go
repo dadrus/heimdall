@@ -300,6 +300,7 @@ func TestExtractURL(t *testing.T) {
 				assert.Equal(t, "/admin/settings", extracted.Path)
 				assert.Empty(t, extracted.RawQuery)
 				assert.False(t, extracted.ForceQuery)
+				assert.Equal(t, "http://heimdall.test.local/admin/settings", extracted.String())
 			},
 		},
 		"X-Forwarded-Uri with empty query retains ForceQuery": {
@@ -428,6 +429,7 @@ func TestExtractURL(t *testing.T) {
 				t.Helper()
 				require.NoError(t, err)
 
+				assert.Empty(t, extracted.RawQuery)
 				assert.True(t, extracted.ForceQuery)
 				assert.Equal(t, "http://heimdall.test.local/test%2Ffoo/bar/%5Bval%5D?", extracted.String())
 			},

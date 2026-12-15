@@ -17,7 +17,6 @@
 package rules
 
 import (
-	"net/url"
 	"testing"
 
 	"github.com/rs/zerolog/log"
@@ -1363,13 +1362,15 @@ func TestRuleFactoryCreateRule(t *testing.T) {
 				assert.Equal(t, "/foo/:resource", rul.Routes()[0].Path())
 				assert.Equal(t, rul, rul.Routes()[1].Rule())
 				assert.Equal(t, "/bar/:resource", rul.Routes()[1].Path())
-				assert.Equal(t, "https://bar.foo/baz/bar?foo=bar", rul.backend.CreateURL(&url.URL{
-					Scheme:   "http",
-					Host:     "foo.bar:8888",
-					Path:     "/foo/bar",
-					RawQuery: url.Values{"bar": []string{"foo"}, "foo": []string{"bar"}}.Encode(),
-				}).String())
-				assert.NotNil(t, rul.backend)
+				assert.Equal(t, &v1beta1.Backend{
+					Host: "bar.foo",
+					URLRewriter: &v1beta1.URLRewriter{
+						Scheme:              "https",
+						PathPrefixToCut:     "/foo",
+						PathPrefixToAdd:     "/baz",
+						QueryParamsToRemove: v1beta1.QueryParamsRemover{"bar"},
+					},
+				}, rul.backend)
 
 				rp := requireRulePipeline(t, rul)
 				assert.Len(t, rp.execute.authenticators, 1)
