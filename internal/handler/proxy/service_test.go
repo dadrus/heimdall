@@ -978,7 +978,9 @@ func TestProxyService(t *testing.T) {
 					mock.MatchedBy(func(ctx pipeline.ExecutionContext) bool {
 						ctx.PrepareUpstreamView(target)
 						ctx.UpstreamRequest().AddHeader("X-Foo-Bar", "baz")
-						ctx.UpstreamRequest().SetCookie("X-Bar-Foo", "zab")
+						if err := ctx.UpstreamRequest().SetCookie("X-Bar-Foo", "zab"); err != nil {
+							return false
+						}
 
 						pathMatched := ctx.Request().URL.Path == "/foobar" && ctx.Request().URL.ForceQuery
 						methodMatched := ctx.Request().Method == http.MethodPost
@@ -1147,7 +1149,9 @@ func TestProxyService(t *testing.T) {
 					mock.MatchedBy(func(ctx pipeline.ExecutionContext) bool {
 						ctx.PrepareUpstreamView(target)
 						ctx.UpstreamRequest().AddHeader("X-Foo-Bar", "baz")
-						ctx.UpstreamRequest().SetCookie("X-Bar-Foo", "zab")
+						if err := ctx.UpstreamRequest().SetCookie("X-Bar-Foo", "zab"); err != nil {
+							return false
+						}
 
 						pathMatched := ctx.Request().URL.Path == "/[id]/foobar"
 						methodMatched := ctx.Request().Method == http.MethodGet
@@ -1236,7 +1240,9 @@ func TestProxyService(t *testing.T) {
 					mock.MatchedBy(func(ctx pipeline.ExecutionContext) bool {
 						ctx.PrepareUpstreamView(target)
 						ctx.UpstreamRequest().AddHeader("X-Foo-Bar", "baz")
-						ctx.UpstreamRequest().SetCookie("X-Bar-Foo", "zab")
+						if err := ctx.UpstreamRequest().SetCookie("X-Bar-Foo", "zab"); err != nil {
+							return false
+						}
 
 						pathMatched := ctx.Request().URL.Path == "/[barfoo]"
 						methodMatched := ctx.Request().Method == http.MethodPost

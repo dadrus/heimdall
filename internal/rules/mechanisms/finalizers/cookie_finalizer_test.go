@@ -317,23 +317,32 @@ cookies:
 				require.ErrorContains(t, err, "failed to render")
 			},
 		},
-		"rendered cookie value is invalid": {
+		"upstream cookie mutation fails": {
 			config: []byte(`
 cookies:
-  foo: "foo;bar"
+  foo: bar
 `),
 			configureContext: func(t *testing.T, ctx *mocks.ContextMock) {
 				t.Helper()
 
+				upstreamRequest := mocks.NewUpstreamRequestMock(t)
+				upstreamRequest.EXPECT().SetCookie("foo", "bar").Return(assert.AnError)
+
+				ctx.EXPECT().UpstreamRequest().Return(upstreamRequest)
 				ctx.EXPECT().Request().Return(&pipeline.Request{RequestFunctions: mocks.NewRequestFunctionsMock(t)})
 				ctx.EXPECT().Outputs().Return(pipeline.Results{})
 			},
 			assert: func(t *testing.T, err error) {
 				t.Helper()
 
-				require.Error(t, err)
-				require.ErrorIs(t, err, pipeline.ErrInternal)
-				require.ErrorContains(t, err, "invalid")
+				require.ErrorContains(t, err, "failed to prepare 'foo' cookie")
+
+				var step interface {
+					Name() string
+					ID() string
+				}
+				require.ErrorAs(t, err, &step)
+				assert.Equal(t, "upstream cookie mutation fails", step.Name())
 			},
 		},
 		"all preconditions satisfied": {
@@ -352,11 +361,11 @@ cookies:
 				reqf.EXPECT().Header("X-Foo").Return("Bar")
 
 				upstreamRequest := mocks.NewUpstreamRequestMock(t)
-				upstreamRequest.EXPECT().SetCookie("foo", "baz")
-				upstreamRequest.EXPECT().SetCookie("bar", "FooBar")
-				upstreamRequest.EXPECT().SetCookie("baz", "bar")
-				upstreamRequest.EXPECT().SetCookie("x_foo", "Bar")
-				upstreamRequest.EXPECT().SetCookie("x_bar", "bar")
+				upstreamRequest.EXPECT().SetCookie("foo", "baz").Return(nil)
+				upstreamRequest.EXPECT().SetCookie("bar", "FooBar").Return(nil)
+				upstreamRequest.EXPECT().SetCookie("baz", "bar").Return(nil)
+				upstreamRequest.EXPECT().SetCookie("x_foo", "Bar").Return(nil)
+				upstreamRequest.EXPECT().SetCookie("x_bar", "bar").Return(nil)
 
 				ctx.EXPECT().UpstreamRequest().Return(upstreamRequest)
 				ctx.EXPECT().Request().Return(&pipeline.Request{RequestFunctions: reqf})

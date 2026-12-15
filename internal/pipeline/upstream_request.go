@@ -30,5 +30,5 @@ type UpstreamRequest interface {
 
 	AddHeader(name, value string)
 	SetHeader(name, value string)
-	SetCookie(name, value string)
+	SetCookie(name, value string) error
 }

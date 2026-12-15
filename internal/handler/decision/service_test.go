@@ -300,7 +300,9 @@ func TestHandleDecisionEndpointRequest(t *testing.T) {
 
 						upstreamRequest := ctx.UpstreamRequest()
 						upstreamRequest.AddHeader("X-Foo-Bar", "baz")
-						upstreamRequest.SetCookie("X-Bar-Foo", "zab")
+						if err := upstreamRequest.SetCookie("X-Bar-Foo", "zab"); err != nil {
+							return false
+						}
 
 						pathMatched := ctx.Request().URL.Path == "/foobar"
 						methodMatched := ctx.Request().Method == http.MethodPost
@@ -358,7 +360,9 @@ func TestHandleDecisionEndpointRequest(t *testing.T) {
 
 						upstreamRequest := ctx.UpstreamRequest()
 						upstreamRequest.AddHeader("X-Foo-Bar", "baz")
-						upstreamRequest.SetCookie("X-Bar-Foo", "zab")
+						if err := upstreamRequest.SetCookie("X-Bar-Foo", "zab"); err != nil {
+							return false
+						}
 
 						pathMatched := ctx.Request().URL.Path == "/foobar"
 						methodMatched := ctx.Request().Method == http.MethodPost
@@ -419,7 +423,9 @@ func TestHandleDecisionEndpointRequest(t *testing.T) {
 
 						upstreamRequest := ctx.UpstreamRequest()
 						upstreamRequest.AddHeader("X-Foo-Bar", "baz")
-						upstreamRequest.SetCookie("X-Bar-Foo", "zab")
+						if err := upstreamRequest.SetCookie("X-Bar-Foo", "zab"); err != nil {
+							return false
+						}
 
 						pathMatched := ctx.Request().URL.Path == "/foobar"
 						methodMatched := ctx.Request().Method == http.MethodPost

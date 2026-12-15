@@ -456,7 +456,8 @@ func TestRequestContextSetCookie(t *testing.T) {
 	for uc, tc := range map[string]struct {
 		configureHeaders func(t *testing.T, headers http.Header)
 		prepareContext   func(t *testing.T, ctx *RequestContext)
-		mutate           func(t *testing.T, ctx *RequestContext)
+		mutate           func(t *testing.T, ctx *RequestContext) error
+		err              error
 		assert           func(t *testing.T, ctx *RequestContext)
 	}{
 		"cookie is set": {
@@ -464,32 +465,29 @@ func TestRequestContextSetCookie(t *testing.T) {
 				t.Helper()
 
 				headers.Add("Cookie", "foo=old; session=abc")
-				headers.Add("Cookie", "another=x; foo=older")
+				headers.Add("Cookie", `another=x; foo=older; Foo=case-sensitive; keep="value"; keep=another; empty=`)
 			},
-			mutate: func(t *testing.T, ctx *RequestContext) {
+			mutate: func(t *testing.T, ctx *RequestContext) error {
 				t.Helper()
 
-				ctx.SetCookie("foo", "new")
+				return ctx.SetCookie("foo", "new")
 			},
 			assert: func(t *testing.T, ctx *RequestContext) {
 				t.Helper()
 
 				require.Len(t, ctx.Headers().Values("Cookie"), 1)
-				assert.Equal(t, "session=abc; another=x; foo=new", ctx.Headers().Get("Cookie"))
+				assert.Equal(t, `session=abc; another=x; Foo=case-sensitive; keep="value"; keep=another; empty=; foo=new`,
+					ctx.Headers().Get("Cookie"))
 
-				ctx.SetCookie("session", "changed")
-
-				require.Len(t, ctx.Headers().Values("Cookie"), 1)
-				assert.Equal(t, "another=x; foo=new; session=changed", ctx.Headers().Get("Cookie"))
 				assert.Equal(t, "old", ctx.Request().Cookie("foo"))
 				assert.Equal(t, "abc", ctx.Request().Cookie("session"))
 			},
 		},
 		"cookie is set if no Cookie header is present": {
-			mutate: func(t *testing.T, ctx *RequestContext) {
+			mutate: func(t *testing.T, ctx *RequestContext) error {
 				t.Helper()
 
-				ctx.SetCookie("foo", "bar")
+				return ctx.SetCookie("foo", "bar")
 			},
 			assert: func(t *testing.T, ctx *RequestContext) {
 				t.Helper()
@@ -500,24 +498,27 @@ func TestRequestContextSetCookie(t *testing.T) {
 			},
 		},
 		"malformed Cookie header is not mutated": {
+			err: pipeline.ErrArgument,
 			configureHeaders: func(t *testing.T, headers http.Header) {
 				t.Helper()
 
-				headers.Set("Cookie", "foo=old; malformed; session=abc")
+				headers.Add("Cookie", "foo=old")
+				headers.Add("Cookie", "malformed; session=abc")
 			},
-			mutate: func(t *testing.T, ctx *RequestContext) {
+			mutate: func(t *testing.T, ctx *RequestContext) error {
 				t.Helper()
 
-				ctx.SetCookie("foo", "new")
+				return ctx.SetCookie("foo", "new")
 			},
 			assert: func(t *testing.T, ctx *RequestContext) {
 				t.Helper()
 
-				assert.Equal(t, "foo=old; malformed; session=abc", ctx.Headers().Get("Cookie"))
+				assert.Equal(t, []string{"foo=old", "malformed; session=abc"}, ctx.Headers().Values("Cookie"))
 				assert.NotContains(t, ctx.UpstreamHeaders(), "Cookie")
 			},
 		},
 		"malformed Cookie header in overlay is not mutated": {
+			err: pipeline.ErrInternal,
 			configureHeaders: func(t *testing.T, headers http.Header) {
 				t.Helper()
 
@@ -528,10 +529,10 @@ func TestRequestContextSetCookie(t *testing.T) {
 
 				ctx.upstreamHeaders.Set("Cookie", "foo=overlay; malformed")
 			},
-			mutate: func(t *testing.T, ctx *RequestContext) {
+			mutate: func(t *testing.T, ctx *RequestContext) error {
 				t.Helper()
 
-				ctx.SetCookie("foo", "new")
+				return ctx.SetCookie("foo", "new")
 			},
 			assert: func(t *testing.T, ctx *RequestContext) {
 				t.Helper()
@@ -547,10 +548,10 @@ func TestRequestContextSetCookie(t *testing.T) {
 				headers.Set("Connection", "Cookie")
 				headers.Set("Cookie", "foo=old; session=abc")
 			},
-			mutate: func(t *testing.T, ctx *RequestContext) {
+			mutate: func(t *testing.T, ctx *RequestContext) error {
 				t.Helper()
 
-				ctx.SetCookie("foo", "new")
+				return ctx.SetCookie("foo", "new")
 			},
 			assert: func(t *testing.T, ctx *RequestContext) {
 				t.Helper()
@@ -574,10 +575,126 @@ func TestRequestContextSetCookie(t *testing.T) {
 			}
 
 			// WHEN
-			tc.mutate(t, ctx)
+			err := tc.mutate(t, ctx)
 
 			// THEN
+			require.ErrorIs(t, err, tc.err)
 			tc.assert(t, ctx)
+		})
+	}
+}
+
+func TestRequestContextSetCookieWithOverlay(t *testing.T) {
+	t.Parallel()
+
+	for uc, tc := range map[string]struct {
+		original string
+		prepare  func(t *testing.T, ctx *RequestContext)
+		name     string
+		value    string
+		expected string
+	}{
+		"subsequent mutation uses the previous mutation": {
+			original: "foo=old; session=abc; another=x",
+			prepare: func(t *testing.T, ctx *RequestContext) {
+				t.Helper()
+
+				require.NoError(t, ctx.SetCookie("foo", "new"))
+			},
+			name: "session", value: "changed",
+			expected: "another=x; foo=new; session=changed",
+		},
+		"overlay takes precedence over malformed input": {
+			original: "malformed",
+			prepare: func(t *testing.T, ctx *RequestContext) {
+				t.Helper()
+
+				ctx.upstreamHeaders["Cookie"] = []string{"session=old; keep=overlay", "session=older"}
+			},
+			name: "session", value: "new value",
+			expected: `keep=overlay; session="new value"`,
+		},
+		"removed Cookie header is not restored": {
+			original: "session=old",
+			prepare: func(t *testing.T, ctx *RequestContext) {
+				t.Helper()
+
+				ctx.upstreamHeaders["Cookie"] = nil
+			},
+			name: "empty", value: "",
+			expected: "empty=",
+		},
+	} {
+		t.Run(uc, func(t *testing.T) {
+			// GIVEN
+			headers := http.Header{"Cookie": {tc.original}}
+			ctx := newTestRequestContext(t, http.MethodGet, "https://foo.bar/test", headers, nil)
+			tc.prepare(t, ctx)
+
+			// WHEN
+			err := ctx.SetCookie(tc.name, tc.value)
+
+			// THEN
+			require.NoError(t, err)
+			assert.Equal(t, []string{tc.expected}, ctx.Headers().Values("Cookie"))
+			assert.Equal(t, tc.original, ctx.Request().Header("Cookie"))
+		})
+	}
+}
+
+func TestRequestContextSetCookieInvalidInput(t *testing.T) {
+	t.Parallel()
+
+	for uc, tc := range map[string]struct {
+		original []string
+		overlay  http.Header
+		name     string
+		value    string
+		err      error
+	}{
+		"explicitly empty Cookie header": {
+			original: []string{""},
+			name:     "session", value: "new",
+			err: pipeline.ErrArgument,
+		},
+		"explicitly empty Cookie overlay": {
+			original: []string{"session=old"},
+			overlay:  http.Header{"Cookie": {""}},
+			name:     "session", value: "new",
+			err: pipeline.ErrInternal,
+		},
+		"invalid cookie name": {
+			name: "bad name", value: "value",
+			err: pipeline.ErrInternal,
+		},
+		"invalid cookie value does not change the overlay": {
+			original: []string{"session=old"},
+			overlay:  http.Header{"Cookie": {"session=new; keep=one"}},
+			name:     "session", value: "bad;value",
+			err: pipeline.ErrInternal,
+		},
+	} {
+		t.Run(uc, func(t *testing.T) {
+			// GIVEN
+			headers := make(http.Header)
+			if tc.original != nil {
+				headers["Cookie"] = tc.original
+			}
+
+			ctx := newTestRequestContext(t, http.MethodGet, "https://foo.bar/test", headers, nil)
+			ctx.upstreamHeaders.Set("X-Other", "keep")
+			for name, values := range tc.overlay {
+				ctx.upstreamHeaders[name] = values
+			}
+			expected := ctx.UpstreamHeaders().Clone()
+
+			// WHEN
+			err := ctx.SetCookie(tc.name, tc.value)
+
+			// THEN
+			require.ErrorIs(t, err, tc.err)
+			assert.Equal(t, expected, ctx.UpstreamHeaders())
+			assert.Equal(t, tc.original, ctx.inputHeaders.Values("Cookie"))
 		})
 	}
 }
@@ -634,7 +751,7 @@ func TestRequestContextHeaders(t *testing.T) {
 	ctx := newTestRequestContext(t, http.MethodGet, "https://foo.bar/test", headers, nil)
 	ctx.AddHeader("X-Foo", "from-heimdall")
 	ctx.SetHeader("X-Set", "set-by-heimdall")
-	ctx.SetCookie("bar", "foo")
+	require.NoError(t, ctx.SetCookie("bar", "foo"))
 	ctx.upstreamHeaders["X-Removed"] = nil
 
 	// WHEN
@@ -919,7 +1036,7 @@ func TestRequestContextReset(t *testing.T) {
 	ctx.SetError(assert.AnError)
 	_, _ = ctx.Body()
 	ctx.Outputs()["a"] = pipeline.NewResult("b")
-	ctx.SetCookie("foo", "bar")
+	require.NoError(t, ctx.SetCookie("foo", "bar"))
 	ctx.SetHeader("bar", "foo")
 	_ = ctx.Request().Headers()
 	_ = ctx.Headers()

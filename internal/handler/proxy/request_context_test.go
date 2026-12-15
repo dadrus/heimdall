@@ -93,7 +93,9 @@ func TestRequestContextReset(t *testing.T) {
 
 	ctx.PrepareUpstreamView(target)
 	ctx.SetHeader("X-Foo-Bar", "baz")
-	ctx.SetCookie("foo", "bar")
+	
+	err = ctx.SetCookie("foo", "bar")
+	require.NoError(t, err)
 
 	// WHEN
 	ctx.Reset()

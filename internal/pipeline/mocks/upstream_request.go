@@ -18,10 +18,19 @@ func NewUpstreamRequestMock(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *UpstreamRequestMock {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &UpstreamRequestMock{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -231,9 +240,20 @@ func (_c *UpstreamRequestMock_RawBody_Call) RunAndReturn(run func() (io.ReadClos
 }
 
 // SetCookie provides a mock function for the type UpstreamRequestMock
-func (_mock *UpstreamRequestMock) SetCookie(name string, value string) {
-	_mock.Called(name, value)
-	return
+func (_mock *UpstreamRequestMock) SetCookie(name string, value string) error {
+	ret := _mock.Called(name, value)
+
+	if len(ret) == 0 {
+		panic("no return value specified for SetCookie")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(string, string) error); ok {
+		r0 = returnFunc(name, value)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
 }
 
 // UpstreamRequestMock_SetCookie_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'SetCookie'
@@ -266,13 +286,13 @@ func (_c *UpstreamRequestMock_SetCookie_Call) Run(run func(name string, value st
 	return _c
 }
 
-func (_c *UpstreamRequestMock_SetCookie_Call) Return() *UpstreamRequestMock_SetCookie_Call {
-	_c.Call.Return()
+func (_c *UpstreamRequestMock_SetCookie_Call) Return(err error) *UpstreamRequestMock_SetCookie_Call {
+	_c.Call.Return(err)
 	return _c
 }
 
-func (_c *UpstreamRequestMock_SetCookie_Call) RunAndReturn(run func(name string, value string)) *UpstreamRequestMock_SetCookie_Call {
-	_c.Run(run)
+func (_c *UpstreamRequestMock_SetCookie_Call) RunAndReturn(run func(name string, value string) error) *UpstreamRequestMock_SetCookie_Call {
+	_c.Call.Return(run)
 	return _c
 }
 

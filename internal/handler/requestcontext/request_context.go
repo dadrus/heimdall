@@ -32,6 +32,7 @@ import (
 	"github.com/dadrus/heimdall/internal/headerpolicy"
 	"github.com/dadrus/heimdall/internal/pipeline"
 	"github.com/dadrus/heimdall/internal/rules/mechanisms/contenttype"
+	"github.com/dadrus/heimdall/internal/x/errorchain"
 	"github.com/dadrus/heimdall/internal/x/httpx"
 )
 
@@ -183,14 +184,16 @@ func (r *RequestContext) SetHeader(name, value string) {
 	r.upstreamHeaders.Set(name, value)
 }
 
-func (r *RequestContext) SetCookie(name, value string) {
+func (r *RequestContext) SetCookie(name, value string) error {
 	if !r.isHeaderMutationAllowed("Cookie") {
-		return
+		return nil
 	}
 
 	values := r.inputHeaders.Values("Cookie")
+	parseError := pipeline.ErrArgument
 	if overlay, ok := r.upstreamHeaders["Cookie"]; ok {
 		values = overlay
+		parseError = pipeline.ErrInternal
 	}
 
 	var cookies []*http.Cookie
@@ -200,31 +203,32 @@ func (r *RequestContext) SetCookie(name, value string) {
 
 		cookies, err = http.ParseCookie(strings.Join(values, "; "))
 		if err != nil {
-			zerolog.Ctx(r.Context()).
-				Warn().
-				Err(err).
-				Msg("Ignoring upstream cookie mutation due to malformed Cookie header")
-
-			return
+			return errorchain.NewWithMessage(
+				parseError,
+				"failed to parse Cookie header",
+			).CausedBy(err)
 		}
 	}
 
-	req := http.Request{
-		Header: make(http.Header, 1),
+	cookie := &http.Cookie{Name: name, Value: value} //nolint:gosec
+	if err := cookie.Valid(); err != nil {
+		return errorchain.NewWithMessage(
+			pipeline.ErrInternal,
+			"failed to serialize upstream cookie",
+		).CausedBy(err)
 	}
 
+	parts := make([]string, 0, len(cookies)+1)
 	for _, existing := range cookies {
 		if existing.Name != name {
-			req.AddCookie(existing)
+			parts = append(parts, existing.String())
 		}
 	}
 
-	req.AddCookie(&http.Cookie{ //nolint:gosec
-		Name:  name,
-		Value: value,
-	})
+	parts = append(parts, cookie.String())
+	r.upstreamHeaders.Set("Cookie", strings.Join(parts, "; "))
 
-	r.upstreamHeaders["Cookie"] = req.Header.Values("Cookie")
+	return nil
 }
 
 func (r *RequestContext) Header(name string) string {
