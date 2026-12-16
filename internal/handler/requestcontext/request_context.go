@@ -19,6 +19,7 @@ package requestcontext
 import (
 	"bytes"
 	"context"
+	"fmt"
 	"io"
 	"iter"
 	"maps"
@@ -42,12 +43,13 @@ type BodySource interface {
 }
 
 type Input struct {
-	Context    context.Context // nolint: containedctx
-	Method     string
-	URL        url.URL
-	Headers    http.Header
-	RemoteAddr string
-	Body       BodySource
+	Context                          context.Context // nolint: containedctx
+	Method                           string
+	URL                              url.URL
+	Headers                          http.Header
+	RemoteAddr                       string
+	Body                             BodySource
+	OriginalPathContainsEncodedSlash bool
 }
 
 type requestFunctions struct {
@@ -65,6 +67,8 @@ type RequestContext struct {
 	hmdlReq         *pipeline.Request
 	ctx             context.Context //nolint: containedctx
 	bodySource      BodySource
+
+	originalPathContainsEncodedSlash bool
 
 	// the following properties are created lazy and cached
 	err       error
@@ -112,6 +116,7 @@ func (r *RequestContext) Init(input Input) {
 	)
 	r.ctx = input.Context
 	r.bodySource = input.Body
+	r.originalPathContainsEncodedSlash = input.OriginalPathContainsEncodedSlash
 
 	for name := range ConnectionOptions(input.Headers) {
 		r.connectionSpecificHeaders[name] = struct{}{}
@@ -125,6 +130,7 @@ func (r *RequestContext) Reset() {
 	r.rawBody = nil
 	r.err = nil
 	r.ctx = nil
+	r.originalPathContainsEncodedSlash = false
 
 	clear(r.outputs)
 	clear(r.headers)
@@ -135,6 +141,10 @@ func (r *RequestContext) Reset() {
 	r.hmdlReq.Method = ""
 	r.hmdlReq.ClientIPAddresses = r.hmdlReq.ClientIPAddresses[:0]
 	clear(r.hmdlReq.URL.Captures)
+}
+
+func (r *RequestContext) OriginalPathContainsEncodedSlash() bool {
+	return r.originalPathContainsEncodedSlash
 }
 
 func (r *RequestContext) Method() string {
@@ -174,9 +184,9 @@ func (r *RequestContext) SetHeader(name, value string) {
 	r.upstreamHeaders.Set(name, value)
 }
 
-func (r *RequestContext) SetCookie(name, value string) {
+func (r *RequestContext) SetCookie(name, value string) error {
 	if !r.isHeaderMutationAllowed("Cookie") {
-		return
+		return nil
 	}
 
 	values := r.inputHeaders.Values("Cookie")
@@ -191,31 +201,26 @@ func (r *RequestContext) SetCookie(name, value string) {
 
 		cookies, err = http.ParseCookie(strings.Join(values, "; "))
 		if err != nil {
-			zerolog.Ctx(r.Context()).
-				Warn().
-				Err(err).
-				Msg("Ignoring upstream cookie mutation due to malformed Cookie header")
-
-			return
+			return fmt.Errorf("failed to parse Cookie header: %w", err)
 		}
 	}
 
-	req := http.Request{
-		Header: make(http.Header, 1),
+	cookie := &http.Cookie{Name: name, Value: value} //nolint:gosec
+	if err := cookie.Valid(); err != nil {
+		return fmt.Errorf("failed to serialize upstream cookie: %w", err)
 	}
 
+	parts := make([]string, 0, len(cookies)+1)
 	for _, existing := range cookies {
 		if existing.Name != name {
-			req.AddCookie(existing)
+			parts = append(parts, existing.String())
 		}
 	}
 
-	req.AddCookie(&http.Cookie{ //nolint:gosec
-		Name:  name,
-		Value: value,
-	})
+	parts = append(parts, cookie.String())
+	r.upstreamHeaders.Set("Cookie", strings.Join(parts, "; "))
 
-	r.upstreamHeaders["Cookie"] = req.Header.Values("Cookie")
+	return nil
 }
 
 func (r *RequestContext) Header(name string) string {

@@ -18,6 +18,7 @@ package pipeline
 
 import (
 	"crypto/sha256"
+	"slices"
 
 	"github.com/dadrus/heimdall/internal/x/stringx"
 )
@@ -43,9 +44,24 @@ func (s Subject) Attributes() map[string]any {
 func (s Subject) Hash() []byte {
 	hash := sha256.New()
 
-	for name, principal := range s {
-		hash.Write(stringx.ToBytes(name))
-		hash.Write(principal.Hash())
+	if len(s) <= 1 {
+		for name, principal := range s {
+			hash.Write(stringx.ToBytes(name))
+			hash.Write(principal.Hash())
+		}
+	} else {
+		names := make([]string, 0, len(s))
+
+		for name := range s {
+			names = append(names, name)
+		}
+
+		slices.Sort(names)
+
+		for _, name := range names {
+			hash.Write(stringx.ToBytes(name))
+			hash.Write(s[name].Hash())
+		}
 	}
 
 	var result [sha256.Size]byte

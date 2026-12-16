@@ -1,0 +1,18 @@
+secret_management:
+  tls_keys:
+    type: pem
+    config:
+      path: "${TEST_KEYSTORE_FILE}"
+
+serve:
+  port: 4469
+  tls:
+    secret:
+      source: tls_keys
+  trusted_proxies:
+    - not-an-ip
+
+management:
+  tls:
+    secret:
+      source: tls_keys

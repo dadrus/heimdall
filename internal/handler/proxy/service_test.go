@@ -714,6 +714,30 @@ func TestProxyService(t *testing.T) {
 		processRequest func(t *testing.T, rw http.ResponseWriter, req *http.Request)
 		assertResponse func(t *testing.T, err error, upstreamCalled bool, resp *http.Response)
 	}{
+		"literal fragment in forwarded request URI is rejected": {
+			serviceConf: config.ServeConfig{TrustedProxies: []string{"0.0.0.0/0"}},
+			createRequest: func(t *testing.T, host string) *http.Request {
+				t.Helper()
+
+				req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, "http://"+host+"/metrics", nil)
+				require.NoError(t, err)
+				req.Header.Set("X-Forwarded-Uri", "/metrics#")
+
+				return req
+			},
+			configureMocks: func(t *testing.T, _ *mocks2.ExecutorMock, _ *mocks2.UpstreamTargetMock,
+				_ *secretsmocks.ResolverMock, _ *secretsmocks.SecretHandleMock, _ *url.URL,
+			) {
+				t.Helper()
+			},
+			assertResponse: func(t *testing.T, err error, upstreamCalled bool, resp *http.Response) {
+				t.Helper()
+
+				require.NoError(t, err)
+				assert.Equal(t, http.StatusBadRequest, resp.StatusCode)
+				assert.False(t, upstreamCalled)
+			},
+		},
 		"no rules configured": {
 			createRequest: func(t *testing.T, host string) *http.Request {
 				t.Helper()
@@ -924,7 +948,7 @@ func TestProxyService(t *testing.T) {
 				req, err := http.NewRequestWithContext(
 					t.Context(),
 					http.MethodPost,
-					fmt.Sprintf("http://%s/foobar", host),
+					fmt.Sprintf("http://%s/foobar?", host),
 					strings.NewReader("hello"))
 				require.NoError(t, err)
 
@@ -945,11 +969,8 @@ func TestProxyService(t *testing.T) {
 				t.Helper()
 
 				target.EXPECT().ApplyTo(mock.Anything).Run(func(targetURL *url.URL) {
-					*targetURL = url.URL{
-						Scheme: upstreamURL.Scheme,
-						Host:   upstreamURL.Host,
-						Path:   "/foobar",
-					}
+					targetURL.Scheme = upstreamURL.Scheme
+					targetURL.Host = upstreamURL.Host
 				})
 				target.EXPECT().ForwardHostHeader().Return(true)
 
@@ -957,9 +978,11 @@ func TestProxyService(t *testing.T) {
 					mock.MatchedBy(func(ctx pipeline.ExecutionContext) bool {
 						ctx.PrepareUpstreamView(target)
 						ctx.UpstreamRequest().AddHeader("X-Foo-Bar", "baz")
-						ctx.UpstreamRequest().SetCookie("X-Bar-Foo", "zab")
+						if err := ctx.UpstreamRequest().SetCookie("X-Bar-Foo", "zab"); err != nil {
+							return false
+						}
 
-						pathMatched := ctx.Request().URL.Path == "/foobar"
+						pathMatched := ctx.Request().URL.Path == "/foobar" && ctx.Request().URL.ForceQuery
 						methodMatched := ctx.Request().Method == http.MethodPost
 
 						return pathMatched && methodMatched
@@ -973,6 +996,7 @@ func TestProxyService(t *testing.T) {
 
 				assert.Equal(t, http.MethodPost, req.Method)
 				assert.Equal(t, "/foobar", req.URL.Path)
+				assert.Equal(t, "/foobar?", req.RequestURI)
 
 				assert.Equal(t, "baz", req.Header.Get("X-Foo-Bar"))
 				cookie, err := req.Cookie("X-Bar-Foo")
@@ -1125,7 +1149,9 @@ func TestProxyService(t *testing.T) {
 					mock.MatchedBy(func(ctx pipeline.ExecutionContext) bool {
 						ctx.PrepareUpstreamView(target)
 						ctx.UpstreamRequest().AddHeader("X-Foo-Bar", "baz")
-						ctx.UpstreamRequest().SetCookie("X-Bar-Foo", "zab")
+						if err := ctx.UpstreamRequest().SetCookie("X-Bar-Foo", "zab"); err != nil {
+							return false
+						}
 
 						pathMatched := ctx.Request().URL.Path == "/[id]/foobar"
 						methodMatched := ctx.Request().Method == http.MethodGet
@@ -1214,7 +1240,9 @@ func TestProxyService(t *testing.T) {
 					mock.MatchedBy(func(ctx pipeline.ExecutionContext) bool {
 						ctx.PrepareUpstreamView(target)
 						ctx.UpstreamRequest().AddHeader("X-Foo-Bar", "baz")
-						ctx.UpstreamRequest().SetCookie("X-Bar-Foo", "zab")
+						if err := ctx.UpstreamRequest().SetCookie("X-Bar-Foo", "zab"); err != nil {
+							return false
+						}
 
 						pathMatched := ctx.Request().URL.Path == "/[barfoo]"
 						methodMatched := ctx.Request().Method == http.MethodPost

@@ -196,7 +196,7 @@ func TestHandleDecisionEndpointRequest(t *testing.T) {
 				t.Helper()
 
 				require.NoError(t, err)
-				assert.Equal(t, int32(codes.OK), response.GetStatus().GetCode())
+				assert.Equal(t, int32(codes.InvalidArgument), response.GetStatus().GetCode())
 
 				deniedResponse := response.GetDeniedResponse()
 				require.NotNil(t, deniedResponse)
@@ -219,7 +219,26 @@ func TestHandleDecisionEndpointRequest(t *testing.T) {
 				t.Helper()
 
 				require.NoError(t, err)
-				assert.Equal(t, int32(codes.OK), response.GetStatus().GetCode())
+				assert.Equal(t, int32(codes.InvalidArgument), response.GetStatus().GetCode())
+
+				deniedResponse := response.GetDeniedResponse()
+				require.NotNil(t, deniedResponse)
+				assert.Equal(t, typev3.StatusCode_BadRequest, deniedResponse.GetStatus().GetCode())
+				assert.Empty(t, deniedResponse.GetBody())
+				assert.Empty(t, deniedResponse.GetHeaders())
+			},
+		},
+		"request URI with fragment is rejected": {
+			setup: func(t *testing.T, _ *config.Configuration, req *envoy_auth.CheckRequest, _ *mocks3.ExecutorMock) {
+				t.Helper()
+
+				req.Attributes.Request.Http.Path = "/admin#foo"
+			},
+			assert: func(t *testing.T, err error, response *envoy_auth.CheckResponse) {
+				t.Helper()
+
+				require.NoError(t, err)
+				assert.Equal(t, int32(codes.InvalidArgument), response.GetStatus().GetCode())
 
 				deniedResponse := response.GetDeniedResponse()
 				require.NotNil(t, deniedResponse)

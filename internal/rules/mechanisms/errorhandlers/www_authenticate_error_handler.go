@@ -17,6 +17,8 @@
 package errorhandlers
 
 import (
+	"strconv"
+
 	"github.com/rs/zerolog"
 
 	"github.com/dadrus/heimdall/internal/app"
@@ -89,7 +91,7 @@ func (eh *wwwAuthenticateErrorHandler) Execute(ctx pipeline.Context, _ pipeline.
 	ctx.SetError(
 		pipeline.NewAuthenticationChallengeError(
 			pipeline.ErrAuthentication,
-			"Basic realm="+eh.realm,
+			"Basic realm="+strconv.Quote(eh.realm),
 		),
 	)
 

@@ -365,6 +365,32 @@ Example: `{{ secret "some_source" "my_api_key" }}` reads the value at selector `
 +
 NOTE: If this function is used in a rule, the referenced secret source must have `allow_in_rules: true` set, otherwise the rule will fail to load.
 
+=== Handling missing values
+
+Inserting a missing map key with dot notation, such as `{{ .Values.region }}`, can render as `<no value>`.
+For a required string value, use `index` to look up the key and Sprig's `fail` to stop rendering when the value is absent or empty.
+
+[source, gotemplate]
+----
+{{- with index .Values "region" -}}
+  {{- . -}}
+{{- else -}}
+  {{- fail "Values.region is required" -}}
+{{- end -}}
+----
+
+For an optional string value, use Sprig's `default` to supply a fallback when the key is absent or empty.
+
+[source, gotemplate]
+----
+{{ index .Values "region" | default "global" }}
+----
+
+When one template's output feeds another, check required values where you first look them up.
+Once a missing key renders as `<no value>`, the next template sees a non-empty string.
+
+=== Examples
+
 .Rendering a JSON object
 ====
 Imagine we have a `POST` request for the URL `\https://foobar.baz/zab?foo=bar`, with a header `X-Foo` set to `bar`, for which heimdall was able to identify a subject consisting of a single "default" principal with `ID=foo` and `Attributes` containing an entry `email: foo@bar`. The following template generates a JSON object from this information:

@@ -19,18 +19,20 @@ package v1alpha4
 import (
 	"net/url"
 	"slices"
-	"strings"
 
 	"github.com/dadrus/heimdall/internal/x"
+	"github.com/dadrus/heimdall/internal/x/urlx"
 )
 
 type PrefixCutter string
 
 func (c PrefixCutter) CutFrom(value string) string {
-	if len(c) != 0 {
-		res, _ := strings.CutPrefix(value, string(c))
+	if len(c) == 0 {
+		return value
+	}
 
-		return res
+	if n := urlx.PrefixLen(value, string(c)); n >= 0 {
+		return value[n:]
 	}
 
 	return value
@@ -53,11 +55,7 @@ func (r QueryParamsRemover) RemoveFrom(value string) string {
 		return value
 	}
 
-	query, err := url.ParseQuery(value)
-	if err != nil {
-		return value
-	}
-
+	query, _ := url.ParseQuery(value)
 	for _, param := range r {
 		query.Del(param)
 	}

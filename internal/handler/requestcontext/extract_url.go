@@ -26,11 +26,15 @@ import (
 	"github.com/dadrus/heimdall/internal/x/urlx"
 )
 
-// ErrInvalidForwardedURI indicates that an explicitly supplied request target
-// cannot be used as the resource for authorization.
-var ErrInvalidForwardedURI = errors.New("invalid X-Forwarded-Uri")
+// ErrInvalidRequestURI indicates that the request target cannot be used
+// as the resource for authorization.
+var ErrInvalidRequestURI = errors.New("invalid request URI")
 
-func extractURL(req *http.Request) (url.URL, error) {
+func extractURL(req *http.Request) (url.URL, bool, error) {
+	if urlx.HasFragmentDelimiter(req.RequestURI) {
+		return url.URL{}, false, ErrInvalidRequestURI
+	}
+
 	proto := req.Header.Get("X-Forwarded-Proto")
 	if len(proto) == 0 {
 		proto = x.IfThenElse(req.TLS == nil, "http", "https")
@@ -46,9 +50,9 @@ func extractURL(req *http.Request) (url.URL, error) {
 	source := req.URL
 	forwarded := req.Header.Get("X-Forwarded-Uri")
 	if len(forwarded) != 0 {
-		forwardedURI, err := url.ParseRequestURI(forwarded)
+		forwardedURI, err := urlx.ParseRequestURI(forwarded)
 		if err != nil {
-			return url.URL{}, ErrInvalidForwardedURI
+			return url.URL{}, false, ErrInvalidRequestURI
 		}
 
 		source = forwardedURI
@@ -56,7 +60,12 @@ func extractURL(req *http.Request) (url.URL, error) {
 
 	rawPath := urlx.EscapedPath(source)
 	if len(forwarded) != 0 && len(rawPath) == 0 {
-		return url.URL{}, ErrInvalidForwardedURI
+		return url.URL{}, false, ErrInvalidRequestURI
+	}
+
+	res := urlx.InspectPath(rawPath)
+	if res.HasEncodedDotSegments {
+		return url.URL{}, false, ErrInvalidRequestURI
 	}
 
 	rawPath = urlx.NormalizePath(rawPath)
@@ -69,5 +78,5 @@ func extractURL(req *http.Request) (url.URL, error) {
 		RawPath:    rawPath,
 		RawQuery:   source.RawQuery,
 		ForceQuery: source.ForceQuery,
-	}, nil
+	}, res.HasEncodedSlash, nil
 }

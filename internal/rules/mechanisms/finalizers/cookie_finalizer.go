@@ -17,8 +17,6 @@
 package finalizers
 
 import (
-	"net/http"
-
 	"github.com/rs/zerolog"
 
 	"github.com/dadrus/heimdall/internal/app"
@@ -104,20 +102,13 @@ func (f *cookieFinalizer) Execute(ctx pipeline.Context, sub pipeline.Subject) er
 
 		logger.Debug().Str("_value", value).Msg("Rendered template")
 
-		cookie := &http.Cookie{ //nolint:gosec
-			Name:  name,
-			Value: value,
-		}
-
-		if err = cookie.Valid(); err != nil {
+		if err = ctx.UpstreamRequest().SetCookie(name, value); err != nil {
 			return errorchain.NewWithMessagef(
 				pipeline.ErrInternal,
-				"rendered value for '%s' cookie is invalid", name,
+				"failed to prepare '%s' cookie for the upstream", name,
 			).WithAspects(f).
 				CausedBy(err)
 		}
-
-		ctx.UpstreamRequest().SetCookie(name, value)
 	}
 
 	return nil

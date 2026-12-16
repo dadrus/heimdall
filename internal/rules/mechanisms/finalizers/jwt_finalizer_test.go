@@ -38,7 +38,9 @@ import (
 	keyregistrymocks "github.com/dadrus/heimdall/internal/keyregistry/mocks"
 	"github.com/dadrus/heimdall/internal/pipeline"
 	pipelinemocks "github.com/dadrus/heimdall/internal/pipeline/mocks"
+	"github.com/dadrus/heimdall/internal/rules/mechanisms/template"
 	"github.com/dadrus/heimdall/internal/rules/mechanisms/types"
+	"github.com/dadrus/heimdall/internal/rules/mechanisms/values"
 	"github.com/dadrus/heimdall/internal/secrets"
 	secretsmocks "github.com/dadrus/heimdall/internal/secrets/mocks"
 	secrettypes "github.com/dadrus/heimdall/internal/secrets/types"
@@ -163,6 +165,7 @@ signer:
 				assert.NotNil(t, fin.signer)
 				assert.Nil(t, fin.claims)
 				assert.Empty(t, fin.v)
+				assert.Empty(t, fin.valueNames)
 			},
 		},
 		"full valid config": {
@@ -179,6 +182,7 @@ header:
   scheme: Test
 values:
   foo: '{{ .Subject.ID }}'
+  bar: baz
 `),
 			setup: func(t *testing.T, resolver *secretsmocks.ResolverMock) {
 				t.Helper()
@@ -209,13 +213,15 @@ values:
 				assert.Equal(t, "X-Test", fin.headerName)
 				assert.Equal(t, "Test", fin.headerScheme)
 				assert.NotNil(t, fin.claims)
-				assert.Len(t, fin.v, 1)
+				assert.Len(t, fin.v, 2)
+				assert.Equal(t, []string{"bar", "foo"}, fin.valueNames)
 				assert.NotNil(t, fin.signer)
 				assert.Equal(t, "foo", fin.signer.iss)
 			},
 		},
 	} {
 		t.Run(uc, func(t *testing.T) {
+			// GIVEN
 			conf, err := testsupport.DecodeTestConfig(tc.config)
 			require.NoError(t, err)
 
@@ -238,8 +244,10 @@ values:
 			appCtx.EXPECT().SecretResolver().Maybe().Return(resolver)
 			appCtx.EXPECT().KeyRegistry().Maybe().Return(ko)
 
+			// WHEN
 			mech, err := newJWTFinalizer(appCtx, uc, conf)
 
+			// THEN
 			fin, _ := mech.(*jwtFinalizer)
 			tc.assert(t, err, fin)
 		})
@@ -281,6 +289,8 @@ signer:
   secret:
     source: foo
     selector: bar
+values:
+  foo: bar
 `),
 			stepDef: types.StepDefinition{ID: "foo"},
 			assert: func(t *testing.T, err error, prototype, configured *jwtFinalizer) {
@@ -300,6 +310,7 @@ signer:
 				assert.Equal(t, defaultJWTTTL, configured.ttl)
 				assert.Equal(t, prototype.signer, configured.signer)
 				assert.Equal(t, prototype.v, configured.v)
+				assert.Equal(t, []string{"foo"}, configured.valueNames)
 			},
 		},
 		"configuration with ttl and step ID": {
@@ -308,6 +319,8 @@ signer:
   secret:
     source: foo
     selector: bar
+values:
+  foo: bar
 `),
 			stepDef: types.StepDefinition{
 				ID:     "bar",
@@ -330,6 +343,7 @@ signer:
 				assert.Equal(t, prototype.Type(), configured.Type())
 				assert.Equal(t, prototype.signer, configured.signer)
 				assert.Equal(t, prototype.v, configured.v)
+				assert.Equal(t, []string{"foo"}, configured.valueNames)
 			},
 		},
 		"configuration with too short ttl": {
@@ -466,10 +480,11 @@ signer:
 claims: '{ "foo": {{ quote .Values.foo }} }'
 values:
   foo: bar
+  keep: unchanged
 `),
 			stepDef: types.StepDefinition{
 				Config: config.MechanismConfig{
-					"values": map[string]any{"foo": "{{ .Subject.ID }}"},
+					"values": map[string]any{"foo": "{{ .Subject.ID }}", "added": "new"},
 				},
 			},
 			assert: func(t *testing.T, err error, prototype, configured *jwtFinalizer) {
@@ -487,13 +502,15 @@ values:
 				assert.Equal(t, types.KindFinalizer, configured.Kind())
 				assert.Equal(t, prototype.Type(), configured.Type())
 				assert.NotEmpty(t, configured.v)
+				assert.Equal(t, []string{"foo", "keep"}, prototype.valueNames)
+				assert.Equal(t, []string{"added", "foo", "keep"}, configured.valueNames)
 				assert.Equal(t, prototype.signer, configured.signer)
 
 				vals, err := configured.v.Render(map[string]any{
 					"Subject": pipeline.Subject{"default": &pipeline.Principal{ID: "bar"}},
 				})
 				require.NoError(t, err)
-				assert.Equal(t, map[string]string{"foo": "bar"}, vals)
+				assert.Equal(t, map[string]string{"foo": "bar", "keep": "unchanged", "added": "new"}, vals)
 			},
 		},
 		"with unknown entries in configuration": {
@@ -551,6 +568,7 @@ signer:
 		},
 	} {
 		t.Run(uc, func(t *testing.T) {
+			// GIVEN
 			protoConf, err := testsupport.DecodeTestConfig(tc.config)
 			require.NoError(t, err)
 
@@ -589,8 +607,10 @@ signer:
 
 			stepResolver := secretsmocks.NewResolverMock(t)
 
+			// WHEN
 			step, err := mech.CreateStep(stepResolver, tc.stepDef)
 
+			// THEN
 			fin, ok := step.(*jwtFinalizer)
 			if err == nil {
 				require.True(t, ok)
@@ -642,6 +662,85 @@ func TestJWTFinalizerCacheKeyIncludesResultHeaders(t *testing.T) {
 
 	secondKey := finalizer.calculateCacheKey(secondCtx, sub)
 
+	assert.NotEqual(t, firstKey, secondKey)
+}
+
+func TestJWTFinalizerCacheKeyDeterminism(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN
+	id, err := template.New("{{ .Subject.ID }}")
+	require.NoError(t, err)
+
+	attr, err := template.New("{{ .Subject.Attributes.baz }}")
+	require.NoError(t, err)
+
+	first := &jwtFinalizer{
+		ttl:        defaultJWTTTL,
+		signer:     &jwtSigner{iss: "heimdall"},
+		v:          values.Values{"id": id, "attr": attr},
+		valueNames: []string{"attr", "id"},
+	}
+	second := *first
+	second.v = values.Values{"attr": attr, "id": id}
+
+	sub := pipeline.Subject{
+		"default": &pipeline.Principal{
+			ID:         "foo",
+			Attributes: map[string]any{"baz": "bar"},
+		},
+	}
+
+	ctx := pipelinemocks.NewContextMock(t)
+	ctx.EXPECT().Outputs().Return(nil)
+
+	// WHEN
+	key := first.calculateCacheKey(ctx, sub)
+
+	// THEN
+	for range 128 {
+		require.Equal(t, key, first.calculateCacheKey(ctx, sub))
+		require.Equal(t, key, second.calculateCacheKey(ctx, sub))
+	}
+}
+
+func TestJWTFinalizerCacheKeyIncludesValues(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN
+	id, err := template.New("{{ .Subject.ID }}")
+	require.NoError(t, err)
+
+	attr, err := template.New("{{ .Subject.Attributes.baz }}")
+	require.NoError(t, err)
+
+	changedAttr, err := template.New("different value")
+	require.NoError(t, err)
+
+	first := &jwtFinalizer{
+		ttl:        defaultJWTTTL,
+		signer:     &jwtSigner{iss: "heimdall"},
+		v:          values.Values{"id": id, "attr": attr},
+		valueNames: []string{"attr", "id"},
+	}
+	second := *first
+	second.v = values.Values{"attr": changedAttr, "id": id}
+
+	sub := pipeline.Subject{
+		"default": &pipeline.Principal{
+			ID:         "foo",
+			Attributes: map[string]any{"baz": "bar"},
+		},
+	}
+
+	ctx := pipelinemocks.NewContextMock(t)
+	ctx.EXPECT().Outputs().Return(nil)
+
+	// WHEN
+	firstKey := first.calculateCacheKey(ctx, sub)
+	secondKey := second.calculateCacheKey(ctx, sub)
+
+	// THEN
 	assert.NotEqual(t, firstKey, secondKey)
 }
 

@@ -236,11 +236,11 @@ func TestWWWAuthenticateErrorHandlerExecute(t *testing.T) {
 		expChallenge string
 	}{
 		"with default realm": {
-			expChallenge: "Basic realm=Please authenticate",
+			expChallenge: `Basic realm="Please authenticate"`,
 		},
 		"with custom realm": {
 			config:       []byte(`realm: "Your password please"`),
-			expChallenge: "Basic realm=Your password please",
+			expChallenge: `Basic realm="Your password please"`,
 		},
 	} {
 		t.Run(uc, func(t *testing.T) {

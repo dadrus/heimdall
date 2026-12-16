@@ -25,7 +25,7 @@ The Main Service is implemented by different protocol adapters depending on the 
 * `heimdall serve decision` starts the HTTP decision adapter.
 * `heimdall serve decision --envoy-grpc` starts the Envoy `ext_authz` gRPC adapter.
 
-The HTTP interface exposed by the proxy and HTTP decision adapters is documented in the link:{{< relref "/openapi/_index.adoc#tag/Main-Service" >}}[API] documentation. The Envoy `ext_authz` adapter uses gRPC and is therefore not part of the OpenAPI specification.
+The HTTP interface exposed by the proxy and HTTP decision adapters is documented in the link:{{< relref "/openapi/main/" >}}[API] documentation. The Envoy `ext_authz` adapter uses gRPC and is therefore not part of the OpenAPI specification.
 
 === Configuration
 
@@ -228,7 +228,7 @@ Depending on your setup, you may need to rely on these headers. In such cases, y
 +
 CAUTION: Be sure to review the link:{{< relref "/docs/operations/security.adoc#_http_header" >}}[security implications] before enabling this property.
 +
-NOTE: heimdall does not allow configuring this property to accept these headers from any sources. Specifically, the networks `0.0.0.0/0`, `0/0`, `0000:0000:0000:0000:0000:0000:0000:0000/0`, and `::/0` are disallowed by default. This enforcement can be disabled (not recommended) by starting heimdall with the `--insecure-skip-secure-trusted-proxies-enforcement` flag if necessary.
+NOTE: heimdall does not allow configuring this property to accept these headers from any sources. Specifically, the networks `0.0.0.0/0`, `0000:0000:0000:0000:0000:0000:0000:0000/0`, and `::/0` are disallowed by default. This enforcement can be disabled (not recommended) by starting heimdall with the `--insecure-skip-secure-trusted-proxies-enforcement` flag if necessary.
 
 * *`respond`*: _link:{{< relref "/docs/configuration/types.adoc#_respond" >}}[Respond]_ (optional)
 +
@@ -307,7 +307,7 @@ serve:
 
 == Management Service
 
-The Management Service is started together with the Main Service and provides health and JWKS functionality. By default, heimdall listens on port `4457` on all network interfaces. Its HTTP interface is documented in the link:{{< relref "/openapi/_index.adoc#tag/Well-Known" >}}[API] documentation.
+The Management Service is started together with the Main Service and provides health and JWKS functionality. By default, heimdall listens on port `4457` on all network interfaces. Its HTTP interface is documented in the link:{{< relref "/openapi/management/" >}}[API] documentation.
 
 === Configuration
 
@@ -435,7 +435,7 @@ In addition to the Main and Management Services, heimdall can expose feature-spe
 
 === Metrics Service
 
-Heimdall emits metrics through OpenTelemetry. When the Prometheus metrics exporter is selected (the `OTEL_METRICS_EXPORTER` environment variable is set to `prometheus`; see link:{{< relref "/docs/operations/observability.adoc#_metric_exporters" >}}[Metric Exporters] for details), heimdall starts the Metrics Service for pull-based scraping. By default, the service listens on `127.0.0.1:9464`. Its HTTP interface is documented in the link:{{< relref "/openapi/_index.adoc#tag/Metrics" >}}[API] documentation.
+Heimdall emits metrics through OpenTelemetry. When the Prometheus metrics exporter is selected (the `OTEL_METRICS_EXPORTER` environment variable is set to `prometheus`; see link:{{< relref "/docs/operations/observability.adoc#_metric_exporters" >}}[Metric Exporters] for details), heimdall starts the Metrics Service for pull-based scraping. By default, the service listens on `127.0.0.1:9464`. Its HTTP interface is documented in the link:{{< relref "/openapi/metrics/" >}}[API] documentation.
 
 For information about the emitted metrics, rule and cache coverage, and other OpenTelemetry exporters, see link:{{< relref "/docs/operations/observability.adoc#_metrics" >}}[Metrics].
 
@@ -469,7 +469,7 @@ export OTEL_EXPORTER_PROMETHEUS_PORT=9464
 
 === Profiling Service
 
-The Profiling Service exposes Go runtime profiling information via the standard `pprof` HTTP handlers. It is disabled by default and must be explicitly enabled. By default, the service listens on `127.0.0.1:10251`. Its HTTP interface is documented in the link:{{< relref "/openapi/_index.adoc#tag/Profiling" >}}[API] documentation.
+The Profiling Service exposes Go runtime profiling information via the standard `pprof` HTTP handlers. It is disabled by default and must be explicitly enabled. By default, the service listens on `127.0.0.1:10251`. Its HTTP interface is documented in the link:{{< relref "/openapi/profiling/" >}}[API] documentation.
 
 For information about the available profiling data and tools which can consume it, see link:{{< relref "/docs/operations/observability.adoc#_runtime_profiling" >}}[Runtime Profiling].
 
@@ -504,7 +504,7 @@ profiling:
 
 === Kubernetes Webhook Service
 
-When the Kubernetes rule provider is configured with TLS, heimdall starts a dedicated HTTPS service used by the Kubernetes API server for `RuleSet` validation and conversion. The service listens on port `4458` on all interfaces. Its HTTP interface is documented in the link:{{< relref "/openapi/_index.adoc#tag/Kubernetes-Admission-Controller" >}}[API] documentation.
+When the Kubernetes rule provider is configured with TLS, heimdall starts a dedicated HTTPS service used by the Kubernetes API server for `RuleSet` validation and conversion. The service listens on port `4458` on all interfaces. Its HTTP interface is documented in the link:{{< relref "/openapi/kubernetes-admission-controller/" >}}[API] documentation.
 
 Both webhooks use the same heimdall listener. The Helm chart nevertheless creates separate Kubernetes `Service` resources for validation and conversion as required by the webhook and CRD configuration.
 

@@ -228,8 +228,12 @@ func TestCommitterCommit(t *testing.T) {
 				ctx.UpstreamRequest().AddHeader("X-User-ID", "someid")
 				ctx.UpstreamRequest().AddHeader("X-Custom", "somevalue")
 				ctx.UpstreamRequest().AddHeader("X-Forwarded-Method", http.MethodDelete)
-				ctx.UpstreamRequest().SetCookie("my_cookie_1", "my_value_1")
-				ctx.UpstreamRequest().SetCookie("my_cookie_2", "my_value_2")
+
+				err := ctx.UpstreamRequest().SetCookie("my_cookie_1", "my_value_1")
+				require.NoError(t, err)
+
+				err = ctx.UpstreamRequest().SetCookie("my_cookie_2", "my_value_2")
+				require.NoError(t, err)
 			},
 			assert: func(t *testing.T, err error, req *http.Request) {
 				t.Helper()
@@ -276,8 +280,8 @@ func TestCommitterCommit(t *testing.T) {
 				ctx.UpstreamRequest().AddHeader("X-Foo-Bar", "from-heimdall-1")
 				ctx.UpstreamRequest().AddHeader("X-Foo-Bar", "from-heimdall-2")
 				ctx.UpstreamRequest().AddHeader("X-Forwarded-Method", http.MethodDelete)
-				ctx.UpstreamRequest().SetCookie("my_cookie_1", "my_value_1")
-				ctx.UpstreamRequest().SetCookie("my_cookie_2", "my_value_2")
+				require.NoError(t, ctx.UpstreamRequest().SetCookie("my_cookie_1", "my_value_1"))
+				require.NoError(t, ctx.UpstreamRequest().SetCookie("my_cookie_2", "my_value_2"))
 			},
 			assert: func(t *testing.T, err error, req *http.Request) {
 				t.Helper()

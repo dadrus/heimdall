@@ -16,30 +16,10 @@
 
 package v1alpha4
 
-import (
-	"net/url"
-)
-
 type Backend struct {
 	Host              string       `json:"host"                          yaml:"host"                           validate:"required"` //nolint:tagalign,lll
 	ForwardHostHeader *bool        `json:"forward_host_header,omitempty" yaml:"forward_host_header,omitempty"`
 	URLRewriter       *URLRewriter `json:"rewrite,omitempty"             yaml:"rewrite,omitempty"              validate:"omitnil"` //nolint:tagalign,lll
-}
-
-func (b *Backend) CreateURL(value *url.URL) *url.URL {
-	upstreamURL := &url.URL{
-		Scheme:   value.Scheme,
-		Host:     b.Host,
-		Path:     value.Path,
-		RawPath:  value.RawPath,
-		RawQuery: value.RawQuery,
-	}
-
-	if b.URLRewriter != nil {
-		b.URLRewriter.Rewrite(upstreamURL)
-	}
-
-	return upstreamURL
 }
 
 func (b *Backend) DeepCopyInto(out *Backend) {
@@ -52,6 +32,7 @@ func (b *Backend) DeepCopyInto(out *Backend) {
 	}
 
 	if b.URLRewriter != nil {
+		out.URLRewriter = new(URLRewriter)
 		b.URLRewriter.DeepCopyInto(out.URLRewriter)
 	}
 }

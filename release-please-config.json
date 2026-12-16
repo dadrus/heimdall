@@ -11,6 +11,7 @@
     { "type": "docs", "section": "Documentation", "hidden": false },
     { "type": "deps", "section": "Dependencies", "hidden": false }
   ],
+  "include-commit-authors": true,
   "packages": {
     ".": {}
   }

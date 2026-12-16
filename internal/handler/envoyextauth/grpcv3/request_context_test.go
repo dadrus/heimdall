@@ -37,7 +37,7 @@ func TestNewRequestContext(t *testing.T) {
 		Method: http.MethodPatch,
 		Scheme: "https",
 		Host:   "FoO.Bar:8080",
-		Path:   "/test/baz?bar=moo#foobar",
+		Path:   "/test/baz?bar=moo%23foobar",
 		Headers: map[string]string{
 			"x-foo-bar":       "barfoo",
 			"x-forwarded-for": "127.0.0.1",
@@ -59,6 +59,8 @@ func TestNewRequestContext(t *testing.T) {
 	})
 
 	cf := newContextFactory()
+
+	// WHEN
 	ctx, err := cf.Create(requestInput{
 		ctx: grpcCtx,
 		req: checkReq,
@@ -73,7 +75,7 @@ func TestNewRequestContext(t *testing.T) {
 	assert.Equal(t, "foo.bar:8080", ctx.Request().URL.Host)
 	assert.Equal(t, "/test/baz", ctx.Request().URL.Path)
 	assert.Empty(t, ctx.Request().URL.Fragment)
-	assert.Equal(t, "bar=moo#foobar", ctx.Request().URL.RawQuery)
+	assert.Equal(t, "bar=moo%23foobar", ctx.Request().URL.RawQuery)
 	assert.Equal(t, "moo#foobar", ctx.Request().URL.URL.Query().Get("bar"))
 	assert.Equal(t, "foo.bar:8080", ctx.Request().Header("Host"))
 	assert.Equal(t, "barfoo", ctx.Request().Header("X-Foo-Bar"))
@@ -85,15 +87,31 @@ func TestRequestContextURL(t *testing.T) {
 	t.Parallel()
 
 	for uc, tc := range map[string]struct {
-		requestPath string
-		expectedErr error
-		path        string
-		rawPath     string
-		rawQuery    string
-		forceQuery  bool
+		requestPath     string
+		expectedErr     error
+		path            string
+		rawPath         string
+		rawQuery        string
+		forceQuery      bool
+		hasEncodedSlash bool
 	}{
 		"malformed request URI": {
 			requestPath: "/admin/%zz",
+			expectedErr: errInvalidRequestURI,
+		},
+		"invalid path parameter escape": {
+			requestPath: "/admin/settings;x=%",
+			expectedErr: errInvalidRequestURI,
+		},
+		"literal fragment delimiter": {
+			requestPath: "/metrics#fragment",
+			expectedErr: errInvalidRequestURI,
+		},
+		"empty path": {
+			expectedErr: errInvalidRequestURI,
+		},
+		"encoded dot segment": {
+			requestPath: "/metrics/%2e/../metrics",
 			expectedErr: errInvalidRequestURI,
 		},
 		"missing request path": {
@@ -105,10 +123,10 @@ func TestRequestContextURL(t *testing.T) {
 			expectedErr: errInvalidRequestURI,
 		},
 		"regular path": {
-			requestPath: "/test/baz?bar=moo#foobar",
+			requestPath: "/test/baz?bar=moo%23foobar",
 			path:        "/test/baz",
 			rawPath:     "/test/baz",
-			rawQuery:    "bar=moo#foobar",
+			rawQuery:    "bar=moo%23foobar",
 		},
 		"empty query": {
 			requestPath: "/test?",
@@ -117,10 +135,11 @@ func TestRequestContextURL(t *testing.T) {
 			forceQuery:  true,
 		},
 		"escaped characters": {
-			requestPath: "/test%2Ffoo/bar/%5Bval%5D?foo=bar",
-			path:        "/test/foo/bar/[val]",
-			rawPath:     "/test%2Ffoo/bar/%5Bval%5D",
-			rawQuery:    "foo=bar",
+			requestPath:     "/test%2Ffoo/bar/%5Bval%5D?foo=bar",
+			path:            "/test/foo/bar/[val]",
+			rawPath:         "/test%2Ffoo/bar/%5Bval%5D",
+			rawQuery:        "foo=bar",
+			hasEncodedSlash: true,
 		},
 		"dot segments": {
 			requestPath: "/bar/../test/foo/%5Bval%5D?bar=foo",
@@ -128,21 +147,34 @@ func TestRequestContextURL(t *testing.T) {
 			rawPath:     "/test/foo/%5Bval%5D",
 			rawQuery:    "bar=foo",
 		},
-		"encoded dot segments": {
-			requestPath: "/bar/%2e.%2ftest/foo/%5Bval%5D?bar=foo",
-			path:        "/bar/../test/foo/[val]",
-			rawPath:     "/bar/%2e.%2ftest/foo/%5Bval%5D",
-			rawQuery:    "bar=foo",
-		},
-		"encoded dot segments are retained if another byte requires escaping": {
-			requestPath: "/admin/%2e%2e%2fpublic/x|",
-			path:        "/admin/../public/x|",
-			rawPath:     "/admin/%2e%2e%2fpublic/x%7C",
-		},
 		"encoded slash is retained if another byte requires escaping": {
-			requestPath: "/files/a%2Fb|",
-			path:        "/files/a/b|",
-			rawPath:     "/files/a%2Fb%7C",
+			requestPath:     "/files/a%2Fb|",
+			path:            "/files/a/b|",
+			rawPath:         "/files/a%2Fb%7C",
+			hasEncodedSlash: true,
+		},
+		"slash erased by normalization": {
+			requestPath:     "/api/a%2fb/../c",
+			path:            "/api/c",
+			rawPath:         "/api/c",
+			hasEncodedSlash: true,
+		},
+		"encoded separator before literal parent segment": {
+			requestPath:     "/metrics/%2f/../metrics",
+			path:            "/metrics/metrics",
+			rawPath:         "/metrics/metrics",
+			hasEncodedSlash: true,
+		},
+		"encoded dot within filename": {
+			requestPath: "/files/report%2Epdf",
+			path:        "/files/report.pdf",
+			rawPath:     "/files/report%2Epdf",
+		},
+		"query escaped slash does not count": {
+			requestPath: "/public?next=%2F",
+			path:        "/public",
+			rawPath:     "/public",
+			rawQuery:    "next=%2F",
 		},
 		"trailing slash": {
 			requestPath: "/bar/baz/",
@@ -191,6 +223,7 @@ func TestRequestContextURL(t *testing.T) {
 			assert.Equal(t, tc.rawPath, ctx.Request().URL.EscapedPath())
 			assert.Equal(t, tc.rawQuery, ctx.Request().URL.RawQuery)
 			assert.Equal(t, tc.forceQuery, ctx.Request().URL.ForceQuery)
+			assert.Equal(t, tc.hasEncodedSlash, ctx.OriginalPathContainsEncodedSlash())
 		})
 	}
 }
@@ -282,43 +315,81 @@ func TestRequestContextRawBody(t *testing.T) {
 	t.Parallel()
 
 	for uc, tc := range map[string]struct {
-		body              string
-		rawBody           []byte
-		partialBodyHeader string
-		expected          string
-		expectError       bool
+		body    string
+		rawBody []byte
+		headers map[string]string
+		assert  func(t *testing.T, err error, body io.ReadCloser)
 	}{
 		"no body": {
-			partialBodyHeader: "false",
+			headers: map[string]string{"x-envoy-auth-partial-body": "false"},
+			assert: func(t *testing.T, err error, body io.ReadCloser) {
+				t.Helper()
+
+				require.NoError(t, err)
+				require.NotNil(t, body)
+
+				data, err := io.ReadAll(body)
+				require.NoError(t, err)
+				require.NoError(t, body.Close())
+
+				assert.Empty(t, data)
+			},
 		},
 		"raw body is available": {
-			rawBody:           []byte("raw"),
-			body:              "body",
-			partialBodyHeader: "false",
-			expected:          "raw",
+			body:    "body",
+			rawBody: []byte("raw"),
+			headers: map[string]string{"x-envoy-auth-partial-body": "false"},
+			assert: func(t *testing.T, err error, body io.ReadCloser) {
+				t.Helper()
+
+				require.NoError(t, err)
+				require.NotNil(t, body)
+
+				data, err := io.ReadAll(body)
+				require.NoError(t, err)
+				require.NoError(t, body.Close())
+
+				assert.Equal(t, "raw", string(data))
+			},
 		},
 		"body is used if raw body is not available": {
-			body:              "content=heimdall",
-			partialBodyHeader: "false",
-			expected:          "content=heimdall",
+			body:    "content=heimdall",
+			headers: map[string]string{"x-envoy-auth-partial-body": "false"},
+			assert: func(t *testing.T, err error, body io.ReadCloser) {
+				t.Helper()
+
+				require.NoError(t, err)
+				require.NotNil(t, body)
+
+				data, err := io.ReadAll(body)
+				require.NoError(t, err)
+				require.NoError(t, body.Close())
+
+				assert.Equal(t, "content=heimdall", string(data))
+			},
 		},
 		"partial body is rejected": {
-			rawBody:           []byte("partial"),
-			partialBodyHeader: "true",
-			expectError:       true,
+			rawBody: []byte("partial"),
+			headers: map[string]string{"x-envoy-auth-partial-body": "true"},
+			assert: func(t *testing.T, err error, body io.ReadCloser) {
+				t.Helper()
+
+				require.ErrorIs(t, err, errRequestBodyIncomplete)
+				assert.Nil(t, body)
+			},
 		},
 		"missing partial body indicator is rejected": {
-			rawBody:     []byte("content=heimdall"),
-			expectError: true,
+			rawBody: []byte("content=heimdall"),
+			assert: func(t *testing.T, err error, body io.ReadCloser) {
+				t.Helper()
+
+				require.ErrorIs(t, err, errRequestBodyIncomplete)
+				assert.Nil(t, body)
+			},
 		},
 	} {
 		t.Run(uc, func(t *testing.T) {
 			// GIVEN
-			headers := map[string]string{}
-			if len(tc.partialBodyHeader) != 0 {
-				headers["x-envoy-auth-partial-body"] = tc.partialBodyHeader
-			}
-
 			ctx := newRequestContext()
 			err := ctx.Init(
 				t.Context(),
@@ -329,7 +400,7 @@ func TestRequestContextRawBody(t *testing.T) {
 								Path:    "/test",
 								Body:    tc.body,
 								RawBody: tc.rawBody,
-								Headers: headers,
+								Headers: tc.headers,
 							},
 						},
 					},
@@ -341,21 +412,7 @@ func TestRequestContextRawBody(t *testing.T) {
 			body, err := ctx.RawBody()
 
 			// THEN
-			if tc.expectError {
-				require.Error(t, err)
-				assert.Nil(t, body)
-
-				return
-			}
-
-			require.NoError(t, err)
-			require.NotNil(t, body)
-
-			data, err := io.ReadAll(body)
-			require.NoError(t, err)
-			require.NoError(t, body.Close())
-
-			assert.Equal(t, tc.expected, string(data))
+			tc.assert(t, err, body)
 		})
 	}
 }
@@ -365,23 +422,21 @@ func TestRequestContextReset(t *testing.T) {
 
 	// GIVEN
 	ctx := newRequestContext()
-	err := ctx.Init(
-		t.Context(),
-		&envoy_auth.CheckRequest{
-			Attributes: &envoy_auth.AttributeContext{
-				Request: &envoy_auth.AttributeContext_Request{
-					Http: &envoy_auth.AttributeContext_HttpRequest{
-						Path:    "/test",
-						RawBody: []byte("content=heimdall"),
-						Headers: map[string]string{
-							"x-envoy-auth-partial-body": "false",
-						},
+	checkReq := &envoy_auth.CheckRequest{
+		Attributes: &envoy_auth.AttributeContext{
+			Request: &envoy_auth.AttributeContext_Request{
+				Http: &envoy_auth.AttributeContext_HttpRequest{
+					Path:    "/test%2Fone",
+					RawBody: []byte("content=heimdall"),
+					Headers: map[string]string{
+						"x-envoy-auth-partial-body": "false",
 					},
 				},
 			},
 		},
-	)
-	require.NoError(t, err)
+	}
+	require.NoError(t, ctx.Init(t.Context(), checkReq))
+	require.True(t, ctx.OriginalPathContainsEncodedSlash())
 	ctx.PrepareUpstreamView(nil)
 
 	require.NotNil(t, ctx.bodySource.body)
@@ -395,6 +450,40 @@ func TestRequestContextReset(t *testing.T) {
 	require.False(t, ctx.upstreamViewPrepared)
 	require.Nil(t, ctx.UpstreamRequest())
 	require.Nil(t, ctx.Context())
+	require.False(t, ctx.OriginalPathContainsEncodedSlash())
+}
+
+func TestRequestContextReinitialization(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN
+	ctx := newRequestContext()
+	checkReq := &envoy_auth.CheckRequest{
+		Attributes: &envoy_auth.AttributeContext{
+			Request: &envoy_auth.AttributeContext_Request{
+				Http: &envoy_auth.AttributeContext_HttpRequest{
+					Path:    "/test%2Fone",
+					RawBody: []byte("content=heimdall"),
+					Headers: map[string]string{
+						"x-envoy-auth-partial-body": "false",
+					},
+				},
+			},
+		},
+	}
+	require.NoError(t, ctx.Init(t.Context(), checkReq))
+	require.True(t, ctx.OriginalPathContainsEncodedSlash())
+	ctx.PrepareUpstreamView(nil)
+
+	ctx.Reset()
+	checkReq.Attributes.Request.Http.Path = "/plain"
+
+	// WHEN
+	err := ctx.Init(t.Context(), checkReq)
+
+	// THEN
+	require.NoError(t, err)
+	assert.False(t, ctx.OriginalPathContainsEncodedSlash())
 }
 
 func TestRequestContextWithParent(t *testing.T) {

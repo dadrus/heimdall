@@ -36,6 +36,7 @@ import (
 	"github.com/dadrus/heimdall/internal/secrets"
 	"github.com/dadrus/heimdall/internal/x"
 	"github.com/dadrus/heimdall/internal/x/errorchain"
+	"github.com/dadrus/heimdall/internal/x/radixtrie"
 )
 
 var ErrStepCreation = errors.New("failed to create pipeline step")
@@ -113,6 +114,14 @@ func (f *ruleFactory) CreateRule(
 			pipeline.ErrConfiguration,
 			"proxy mode requires forward_to definition",
 		)
+	}
+
+	if rul.Matcher.HTTP != nil {
+		for _, route := range rul.Matcher.HTTP.Paths {
+			if err := radixtrie.ValidatePathWildcardNames(route.Path); err != nil {
+				return nil, errorchain.NewWithMessagef(pipeline.ErrConfiguration, "invalid rule").CausedBy(err)
+			}
+		}
 	}
 
 	slashesHandling := x.IfThenElse(len(rul.EncodedSlashesHandling) != 0,

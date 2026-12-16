@@ -59,7 +59,7 @@ func (r *ruleImpl) Execute(ctx pipeline.ExecutionContext) error {
 		// unescape path
 		request.URL.RawPath = ""
 	case v1beta1.EncodedSlashesOff:
-		if urlx.ContainsEncodedSlash(request.URL.RawPath) {
+		if ctx.OriginalPathContainsEncodedSlash() {
 			return errorchain.NewWithMessage(pipeline.ErrArgument,
 				"path contains encoded slash, which is not allowed")
 		}

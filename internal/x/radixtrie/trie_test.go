@@ -608,6 +608,21 @@ func TestTrieAddHostPatternWithSimpleWildcard(t *testing.T) {
 	require.ErrorContains(t, err, "simple wildcards (:) not supported")
 }
 
+func TestTrieAddPathWithDuplicateWildcardNames(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN
+	tree := New[string]()
+
+	// WHEN
+	err := tree.Add("*", "/org/:tenant/files/:tenant", "1")
+
+	// THEN
+	require.ErrorIs(t, err, ErrInvalidPath)
+	require.ErrorContains(t, err, "duplicate parameter name 'tenant'")
+	assert.True(t, tree.Empty())
+}
+
 func TestTrieAddDuplicates(t *testing.T) {
 	t.Parallel()
 

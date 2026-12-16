@@ -582,6 +582,10 @@ func (t *Trie[V]) FindEntry(host, path string, matcher LookupMatcher[V]) (*Entry
 }
 
 func (t *Trie[V]) Add(hostPattern, pathPattern string, value V) error {
+	if err := ValidatePathWildcardNames(pathPattern); err != nil {
+		return err
+	}
+
 	node, err := t.addNode(reverseHost(hostPattern), pathPattern, nil, false)
 	if err != nil {
 		return err

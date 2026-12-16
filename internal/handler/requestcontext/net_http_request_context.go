@@ -71,7 +71,7 @@ func (r *NetHTTPRequestContext) UpstreamRequest() pipeline.UpstreamRequest {
 }
 
 func (r *NetHTTPRequestContext) Init(req *http.Request) error {
-	requestURL, err := extractURL(req)
+	requestURL, hasEncodedSlash, err := extractURL(req)
 	if err != nil {
 		return err
 	}
@@ -80,12 +80,13 @@ func (r *NetHTTPRequestContext) Init(req *http.Request) error {
 	r.bodySource.req = req
 
 	r.RequestContext.Init(Input{
-		Context:    req.Context(),
-		Method:     extractMethod(req),
-		URL:        requestURL,
-		Headers:    req.Header,
-		RemoteAddr: req.RemoteAddr,
-		Body:       &r.bodySource,
+		Context:                          req.Context(),
+		Method:                           extractMethod(req),
+		URL:                              requestURL,
+		Headers:                          req.Header,
+		RemoteAddr:                       req.RemoteAddr,
+		Body:                             &r.bodySource,
+		OriginalPathContainsEncodedSlash: hasEncodedSlash,
 	})
 
 	return nil

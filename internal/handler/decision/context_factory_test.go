@@ -53,7 +53,7 @@ func TestContextFactoryCreate(t *testing.T) {
 			assert: func(t *testing.T, rctx *requestContext, err error) {
 				t.Helper()
 
-				require.ErrorIs(t, err, requestcontext.ErrInvalidForwardedURI)
+				require.ErrorIs(t, err, requestcontext.ErrInvalidRequestURI)
 				// Context state is reset on initialization errors.
 				assert.Nil(t, rctx.Context())
 			},

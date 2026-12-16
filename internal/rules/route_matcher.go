@@ -69,7 +69,7 @@ func (c orMatcher) Matches(request *pipeline.Request, keys, values []string) err
 type schemeMatcher string
 
 func (s schemeMatcher) Matches(request *pipeline.Request, _, _ []string) error {
-	if len(s) != 0 && string(s) != request.URL.Scheme {
+	if len(s) != 0 && !strings.EqualFold(string(s), request.URL.Scheme) {
 		return errorchain.NewWithMessagef(ErrRequestSchemeMismatch, "expected '%s', got '%s'", s, request.URL.Scheme)
 	}
 
@@ -104,22 +104,13 @@ func (m *pathParamMatcher) Matches(request *pipeline.Request, keys, values []str
 	}
 
 	value := values[idx]
-	// URL.RawPath is set only if the original url contains url encoded parts
-	if len(request.URL.RawPath) != 0 {
-		switch m.slashHandling {
-		case v1beta1.EncodedSlashesOff:
-			if urlx.ContainsEncodedSlash(request.URL.RawPath) {
-				return errorchain.NewWithMessage(ErrRequestPathMismatch,
-					"request path contains encoded slashes which are not allowed")
-			}
-		default:
-			decodingMode := urlx.UnescapeAllExceptSlash
-			if m.slashHandling == v1beta1.EncodedSlashesOn {
-				decodingMode = urlx.UnescapeAll
-			}
-
-			value = urlx.PathUnescape(value, urlx.UnescapeOptions{Mode: decodingMode})
+	if len(request.URL.RawPath) != 0 && m.slashHandling != v1beta1.EncodedSlashesOff {
+		decodingMode := urlx.UnescapeAllExceptSlash
+		if m.slashHandling == v1beta1.EncodedSlashesOn {
+			decodingMode = urlx.UnescapeAll
 		}
+
+		value = urlx.PathUnescape(value, urlx.UnescapeOptions{Mode: decodingMode})
 	}
 
 	if !m.match(value) {
@@ -133,6 +124,10 @@ func (m *pathParamMatcher) Matches(request *pipeline.Request, keys, values []str
 func createMethodMatcher(methods []string) (methodMatcher, error) {
 	if len(methods) == 0 {
 		return methodMatcher{}, nil
+	}
+
+	if slices.Contains(methods, "!") {
+		return nil, errorchain.NewWithMessage(pipeline.ErrConfiguration, "methods list contains empty exclusion")
 	}
 
 	if slices.Contains(methods, "ALL") {
@@ -156,7 +151,20 @@ func createMethodMatcher(methods []string) (methodMatcher, error) {
 	methods = slicex.Subtract(methods, tbr)
 	tbr = slicex.Map[string, string](tbr, func(s string) string { return strings.TrimPrefix(s, "!") })
 
-	return slicex.Subtract(methods, tbr), nil
+	for _, method := range tbr {
+		if !slices.Contains(methods, method) {
+			return nil, errorchain.NewWithMessagef(
+				pipeline.ErrConfiguration,
+				"cannot exclude method '%s': method is not included", method)
+		}
+	}
+
+	result := slicex.Subtract(methods, tbr)
+	if len(result) == 0 {
+		return nil, errorchain.NewWithMessage(pipeline.ErrConfiguration, "methods list contains no allowed methods")
+	}
+
+	return result, nil
 }
 
 func createPathParamsMatcher(

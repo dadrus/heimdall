@@ -16,7 +16,10 @@
 
 package radixtrie
 
-import "strings"
+import (
+	"fmt"
+	"strings"
+)
 
 func commonPrefixLen(a, b string) int {
 	n := 0
@@ -35,4 +38,24 @@ func reverseHost(s string) string {
 	}
 
 	return strings.Join(parts, ".")
+}
+
+// ValidatePathWildcardNames checks that named wildcards are unique within a path pattern.
+func ValidatePathWildcardNames(path string) error {
+	names := make(map[string]struct{})
+
+	for segment := range strings.SplitSeq(path, "/") {
+		if len(segment) < 2 || (segment[0] != ':' && segment[0] != '*') || segment[1:] == "*" {
+			continue
+		}
+
+		name := segment[1:]
+		if _, exists := names[name]; exists {
+			return fmt.Errorf("%w: duplicate parameter name '%s' in '%s'", ErrInvalidPath, name, path)
+		}
+
+		names[name] = struct{}{}
+	}
+
+	return nil
 }

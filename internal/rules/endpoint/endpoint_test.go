@@ -52,8 +52,7 @@ func TestEndpointCreateClient(t *testing.T) {
 			assert: func(t *testing.T, client *http.Client) {
 				t.Helper()
 
-				_, ok := client.Transport.(*otelhttp.Transport)
-				require.True(t, ok)
+				require.IsType(t, otelhttp.NewTransport(nil), client.Transport)
 			},
 		},
 		"for endpoint without configured retry policy, but with http cache": {
@@ -67,8 +66,7 @@ func TestEndpointCreateClient(t *testing.T) {
 				require.True(t, ok)
 				assert.Equal(t, 0*time.Minute, cacheTransport.DefaultCacheTTL)
 
-				_, ok = cacheTransport.Transport.(*otelhttp.Transport)
-				require.True(t, ok)
+				require.IsType(t, otelhttp.NewTransport(nil), cacheTransport.Transport)
 			},
 		},
 		"for endpoint with configured retry policy and without http cache": {
@@ -84,8 +82,7 @@ func TestEndpointCreateClient(t *testing.T) {
 				assert.NotNil(t, rrt.ShouldRetry)
 				assert.NotNil(t, rrt.CalculateBackoff)
 
-				_, ok = rrt.Next.(*otelhttp.Transport)
-				require.True(t, ok)
+				require.IsType(t, otelhttp.NewTransport(nil), rrt.Next)
 			},
 		},
 		"for endpoint with configured retry policy and with http cache with default cache ttl": {
@@ -106,8 +103,7 @@ func TestEndpointCreateClient(t *testing.T) {
 				assert.NotNil(t, rrt.ShouldRetry)
 				assert.NotNil(t, rrt.CalculateBackoff)
 
-				_, ok = rrt.Next.(*otelhttp.Transport)
-				require.True(t, ok)
+				require.IsType(t, otelhttp.NewTransport(nil), rrt.Next)
 			},
 		},
 		"for endpoint with auth strategy, configured retry policy and http cache": {
@@ -140,8 +136,7 @@ func TestEndpointCreateClient(t *testing.T) {
 				assert.NotNil(t, retryTransport.ShouldRetry)
 				assert.NotNil(t, retryTransport.CalculateBackoff)
 
-				_, ok = retryTransport.Next.(*otelhttp.Transport)
-				require.True(t, ok)
+				require.IsType(t, otelhttp.NewTransport(nil), retryTransport.Next)
 			},
 		},
 	} {

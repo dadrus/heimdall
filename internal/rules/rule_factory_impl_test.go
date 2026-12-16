@@ -17,7 +17,6 @@
 package rules
 
 import (
-	"net/url"
 	"testing"
 
 	"github.com/rs/zerolog/log"
@@ -706,6 +705,63 @@ func TestRuleFactoryCreateRule(t *testing.T) {
 				require.ErrorContains(t, err, "requires forward_to")
 			},
 		},
+		"with duplicate named path parameters": {
+			config: v1beta1.Rule{
+				ID: "duplicate",
+				Matcher: v1beta1.Matcher{HTTP: &v1beta1.HTTPMatcher{Paths: []v1beta1.Path{
+					{Path: "/org/:tenant/files/:tenant"},
+				}}},
+			},
+			defaultRule: func() *ruleImpl {
+				as := &mocks.StepMock{}
+				as.EXPECT().Accept(mock.MatchedBy(func(visitor pipeline.Visitor) bool {
+					pn := mocks.NewPrincipalNamerMock(t)
+					pn.EXPECT().PrincipalName().Return("default")
+
+					visitor.VisitPrincipalNamer(pn)
+
+					return true
+				}))
+
+				return &ruleImpl{p: rulePipelineImpl{execute: newExecutePipeline(stage{as}, nil, nil)}}
+			}(),
+			assert: func(t *testing.T, err error, rul *ruleImpl) {
+				t.Helper()
+
+				require.Nil(t, rul)
+				require.ErrorIs(t, err, pipeline.ErrConfiguration)
+				require.ErrorContains(t, err, "duplicate parameter name 'tenant'")
+			},
+		},
+		"with same named path parameter in different routes": {
+			config: v1beta1.Rule{
+				ID: "valid",
+				Matcher: v1beta1.Matcher{HTTP: &v1beta1.HTTPMatcher{Paths: []v1beta1.Path{
+					{Path: "/org/:tenant/files"},
+					{Path: "/admin/:tenant/files"},
+				}}},
+			},
+			defaultRule: func() *ruleImpl {
+				as := &mocks.StepMock{}
+				as.EXPECT().Accept(mock.MatchedBy(func(visitor pipeline.Visitor) bool {
+					pn := mocks.NewPrincipalNamerMock(t)
+					pn.EXPECT().PrincipalName().Return("default")
+
+					visitor.VisitPrincipalNamer(pn)
+
+					return true
+				}))
+
+				return &ruleImpl{p: rulePipelineImpl{execute: newExecutePipeline(stage{as}, nil, nil)}}
+			}(),
+			assert: func(t *testing.T, err error, rul *ruleImpl) {
+				t.Helper()
+
+				require.NoError(t, err)
+				require.NotNil(t, rul)
+				require.Len(t, rul.routes, 2)
+			},
+		},
 		"error while creating method matcher": {
 			config: v1beta1.Rule{
 				ID: "foobar",
@@ -1306,13 +1362,15 @@ func TestRuleFactoryCreateRule(t *testing.T) {
 				assert.Equal(t, "/foo/:resource", rul.Routes()[0].Path())
 				assert.Equal(t, rul, rul.Routes()[1].Rule())
 				assert.Equal(t, "/bar/:resource", rul.Routes()[1].Path())
-				assert.Equal(t, "https://bar.foo/baz/bar?foo=bar", rul.backend.CreateURL(&url.URL{
-					Scheme:   "http",
-					Host:     "foo.bar:8888",
-					Path:     "/foo/bar",
-					RawQuery: url.Values{"bar": []string{"foo"}, "foo": []string{"bar"}}.Encode(),
-				}).String())
-				assert.NotNil(t, rul.backend)
+				assert.Equal(t, &v1beta1.Backend{
+					Host: "bar.foo",
+					URLRewriter: &v1beta1.URLRewriter{
+						Scheme:              "https",
+						PathPrefixToCut:     "/foo",
+						PathPrefixToAdd:     "/baz",
+						QueryParamsToRemove: v1beta1.QueryParamsRemover{"bar"},
+					},
+				}, rul.backend)
 
 				rp := requireRulePipeline(t, rul)
 				assert.Len(t, rp.execute.authenticators, 1)
@@ -1902,10 +1960,8 @@ func TestRuleFactoryCreateRule(t *testing.T) {
 			rul, err := factory.CreateRule(
 				resolver,
 				v1beta1.RuleSet{
-					MetaData: v1beta1.MetaData{
-						ID:        "test",
-						Namespace: "team-a",
-					},
+					ID:        "test",
+					Namespace: "team-a",
 				},
 				tc.config,
 			)

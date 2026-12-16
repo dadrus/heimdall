@@ -80,16 +80,9 @@ func (v EnforcementSettings) Validate(param string, field reflect.Value) bool { 
 			return true
 		}
 
-		for i := range field.Len() {
-			elem := field.Index(i)
-			_, ipNet, _ := net.ParseCIDR(elem.String())
+		_, network, err := net.ParseCIDR(field.String())
 
-			if slices.Contains(InsecureNetworks, ipNet.String()) {
-				return false
-			}
-		}
-
-		return true
+		return err != nil || !slices.Contains(InsecureNetworks, network.String())
 	case paramHTTPS:
 		if !v.EnforceUpstreamTLS {
 			return true

@@ -32,7 +32,7 @@ type ServeConfig struct {
 	Upstream       UpstreamConfig     `koanf:"upstream"`
 	CORS           *CORS              `koanf:"cors,omitempty"`
 	TLS            *TLS               `koanf:"tls,omitempty"             validate:"enforced=notnil"`
-	TrustedProxies []string           `koanf:"trusted_proxies,omitempty" validate:"enforced=secure_networks"`
+	TrustedProxies []string           `koanf:"trusted_proxies,omitempty" validate:"dive,ip|cidr,enforced=secure_networks"`
 	Respond        RespondConfig      `koanf:"respond"`
 }
 
