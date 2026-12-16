@@ -52,8 +52,8 @@ tags:
   - name: Profiling
     kind: nav
     description: |
-      Provides runtime profiling information, including CPU, memory, goroutine, and execution trace profiles. 
-      
+      Provides runtime profiling information, including CPU, memory, goroutine, and execution trace profiles.
+
       For available configuration options see
       [Profiling Service](/docs/operations/services/#_profiling_service).
 
@@ -140,7 +140,7 @@ components:
                 type: string
               n:
                 description: |
-                  Modulus of the RSA public key, if the entry represents an RSA public key (see 
+                  Modulus of the RSA public key, if the entry represents an RSA public key (see
                   [RFC 7518](https://www.rfc-editor.org/rfc/rfc7518) for more details)
                 type: string
               e:
@@ -978,4 +978,3 @@ paths:
             fails, for example because of DNS or timeout errors.
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
-
