@@ -336,6 +336,8 @@ cookies:
 				t.Helper()
 
 				require.ErrorContains(t, err, "failed to prepare 'foo' cookie")
+				require.ErrorIs(t, err, pipeline.ErrInternal)
+				require.ErrorIs(t, err, assert.AnError)
 
 				var step interface {
 					Name() string

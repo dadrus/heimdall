@@ -19,6 +19,7 @@ package requestcontext
 import (
 	"bytes"
 	"context"
+	"fmt"
 	"io"
 	"iter"
 	"maps"
@@ -32,7 +33,6 @@ import (
 	"github.com/dadrus/heimdall/internal/headerpolicy"
 	"github.com/dadrus/heimdall/internal/pipeline"
 	"github.com/dadrus/heimdall/internal/rules/mechanisms/contenttype"
-	"github.com/dadrus/heimdall/internal/x/errorchain"
 	"github.com/dadrus/heimdall/internal/x/httpx"
 )
 
@@ -190,10 +190,8 @@ func (r *RequestContext) SetCookie(name, value string) error {
 	}
 
 	values := r.inputHeaders.Values("Cookie")
-	parseError := pipeline.ErrArgument
 	if overlay, ok := r.upstreamHeaders["Cookie"]; ok {
 		values = overlay
-		parseError = pipeline.ErrInternal
 	}
 
 	var cookies []*http.Cookie
@@ -203,19 +201,13 @@ func (r *RequestContext) SetCookie(name, value string) error {
 
 		cookies, err = http.ParseCookie(strings.Join(values, "; "))
 		if err != nil {
-			return errorchain.NewWithMessage(
-				parseError,
-				"failed to parse Cookie header",
-			).CausedBy(err)
+			return fmt.Errorf("failed to parse Cookie header: %w", err)
 		}
 	}
 
 	cookie := &http.Cookie{Name: name, Value: value} //nolint:gosec
 	if err := cookie.Valid(); err != nil {
-		return errorchain.NewWithMessage(
-			pipeline.ErrInternal,
-			"failed to serialize upstream cookie",
-		).CausedBy(err)
+		return fmt.Errorf("failed to serialize upstream cookie: %w", err)
 	}
 
 	parts := make([]string, 0, len(cookies)+1)

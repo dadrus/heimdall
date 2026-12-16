@@ -454,26 +454,22 @@ func TestRequestContextSetCookie(t *testing.T) {
 	t.Parallel()
 
 	for uc, tc := range map[string]struct {
-		configureHeaders func(t *testing.T, headers http.Header)
-		prepareContext   func(t *testing.T, ctx *RequestContext)
-		mutate           func(t *testing.T, ctx *RequestContext) error
-		err              error
-		assert           func(t *testing.T, ctx *RequestContext)
+		headers        http.Header
+		prepareContext func(t *testing.T, ctx *RequestContext)
+		name           string
+		value          string
+		assert         func(t *testing.T, err error, ctx *RequestContext)
 	}{
 		"cookie is set": {
-			configureHeaders: func(t *testing.T, headers http.Header) {
+			headers: http.Header{
+				"Cookie": {"foo=old; session=abc", `another=x; foo=older; Foo=case-sensitive; keep="value"; keep=another; empty=`},
+			},
+			name:  "foo",
+			value: "new",
+			assert: func(t *testing.T, err error, ctx *RequestContext) {
 				t.Helper()
 
-				headers.Add("Cookie", "foo=old; session=abc")
-				headers.Add("Cookie", `another=x; foo=older; Foo=case-sensitive; keep="value"; keep=another; empty=`)
-			},
-			mutate: func(t *testing.T, ctx *RequestContext) error {
-				t.Helper()
-
-				return ctx.SetCookie("foo", "new")
-			},
-			assert: func(t *testing.T, ctx *RequestContext) {
-				t.Helper()
+				require.NoError(t, err)
 
 				require.Len(t, ctx.Headers().Values("Cookie"), 1)
 				assert.Equal(t, `session=abc; another=x; Foo=case-sensitive; keep="value"; keep=another; empty=; foo=new`,
@@ -484,13 +480,12 @@ func TestRequestContextSetCookie(t *testing.T) {
 			},
 		},
 		"cookie is set if no Cookie header is present": {
-			mutate: func(t *testing.T, ctx *RequestContext) error {
+			name:  "foo",
+			value: "bar",
+			assert: func(t *testing.T, err error, ctx *RequestContext) {
 				t.Helper()
 
-				return ctx.SetCookie("foo", "bar")
-			},
-			assert: func(t *testing.T, ctx *RequestContext) {
-				t.Helper()
+				require.NoError(t, err)
 
 				require.Len(t, ctx.Headers().Values("Cookie"), 1)
 				assert.Equal(t, "foo=bar", ctx.Headers().Get("Cookie"))
@@ -498,203 +493,207 @@ func TestRequestContextSetCookie(t *testing.T) {
 			},
 		},
 		"malformed Cookie header is not mutated": {
-			err: pipeline.ErrArgument,
-			configureHeaders: func(t *testing.T, headers http.Header) {
+			headers: http.Header{
+				"Cookie": {"foo=old", "malformed; session=abc"},
+			},
+			name:  "foo",
+			value: "new",
+			assert: func(t *testing.T, err error, ctx *RequestContext) {
 				t.Helper()
 
-				headers.Add("Cookie", "foo=old")
-				headers.Add("Cookie", "malformed; session=abc")
-			},
-			mutate: func(t *testing.T, ctx *RequestContext) error {
-				t.Helper()
-
-				return ctx.SetCookie("foo", "new")
-			},
-			assert: func(t *testing.T, ctx *RequestContext) {
-				t.Helper()
+				require.ErrorContains(t, err, "failed to parse Cookie header")
+				require.NotErrorIs(t, err, pipeline.ErrArgument)
+				require.NotErrorIs(t, err, pipeline.ErrInternal)
 
 				assert.Equal(t, []string{"foo=old", "malformed; session=abc"}, ctx.Headers().Values("Cookie"))
 				assert.NotContains(t, ctx.UpstreamHeaders(), "Cookie")
 			},
 		},
 		"malformed Cookie header in overlay is not mutated": {
-			err: pipeline.ErrInternal,
-			configureHeaders: func(t *testing.T, headers http.Header) {
-				t.Helper()
-
-				headers.Set("Cookie", "foo=old; session=abc")
-			},
+			headers: http.Header{"Cookie": {"foo=old; session=abc"}},
 			prepareContext: func(t *testing.T, ctx *RequestContext) {
 				t.Helper()
 
 				ctx.upstreamHeaders.Set("Cookie", "foo=overlay; malformed")
 			},
-			mutate: func(t *testing.T, ctx *RequestContext) error {
+			name:  "foo",
+			value: "new",
+			assert: func(t *testing.T, err error, ctx *RequestContext) {
 				t.Helper()
 
-				return ctx.SetCookie("foo", "new")
-			},
-			assert: func(t *testing.T, ctx *RequestContext) {
-				t.Helper()
+				require.ErrorContains(t, err, "failed to parse Cookie header")
+				require.NotErrorIs(t, err, pipeline.ErrArgument)
+				require.NotErrorIs(t, err, pipeline.ErrInternal)
 
 				assert.Equal(t, "foo=overlay; malformed", ctx.Headers().Get("Cookie"))
 				assert.Equal(t, "foo=old; session=abc", ctx.Request().Header("Cookie"))
 			},
 		},
 		"connection-specific Cookie header is not mutated": {
-			configureHeaders: func(t *testing.T, headers http.Header) {
+			headers: http.Header{
+				"Connection": {"Cookie"},
+				"Cookie":     {"foo=old; session=abc"},
+			},
+			name:  "foo",
+			value: "new",
+			assert: func(t *testing.T, err error, ctx *RequestContext) {
 				t.Helper()
 
-				headers.Set("Connection", "Cookie")
-				headers.Set("Cookie", "foo=old; session=abc")
-			},
-			mutate: func(t *testing.T, ctx *RequestContext) error {
-				t.Helper()
-
-				return ctx.SetCookie("foo", "new")
-			},
-			assert: func(t *testing.T, ctx *RequestContext) {
-				t.Helper()
+				require.NoError(t, err)
 
 				assert.Equal(t, "foo=old; session=abc", ctx.Headers().Get("Cookie"))
 				assert.NotContains(t, ctx.UpstreamHeaders(), "Cookie")
 			},
 		},
+		"subsequent mutation uses the previous mutation": {
+			headers: http.Header{"Cookie": {"foo=old; session=abc; another=x"}},
+			prepareContext: func(t *testing.T, ctx *RequestContext) {
+				t.Helper()
+
+				require.NoError(t, ctx.SetCookie("foo", "new"))
+			},
+			name:  "session",
+			value: "changed",
+			assert: func(t *testing.T, err error, ctx *RequestContext) {
+				t.Helper()
+
+				require.NoError(t, err)
+
+				assert.Equal(t, []string{"another=x; foo=new; session=changed"}, ctx.Headers().Values("Cookie"))
+				assert.Equal(t, "foo=old; session=abc; another=x", ctx.Request().Header("Cookie"))
+			},
+		},
+		"overlay takes precedence over malformed input": {
+			headers: http.Header{"Cookie": {"malformed"}},
+			prepareContext: func(t *testing.T, ctx *RequestContext) {
+				t.Helper()
+
+				ctx.upstreamHeaders["Cookie"] = []string{"session=old; keep=overlay", "session=older"}
+			},
+			name:  "session",
+			value: "new value",
+			assert: func(t *testing.T, err error, ctx *RequestContext) {
+				t.Helper()
+
+				require.NoError(t, err)
+
+				assert.Equal(t, []string{`keep=overlay; session="new value"`}, ctx.Headers().Values("Cookie"))
+				assert.Equal(t, "malformed", ctx.Request().Header("Cookie"))
+			},
+		},
+		"removed Cookie header is not restored": {
+			headers: http.Header{"Cookie": {"session=old"}},
+			prepareContext: func(t *testing.T, ctx *RequestContext) {
+				t.Helper()
+
+				ctx.upstreamHeaders["Cookie"] = nil
+			},
+			name:  "empty",
+			value: "",
+			assert: func(t *testing.T, err error, ctx *RequestContext) {
+				t.Helper()
+
+				require.NoError(t, err)
+
+				assert.Equal(t, []string{"empty="}, ctx.Headers().Values("Cookie"))
+				assert.Equal(t, "session=old", ctx.Request().Header("Cookie"))
+			},
+		},
+		"explicitly empty Cookie header": {
+			headers: http.Header{"Cookie": {""}},
+			prepareContext: func(t *testing.T, ctx *RequestContext) {
+				t.Helper()
+
+				ctx.upstreamHeaders.Set("X-Other", "keep")
+			},
+			name:  "session",
+			value: "new",
+			assert: func(t *testing.T, err error, ctx *RequestContext) {
+				t.Helper()
+
+				require.ErrorContains(t, err, "failed to parse Cookie header")
+				require.NotErrorIs(t, err, pipeline.ErrArgument)
+				require.NotErrorIs(t, err, pipeline.ErrInternal)
+
+				assert.Equal(t, http.Header{"X-Other": {"keep"}}, ctx.UpstreamHeaders())
+				assert.Equal(t, []string{""}, ctx.inputHeaders.Values("Cookie"))
+			},
+		},
+		"explicitly empty Cookie overlay": {
+			headers: http.Header{"Cookie": {"session=old"}},
+			prepareContext: func(t *testing.T, ctx *RequestContext) {
+				t.Helper()
+
+				ctx.upstreamHeaders.Set("X-Other", "keep")
+				ctx.upstreamHeaders.Set("Cookie", "")
+			},
+			name:  "session",
+			value: "new",
+			assert: func(t *testing.T, err error, ctx *RequestContext) {
+				t.Helper()
+
+				require.ErrorContains(t, err, "failed to parse Cookie header")
+				require.NotErrorIs(t, err, pipeline.ErrArgument)
+				require.NotErrorIs(t, err, pipeline.ErrInternal)
+
+				assert.Equal(t, http.Header{"X-Other": {"keep"}, "Cookie": {""}}, ctx.UpstreamHeaders())
+				assert.Equal(t, []string{"session=old"}, ctx.inputHeaders.Values("Cookie"))
+			},
+		},
+		"invalid cookie name": {
+			prepareContext: func(t *testing.T, ctx *RequestContext) {
+				t.Helper()
+
+				ctx.upstreamHeaders.Set("X-Other", "keep")
+			},
+			name:  "bad name",
+			value: "value",
+			assert: func(t *testing.T, err error, ctx *RequestContext) {
+				t.Helper()
+
+				require.ErrorContains(t, err, "failed to serialize upstream cookie")
+				require.NotErrorIs(t, err, pipeline.ErrArgument)
+				require.NotErrorIs(t, err, pipeline.ErrInternal)
+
+				assert.Equal(t, http.Header{"X-Other": {"keep"}}, ctx.UpstreamHeaders())
+				assert.Nil(t, ctx.inputHeaders.Values("Cookie"))
+			},
+		},
+		"invalid cookie value does not change the overlay": {
+			headers: http.Header{"Cookie": {"session=old"}},
+			prepareContext: func(t *testing.T, ctx *RequestContext) {
+				t.Helper()
+
+				ctx.upstreamHeaders.Set("X-Other", "keep")
+				ctx.upstreamHeaders.Set("Cookie", "session=new; keep=one")
+			},
+			name:  "session",
+			value: "bad;value",
+			assert: func(t *testing.T, err error, ctx *RequestContext) {
+				t.Helper()
+
+				require.ErrorContains(t, err, "failed to serialize upstream cookie")
+				require.NotErrorIs(t, err, pipeline.ErrArgument)
+				require.NotErrorIs(t, err, pipeline.ErrInternal)
+
+				assert.Equal(t, http.Header{"X-Other": {"keep"}, "Cookie": {"session=new; keep=one"}}, ctx.UpstreamHeaders())
+				assert.Equal(t, []string{"session=old"}, ctx.inputHeaders.Values("Cookie"))
+			},
+		},
 	} {
 		t.Run(uc, func(t *testing.T) {
 			// GIVEN
-			headers := make(http.Header)
-			if tc.configureHeaders != nil {
-				tc.configureHeaders(t, headers)
-			}
-
-			ctx := newTestRequestContext(t, http.MethodGet, "https://foo.bar/test", headers, nil)
+			ctx := newTestRequestContext(t, http.MethodGet, "https://foo.bar/test", tc.headers, nil)
 
 			if tc.prepareContext != nil {
 				tc.prepareContext(t, ctx)
 			}
 
 			// WHEN
-			err := tc.mutate(t, ctx)
-
-			// THEN
-			require.ErrorIs(t, err, tc.err)
-			tc.assert(t, ctx)
-		})
-	}
-}
-
-func TestRequestContextSetCookieWithOverlay(t *testing.T) {
-	t.Parallel()
-
-	for uc, tc := range map[string]struct {
-		original string
-		prepare  func(t *testing.T, ctx *RequestContext)
-		name     string
-		value    string
-		expected string
-	}{
-		"subsequent mutation uses the previous mutation": {
-			original: "foo=old; session=abc; another=x",
-			prepare: func(t *testing.T, ctx *RequestContext) {
-				t.Helper()
-
-				require.NoError(t, ctx.SetCookie("foo", "new"))
-			},
-			name: "session", value: "changed",
-			expected: "another=x; foo=new; session=changed",
-		},
-		"overlay takes precedence over malformed input": {
-			original: "malformed",
-			prepare: func(t *testing.T, ctx *RequestContext) {
-				t.Helper()
-
-				ctx.upstreamHeaders["Cookie"] = []string{"session=old; keep=overlay", "session=older"}
-			},
-			name: "session", value: "new value",
-			expected: `keep=overlay; session="new value"`,
-		},
-		"removed Cookie header is not restored": {
-			original: "session=old",
-			prepare: func(t *testing.T, ctx *RequestContext) {
-				t.Helper()
-
-				ctx.upstreamHeaders["Cookie"] = nil
-			},
-			name: "empty", value: "",
-			expected: "empty=",
-		},
-	} {
-		t.Run(uc, func(t *testing.T) {
-			// GIVEN
-			headers := http.Header{"Cookie": {tc.original}}
-			ctx := newTestRequestContext(t, http.MethodGet, "https://foo.bar/test", headers, nil)
-			tc.prepare(t, ctx)
-
-			// WHEN
 			err := ctx.SetCookie(tc.name, tc.value)
 
 			// THEN
-			require.NoError(t, err)
-			assert.Equal(t, []string{tc.expected}, ctx.Headers().Values("Cookie"))
-			assert.Equal(t, tc.original, ctx.Request().Header("Cookie"))
-		})
-	}
-}
-
-func TestRequestContextSetCookieInvalidInput(t *testing.T) {
-	t.Parallel()
-
-	for uc, tc := range map[string]struct {
-		original []string
-		overlay  http.Header
-		name     string
-		value    string
-		err      error
-	}{
-		"explicitly empty Cookie header": {
-			original: []string{""},
-			name:     "session", value: "new",
-			err: pipeline.ErrArgument,
-		},
-		"explicitly empty Cookie overlay": {
-			original: []string{"session=old"},
-			overlay:  http.Header{"Cookie": {""}},
-			name:     "session", value: "new",
-			err: pipeline.ErrInternal,
-		},
-		"invalid cookie name": {
-			name: "bad name", value: "value",
-			err: pipeline.ErrInternal,
-		},
-		"invalid cookie value does not change the overlay": {
-			original: []string{"session=old"},
-			overlay:  http.Header{"Cookie": {"session=new; keep=one"}},
-			name:     "session", value: "bad;value",
-			err: pipeline.ErrInternal,
-		},
-	} {
-		t.Run(uc, func(t *testing.T) {
-			// GIVEN
-			headers := make(http.Header)
-			if tc.original != nil {
-				headers["Cookie"] = tc.original
-			}
-
-			ctx := newTestRequestContext(t, http.MethodGet, "https://foo.bar/test", headers, nil)
-			ctx.upstreamHeaders.Set("X-Other", "keep")
-			for name, values := range tc.overlay {
-				ctx.upstreamHeaders[name] = values
-			}
-			expected := ctx.UpstreamHeaders().Clone()
-
-			// WHEN
-			err := ctx.SetCookie(tc.name, tc.value)
-
-			// THEN
-			require.ErrorIs(t, err, tc.err)
-			assert.Equal(t, expected, ctx.UpstreamHeaders())
-			assert.Equal(t, tc.original, ctx.inputHeaders.Values("Cookie"))
+			tc.assert(t, err, ctx)
 		})
 	}
 }
@@ -931,20 +930,60 @@ func TestRequestContextRawBody(t *testing.T) {
 	t.Parallel()
 
 	for uc, tc := range map[string]struct {
-		body     string
-		prepare  func(t *testing.T, ctx *RequestContext)
-		expected string
+		source         *testBodySource
+		headers        http.Header
+		prepareContext func(t *testing.T, ctx *RequestContext)
+		assert         func(t *testing.T, err error, body io.ReadCloser, source *testBodySource)
 	}{
-		"No body": {
-			expected: "",
+		"no body source": {
+			assert: func(t *testing.T, err error, body io.ReadCloser, _ *testBodySource) {
+				t.Helper()
+
+				require.NoError(t, err)
+				require.NotNil(t, body)
+
+				data, err := io.ReadAll(body)
+				require.NoError(t, err)
+				require.NoError(t, body.Close())
+
+				assert.Empty(t, data)
+			},
 		},
-		"Body present": {
-			body:     "content=heimdall",
-			expected: "content=heimdall",
+		"empty body": {
+			source: &testBodySource{},
+			assert: func(t *testing.T, err error, body io.ReadCloser, source *testBodySource) {
+				t.Helper()
+
+				require.NoError(t, err)
+				require.NotNil(t, body)
+
+				data, err := io.ReadAll(body)
+				require.NoError(t, err)
+				require.NoError(t, body.Close())
+
+				assert.Empty(t, data)
+				assert.Equal(t, 1, source.calls)
+			},
 		},
-		"Body was already requested": {
-			body: "content=heimdall",
-			prepare: func(t *testing.T, ctx *RequestContext) {
+		"body present": {
+			source: &testBodySource{body: []byte("content=heimdall")},
+			assert: func(t *testing.T, err error, body io.ReadCloser, source *testBodySource) {
+				t.Helper()
+
+				require.NoError(t, err)
+				require.NotNil(t, body)
+
+				data, err := io.ReadAll(body)
+				require.NoError(t, err)
+				require.NoError(t, body.Close())
+
+				assert.Equal(t, "content=heimdall", string(data))
+				assert.Equal(t, 1, source.calls)
+			},
+		},
+		"body was already requested": {
+			source: &testBodySource{body: []byte("content=heimdall")},
+			prepareContext: func(t *testing.T, ctx *RequestContext) {
 				t.Helper()
 
 				body, err := ctx.RawBody()
@@ -954,58 +993,75 @@ func TestRequestContextRawBody(t *testing.T) {
 				require.NoError(t, err)
 				require.NoError(t, body.Close())
 			},
-			expected: "content=heimdall",
-		},
-		"Body was already decoded": {
-			body: "content=heimdall",
-			prepare: func(t *testing.T, ctx *RequestContext) {
+			assert: func(t *testing.T, err error, body io.ReadCloser, source *testBodySource) {
 				t.Helper()
 
-				_, _ = ctx.Body()
+				require.NoError(t, err)
+				require.NotNil(t, body)
+
+				data, err := io.ReadAll(body)
+				require.NoError(t, err)
+				require.NoError(t, body.Close())
+
+				assert.Equal(t, "content=heimdall", string(data))
+				assert.Equal(t, 1, source.calls)
 			},
-			expected: "content=heimdall",
+		},
+		"body was already decoded": {
+			source:  &testBodySource{body: []byte("content=heimdall%20test")},
+			headers: http.Header{"Content-Type": {"application/x-www-form-urlencoded"}},
+			prepareContext: func(t *testing.T, ctx *RequestContext) {
+				t.Helper()
+
+				data, err := ctx.Body()
+				require.NoError(t, err)
+				require.Equal(t, map[string]any{"content": []string{"heimdall test"}}, data)
+			},
+			assert: func(t *testing.T, err error, body io.ReadCloser, source *testBodySource) {
+				t.Helper()
+
+				require.NoError(t, err)
+				require.NotNil(t, body)
+
+				data, err := io.ReadAll(body)
+				require.NoError(t, err)
+				require.NoError(t, body.Close())
+
+				assert.Equal(t, []byte("content=heimdall%20test"), data)
+				assert.Equal(t, 1, source.calls)
+			},
+		},
+		"body source fails": {
+			source: &testBodySource{err: assert.AnError},
+			assert: func(t *testing.T, err error, body io.ReadCloser, source *testBodySource) {
+				t.Helper()
+
+				require.ErrorIs(t, err, assert.AnError)
+				assert.Nil(t, body)
+				assert.Equal(t, 1, source.calls)
+			},
 		},
 	} {
 		t.Run(uc, func(t *testing.T) {
 			// GIVEN
-			source := &testBodySource{body: []byte(tc.body)}
-			ctx := newTestRequestContext(t, http.MethodPost, "https://foo.bar/test", nil, source)
+			var source BodySource
+			if tc.source != nil {
+				source = tc.source
+			}
 
-			if tc.prepare != nil {
-				tc.prepare(t, ctx)
+			ctx := newTestRequestContext(t, http.MethodPost, "https://foo.bar/test", tc.headers, source)
+
+			if tc.prepareContext != nil {
+				tc.prepareContext(t, ctx)
 			}
 
 			// WHEN
 			body, err := ctx.RawBody()
 
 			// THEN
-			require.NoError(t, err)
-			require.NotNil(t, body)
-
-			data, err := io.ReadAll(body)
-			require.NoError(t, err)
-			require.NoError(t, body.Close())
-
-			assert.Equal(t, tc.expected, string(data))
-			assert.Equal(t, 1, source.calls)
+			tc.assert(t, err, body, tc.source)
 		})
 	}
-}
-
-func TestRequestContextRawBodyError(t *testing.T) {
-	t.Parallel()
-
-	// GIVEN
-	source := &testBodySource{err: assert.AnError}
-	ctx := newTestRequestContext(t, http.MethodPost, "https://foo.bar/test", nil, source)
-
-	// WHEN
-	body, err := ctx.RawBody()
-
-	// THEN
-	require.ErrorIs(t, err, assert.AnError)
-	assert.Nil(t, body)
-	assert.Equal(t, 1, source.calls)
 }
 
 func TestRequestContextRequestURLCaptures(t *testing.T) {

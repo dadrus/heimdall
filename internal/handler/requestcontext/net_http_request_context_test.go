@@ -138,12 +138,11 @@ func TestNetHTTPRequestContextRawBody(t *testing.T) {
 	expectedReadErr := errors.New("read failed")
 
 	for uc, tc := range map[string]struct {
-		setup  func(*http.Request)
-		assert func(t *testing.T, req *http.Request, body io.ReadCloser, err error)
+		body   io.Reader
+		assert func(t *testing.T, err error, body io.ReadCloser, req *http.Request)
 	}{
 		"No body": {
-			setup: func(req *http.Request) {},
-			assert: func(t *testing.T, req *http.Request, body io.ReadCloser, err error) {
+			assert: func(t *testing.T, err error, body io.ReadCloser, req *http.Request) {
 				t.Helper()
 
 				require.NoError(t, err)
@@ -154,13 +153,12 @@ func TestNetHTTPRequestContextRawBody(t *testing.T) {
 				require.NoError(t, body.Close())
 
 				assert.Empty(t, data)
+				assert.Equal(t, http.NoBody, req.Body)
 			},
 		},
 		"Body present": {
-			setup: func(req *http.Request) {
-				req.Body = io.NopCloser(bytes.NewBufferString("content=heimdall"))
-			},
-			assert: func(t *testing.T, req *http.Request, body io.ReadCloser, err error) {
+			body: strings.NewReader("content=heimdall"),
+			assert: func(t *testing.T, err error, body io.ReadCloser, req *http.Request) {
 				t.Helper()
 
 				require.NoError(t, err)
@@ -179,14 +177,12 @@ func TestNetHTTPRequestContextRawBody(t *testing.T) {
 			},
 		},
 		"Body exceeds configured limit": {
-			setup: func(req *http.Request) {
-				req.Body = http.MaxBytesReader(
-					httptest.NewRecorder(),
-					io.NopCloser(strings.NewReader("123456")),
-					5,
-				)
-			},
-			assert: func(t *testing.T, _ *http.Request, body io.ReadCloser, err error) {
+			body: http.MaxBytesReader(
+				httptest.NewRecorder(),
+				io.NopCloser(strings.NewReader("123456")),
+				5,
+			),
+			assert: func(t *testing.T, err error, body io.ReadCloser, _ *http.Request) {
 				t.Helper()
 
 				require.Nil(t, body)
@@ -199,10 +195,8 @@ func TestNetHTTPRequestContextRawBody(t *testing.T) {
 			},
 		},
 		"Body read fails": {
-			setup: func(req *http.Request) {
-				req.Body = io.NopCloser(errorReader{err: expectedReadErr})
-			},
-			assert: func(t *testing.T, _ *http.Request, body io.ReadCloser, err error) {
+			body: errorReader{err: expectedReadErr},
+			assert: func(t *testing.T, err error, body io.ReadCloser, _ *http.Request) {
 				t.Helper()
 
 				require.Nil(t, body)
@@ -219,9 +213,8 @@ func TestNetHTTPRequestContextRawBody(t *testing.T) {
 				t.Context(),
 				http.MethodPost,
 				"https://foo.bar/test",
-				nil,
+				tc.body,
 			)
-			tc.setup(req)
 
 			ctx := New()
 			err := ctx.Init(req)
@@ -231,7 +224,7 @@ func TestNetHTTPRequestContextRawBody(t *testing.T) {
 			body, err := ctx.RawBody()
 
 			// THEN
-			tc.assert(t, req, body, err)
+			tc.assert(t, err, body, req)
 		})
 	}
 }

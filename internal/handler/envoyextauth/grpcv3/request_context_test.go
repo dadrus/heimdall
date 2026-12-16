@@ -315,43 +315,81 @@ func TestRequestContextRawBody(t *testing.T) {
 	t.Parallel()
 
 	for uc, tc := range map[string]struct {
-		body              string
-		rawBody           []byte
-		partialBodyHeader string
-		expected          string
-		expectError       bool
+		body    string
+		rawBody []byte
+		headers map[string]string
+		assert  func(t *testing.T, err error, body io.ReadCloser)
 	}{
 		"no body": {
-			partialBodyHeader: "false",
+			headers: map[string]string{"x-envoy-auth-partial-body": "false"},
+			assert: func(t *testing.T, err error, body io.ReadCloser) {
+				t.Helper()
+
+				require.NoError(t, err)
+				require.NotNil(t, body)
+
+				data, err := io.ReadAll(body)
+				require.NoError(t, err)
+				require.NoError(t, body.Close())
+
+				assert.Empty(t, data)
+			},
 		},
 		"raw body is available": {
-			rawBody:           []byte("raw"),
-			body:              "body",
-			partialBodyHeader: "false",
-			expected:          "raw",
+			body:    "body",
+			rawBody: []byte("raw"),
+			headers: map[string]string{"x-envoy-auth-partial-body": "false"},
+			assert: func(t *testing.T, err error, body io.ReadCloser) {
+				t.Helper()
+
+				require.NoError(t, err)
+				require.NotNil(t, body)
+
+				data, err := io.ReadAll(body)
+				require.NoError(t, err)
+				require.NoError(t, body.Close())
+
+				assert.Equal(t, "raw", string(data))
+			},
 		},
 		"body is used if raw body is not available": {
-			body:              "content=heimdall",
-			partialBodyHeader: "false",
-			expected:          "content=heimdall",
+			body:    "content=heimdall",
+			headers: map[string]string{"x-envoy-auth-partial-body": "false"},
+			assert: func(t *testing.T, err error, body io.ReadCloser) {
+				t.Helper()
+
+				require.NoError(t, err)
+				require.NotNil(t, body)
+
+				data, err := io.ReadAll(body)
+				require.NoError(t, err)
+				require.NoError(t, body.Close())
+
+				assert.Equal(t, "content=heimdall", string(data))
+			},
 		},
 		"partial body is rejected": {
-			rawBody:           []byte("partial"),
-			partialBodyHeader: "true",
-			expectError:       true,
+			rawBody: []byte("partial"),
+			headers: map[string]string{"x-envoy-auth-partial-body": "true"},
+			assert: func(t *testing.T, err error, body io.ReadCloser) {
+				t.Helper()
+
+				require.ErrorIs(t, err, errRequestBodyIncomplete)
+				assert.Nil(t, body)
+			},
 		},
 		"missing partial body indicator is rejected": {
-			rawBody:     []byte("content=heimdall"),
-			expectError: true,
+			rawBody: []byte("content=heimdall"),
+			assert: func(t *testing.T, err error, body io.ReadCloser) {
+				t.Helper()
+
+				require.ErrorIs(t, err, errRequestBodyIncomplete)
+				assert.Nil(t, body)
+			},
 		},
 	} {
 		t.Run(uc, func(t *testing.T) {
 			// GIVEN
-			headers := map[string]string{}
-			if len(tc.partialBodyHeader) != 0 {
-				headers["x-envoy-auth-partial-body"] = tc.partialBodyHeader
-			}
-
 			ctx := newRequestContext()
 			err := ctx.Init(
 				t.Context(),
@@ -362,7 +400,7 @@ func TestRequestContextRawBody(t *testing.T) {
 								Path:    "/test",
 								Body:    tc.body,
 								RawBody: tc.rawBody,
-								Headers: headers,
+								Headers: tc.headers,
 							},
 						},
 					},
@@ -374,21 +412,7 @@ func TestRequestContextRawBody(t *testing.T) {
 			body, err := ctx.RawBody()
 
 			// THEN
-			if tc.expectError {
-				require.Error(t, err)
-				assert.Nil(t, body)
-
-				return
-			}
-
-			require.NoError(t, err)
-			require.NotNil(t, body)
-
-			data, err := io.ReadAll(body)
-			require.NoError(t, err)
-			require.NoError(t, body.Close())
-
-			assert.Equal(t, tc.expected, string(data))
+			tc.assert(t, err, body)
 		})
 	}
 }
