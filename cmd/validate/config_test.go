@@ -76,7 +76,7 @@ func TestValidateConfig(t *testing.T) {
 			expErr: "stat doesnotexist.yaml",
 		},
 		"invalid trusted proxies configured": {
-			args:   []string{"--" + flags.Config, "test_data/config-invalid-trusted-proxies.yaml"},
+			args:   []string{"--" + flags.Config, "test_data/config-invalid-trusted-proxies.yaml", "--" + flags.SkipSecureTrustedProxiesEnforcement},
 			expErr: "'trusted_proxies'[0]",
 		},
 		"insecure trusted proxies configured": {
