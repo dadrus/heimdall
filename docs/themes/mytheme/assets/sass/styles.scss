@@ -24,7 +24,7 @@
   padding: 4rem 2rem;
   margin-bottom: 2rem;
   background-color: var(--theme-surface-muted);
-  border-radius: .3rem;
+  border-radius: $shape-radius;
 }
 
 .nav .nav {
@@ -244,8 +244,8 @@ code {
 // including links, without affecting source code blocks.
 :where(p, li, td, th, dt, dd) code:not(pre code) {
   background-color: var(--theme-surface-muted);
-  border-radius: .375rem;
-  border: solid 1px var(--theme-border);
+  border-radius: $shape-radius-small;
+  border: $shape-border-width solid var(--theme-border);
   padding: .125rem .25em;
 }
 
@@ -292,7 +292,7 @@ code {
   line-height: $type-leading-normal;
   color: var(--theme-text);
   background-color: color-mix(in srgb, var(--admonition-bg) 55%, var(--theme-surface));
-  border: var(--bs-border-width) solid var(--admonition-border);
+  border: $shape-border-width solid var(--admonition-border);
 
   &::before {
     position: absolute;
@@ -421,11 +421,6 @@ code {
     --bs-btn-hover-color: var(--bs-navbar-hover-color);
     --bs-btn-active-color: var(--bs-navbar-active-color);
   }
-
-  .navbar-toggler:focus-visible {
-    outline: 2px solid var(--theme-accent);
-    outline-offset: 2px;
-  }
 }
 
 // Native disclosures are usable until the Bootstrap offcanvas is ready.
@@ -454,7 +449,7 @@ html.navigation-enhanced .native-navigation {
 }
 
 .native-navigation > summary:focus-visible {
-  outline-offset: -2px;
+  outline-offset: -$shape-focus-offset;
 }
 
 // Reserve the control's space during initialization to avoid a header jump.
@@ -521,8 +516,8 @@ doc-version-select {
     padding: .125rem .375rem;
     color: inherit;
     background: var(--theme-surface-muted);
-    border: 1px solid var(--theme-border);
-    border-radius: .25rem;
+    border: $shape-border-width solid var(--theme-border);
+    border-radius: $shape-radius-small;
     font-size: $type-size-2xs;
   }
 }
@@ -551,8 +546,8 @@ doc-version-select {
   }
 
   &:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
+    outline-color: currentColor;
+    outline-offset: $shape-focus-offset;
   }
 }
 
@@ -678,8 +673,8 @@ doc-version-select {
   .api-operation__endpoint {
     padding: .375rem .625rem;
     background-color: var(--theme-surface-muted);
-    border: 1px solid var(--bs-border-color-translucent);
-    border-radius: .4rem;
+    border: $shape-border-width solid var(--bs-border-color-translucent);
+    border-radius: $shape-radius;
   }
 
   .api-definition-list > li {
@@ -923,10 +918,15 @@ html, body {
   }
 }
 
-.search-bar {
-  &:focus {
-    border-color: inherit;
-    -webkit-box-shadow: none;
-    box-shadow: none;
+// Treat the icon and search input as one visual control.
+.search-field {
+  min-width: 0;
+
+  &:focus-within {
+    outline: $shape-focus-width solid var(--theme-accent);
+
+    .search-bar:focus-visible {
+      outline: none;
+    }
   }
 }

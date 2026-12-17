@@ -27,6 +27,17 @@ $border-color-translucent-dark: map-get($theme-dark, border) !default;
 $link-hover-color-dark: map-get($theme-dark, accent-hover) !default;
 $link-color-dark: map-get($theme-dark, accent) !default;
 
+// Compile Bootstrap geometry from the shared shape tokens.
+$border-width: $shape-border-width !default;
+$border-radius: $shape-radius !default;
+$border-radius-sm: $shape-radius-small !default;
+$border-radius-lg: $shape-radius-overlay !default;
+$badge-border-radius: $shape-radius-small !default;
+$dropdown-border-radius: $shape-radius-overlay !default;
+$box-shadow-sm: $shape-shadow-small !default;
+$box-shadow: $shape-shadow-overlay !default;
+$box-shadow-lg: $shape-shadow-overlay !default;
+
 //// Variables
 ////
 //// Variables should follow the `$component-state-property-size` formula for

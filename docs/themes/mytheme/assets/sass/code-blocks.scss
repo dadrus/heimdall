@@ -1,11 +1,11 @@
 // Shared code block presentation for all page types.
 pre {
-  border-radius: .4rem;
+  border-radius: $shape-radius;
   padding: $space-3;
   margin-block: $space-4;
   background-color: var(--theme-code-surface);
   color: var(--theme-text);
-  border: 1px solid var(--theme-code-border);
+  border: $shape-border-width solid var(--theme-code-border);
   font-size: $type-size-sm;
   line-height: $type-leading-normal;
   overflow-x: auto;
@@ -20,7 +20,7 @@ pre {
 }
 
 .highlight {
-  border-radius: .4rem;
+  border-radius: $shape-radius;
 
   code {
     border: none;
@@ -32,9 +32,9 @@ pre {
 // Without JavaScript, all preformatted content stays fully visible.
 .code-block {
   margin-block: $space-4;
-  border-radius: .4rem;
+  border-radius: $shape-radius;
   background-color: var(--theme-code-surface);
-  border: 1px solid var(--theme-code-border);
+  border: $shape-border-width solid var(--theme-code-border);
   overflow: hidden;
 
   .code-block__viewport {
@@ -88,8 +88,7 @@ pre {
     }
 
     &:focus-visible {
-      outline: .125rem solid var(--theme-accent);
-      outline-offset: -.125rem;
+      outline-offset: -$shape-focus-offset;
     }
   }
 

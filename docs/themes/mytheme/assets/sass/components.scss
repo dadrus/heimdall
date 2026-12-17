@@ -93,11 +93,17 @@
     font-size: $type-size-sm;
     line-height: $type-leading-normal;
     white-space: nowrap;
+    // Tabs are selectors, not primary actions. Keep inactive tabs neutral.
+    --bs-btn-color: var(--theme-text-muted);
+    --bs-btn-border-color: var(--theme-border-control);
+    --bs-btn-hover-color: var(--theme-text-emphasis);
+    --bs-btn-hover-bg: var(--theme-surface-hover);
+    --bs-btn-hover-border-color: var(--theme-border-control);
 
     // An inset outline remains visible inside the scrolling tab bar.
     &:focus-visible {
-      outline: 2px solid currentColor;
-      outline-offset: -3px;
+      outline-color: currentColor;
+      outline-offset: -($shape-focus-offset + 1px);
     }
   }
 
@@ -185,11 +191,6 @@
     opacity: 1;
   }
 
-  &:focus-visible {
-    outline: 2px solid var(--theme-accent);
-    outline-offset: 3px;
-  }
-
   @media (prefers-reduced-motion: reduce) {
     img {
       transition: none;
@@ -268,10 +269,6 @@
     &:focus-visible {
       color: var(--theme-accent);
     }
-
-    &:focus-visible {
-      outline: 2px solid var(--theme-accent);
-    }
   }
 
   .carousel-indicators {
@@ -285,7 +282,7 @@
       margin: 0;
       padding: 0;
       border: 0;
-      border-radius: var(--bs-border-radius);
+      border-radius: $shape-radius;
       background: transparent;
       opacity: 1;
       text-indent: 0;
@@ -302,10 +299,6 @@
         width: .65rem;
         height: .65rem;
         background: var(--theme-accent);
-      }
-
-      &:focus-visible {
-        outline: 2px solid var(--theme-accent);
       }
     }
   }
