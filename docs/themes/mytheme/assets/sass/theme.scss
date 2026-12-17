@@ -1,3 +1,16 @@
+// Without the early JavaScript initializer, use the browser's preference.
+@mixin dark-theme {
+  [data-bs-theme="dark"] {
+    @content;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-bs-theme]) {
+      @content;
+    }
+  }
+}
+
 // Expose our palette as semantic properties and adapt Bootstrap in one place.
 @mixin theme-colors($palette) {
   @each $role, $value in $palette {
@@ -48,10 +61,12 @@
 
 :root,
 [data-bs-theme="light"] {
+  color-scheme: light;
   @include theme-colors($theme-light);
 }
 
-[data-bs-theme="dark"] {
+@include dark-theme {
+  color-scheme: dark;
   @include theme-colors($theme-dark);
 }
 
@@ -149,6 +164,6 @@
   box-shadow: var(--bs-modal-box-shadow);
 }
 
-.offcanvas {
+.offcanvas:is(.show, .showing, .hiding) {
   box-shadow: var(--bs-offcanvas-box-shadow);
 }

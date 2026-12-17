@@ -169,16 +169,6 @@
     display: none;
   }
 
-  [data-bs-theme="dark"] & {
-    .organization-icon-light {
-      display: none;
-    }
-
-    .organization-icon-dark {
-      display: block;
-    }
-  }
-
   &.organization-item-with-name img {
     width: 2rem;
     max-height: 2rem;
@@ -195,6 +185,16 @@
     img {
       transition: none;
     }
+  }
+}
+
+@include dark-theme {
+  .organization-item .organization-icon-light {
+    display: none;
+  }
+
+  .organization-item .organization-icon-dark {
+    display: block;
   }
 }
 

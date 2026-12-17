@@ -9,6 +9,7 @@ import "./doc-search.js"
 import "./carousel.js"
 import "./stripe.js"
 import "./tabs.js"
+import "./theme-switcher.js"
 
 // Only replace the native navigation after both existing offcanvas menus
 // have been initialized. A blocked or failed bundle leaves native links usable.

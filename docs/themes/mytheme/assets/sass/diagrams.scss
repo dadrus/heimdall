@@ -125,8 +125,10 @@
   }
 }
 
-[data-bs-theme="dark"] .diagram {
-  --diagram-flow-color: var(--theme-text);
+@include dark-theme {
+  .diagram {
+    --diagram-flow-color: var(--theme-text);
+  }
 }
 
 .diagram.diagram-rules {
@@ -160,10 +162,12 @@
   --hero-brand: var(--theme-primary);
 }
 
-[data-bs-theme="dark"] .diagram-hero {
-  --hero-tile-top: var(--theme-surface-hover);
-  --hero-tile-side: var(--theme-surface);
-  --hero-flow-color: var(--theme-text-muted);
+@include dark-theme {
+  .diagram-hero {
+    --hero-tile-top: var(--theme-surface-hover);
+    --hero-tile-side: var(--theme-surface);
+    --hero-flow-color: var(--theme-text-muted);
+  }
 }
 
 // These selectors are not nested under .diagram-hero: SVG <use> instances

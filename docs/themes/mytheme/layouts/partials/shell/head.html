@@ -18,6 +18,8 @@
     "transpiler" "dartsass"
     "includePaths" (slice "node_modules")
   -}}
+  {{- $themeInit := resources.Get "js/theme-init.js" | js.Build (dict "minify" true) -}}
+  <script src="{{ $themeInit.RelPermalink }}"></script>
   {{- $style := resources.Get "sass/main.scss" | css.Sass $options | minify -}}
   <link rel="stylesheet" href="{{ $style.RelPermalink }}" media="screen">
 

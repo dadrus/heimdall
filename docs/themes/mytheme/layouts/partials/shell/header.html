@@ -85,6 +85,9 @@
               </button>
             </doc-version-select>
           </ul>
+          <ul class="navbar-nav flex-column">
+            {{ partial "navigation/theme-switcher.html" . }}
+          </ul>
           {{ if .Site.Params.github }}
           <ul class="navbar-nav flex-column">
             <li class="nav-item pe-4">

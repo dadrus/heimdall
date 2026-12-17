@@ -423,6 +423,37 @@ code {
   }
 }
 
+// A single switch lives in the shared desktop/mobile main menu.
+.theme-switcher {
+  &:not([data-ready]) {
+    visibility: hidden;
+  }
+
+  > .btn .bi {
+    font-size: $type-size-xl;
+    line-height: 1;
+  }
+
+  .dropdown-menu {
+    padding: $space-1;
+  }
+
+  .dropdown-item[aria-pressed="true"] {
+    color: var(--theme-accent);
+    background-color: var(--theme-primary-subtle);
+  }
+
+  [aria-pressed="false"] .theme-check {
+    visibility: hidden;
+  }
+}
+
+@media (scripting: none) {
+  .theme-switcher {
+    display: none !important;
+  }
+}
+
 // Native disclosures are usable until the Bootstrap offcanvas is ready.
 html:not(.navigation-enhanced) .enhanced-navigation,
 html.navigation-enhanced .native-navigation {
