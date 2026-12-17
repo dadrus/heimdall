@@ -3,6 +3,11 @@
 // documentation navigation so both sidebars retain their initial position.
 :root {
   --site-header-height: calc(3.25rem + #{$shape-border-width});
+
+  @include media-breakpoint-up(md) {
+    // Include the additional height of the brand mark in the baseline-aligned header.
+    --site-header-height: calc(3.4375rem + #{$shape-border-width});
+  }
 }
 
 // Use the same navigation colors across the landing page and documentation.
