@@ -1,3 +1,20 @@
+// Self-hosted variable fonts; URLs are relative to the generated stylesheet.
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/inter/InterVariable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/inter/InterVariable-Italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 // Use the same accent hue as links in both color modes.
 .text-accent {
   color: var(--theme-accent);
@@ -31,6 +48,8 @@
 
 
 footer {
+  font-size: $font-size-base;
+  line-height: 1.5;
   background-color: var(--theme-surface-muted);
 
   a {
@@ -54,14 +73,13 @@ footer {
   }
 }
 
-.image-block > figcaption,
-.example-block > figcaption,
-.api-reference .api-example__title {
-  @extend .fw-bold;
+.image-block > figcaption {
+  @extend .fw-medium;
 }
 
 .example-block > figcaption,
 .api-reference .api-example__title {
+  @extend .fw-semibold;
   margin-bottom: .5rem;
 }
 
@@ -105,14 +123,84 @@ div[id],
   scroll-margin-top: 5rem;
 }
 
+// Keep the effective title height available to the sidebar alignment.
+.docs-layout {
+  --docs-intro-top: 1rem;
+  --docs-heading-font-size: clamp(1.75rem, 1.5rem + .833vw, 2.25rem);
+  --docs-heading-line-height: calc(var(--docs-heading-font-size) * 1.125);
+}
+
 // A shared reading rhythm for documentation prose, lists and descriptions.
 .docs-intro,
 .docs-content {
-  line-height: 1.65;
+  line-height: 1.75;
 }
 
-.docs-content h2 {
-  margin-top: 2.5rem;
+// Keep the type scale local to documentation, not the landing page or navigation.
+.docs-intro h1 {
+  font-size: var(--docs-heading-font-size);
+  font-weight: 700;
+  line-height: 1.125;
+  letter-spacing: -.025em;
+  margin-bottom: 1rem;
+}
+
+.docs-content {
+  :is(h2, h3, h4, h5):not(.card-title) {
+    font-weight: 600;
+    letter-spacing: -.025em;
+  }
+
+  h2:not(.card-title) {
+    font-size: clamp(1.5rem, 1.25rem + .7vw, 1.875rem);
+    line-height: 1.2;
+    margin-top: 2.5rem;
+    margin-bottom: .75rem;
+    padding-bottom: .375rem;
+    border-bottom: var(--bs-border-width) solid var(--theme-border);
+  }
+
+  h3:not(.card-title) {
+    font-size: clamp(1.25rem, 1.125rem + .5vw, 1.5rem);
+    line-height: 1.333;
+    margin-bottom: .75rem;
+  }
+
+  h4:not(.card-title) {
+    font-size: 1.125rem;
+    line-height: 1.35;
+    margin-bottom: .5rem;
+  }
+
+  h5:not(.card-title) {
+    font-size: 1rem;
+  }
+
+  linkable-headline-area > .doc-section:first-child > h2 {
+    margin-top: 1.5rem;
+  }
+
+  // Only prose paragraphs; keep the tighter rhythm within lists and callouts.
+  linkable-headline-area :is(section, .doc-section):not(.admonition-block) > p {
+    margin-bottom: 1.25rem;
+  }
+
+  strong {
+    font-weight: 600;
+  }
+
+  .image-block {
+    margin-block: 1.5rem;
+
+    > figcaption {
+      font-size: $font-size-sm;
+      line-height: 1.5;
+    }
+  }
+
+  .example-block {
+    margin-block: 1.5rem;
+  }
 }
 
 .example-block {
@@ -196,58 +284,133 @@ code {
 }
 
 .admonition-block {
-  @extend .p-3;
   @extend .rounded;
+  @extend .bi;
+  --admonition-color: var(--bs-primary-text-emphasis);
+  --admonition-bg: var(--bs-primary-bg-subtle);
+  --admonition-border: var(--bs-primary-border-subtle);
+
+  position: relative;
   margin-block: 1.25rem;
-  border: var(--bs-border-width) solid var(--theme-border);
-  border-inline-start-width: .3rem;
+  padding: .75rem 1rem .75rem 2.5rem;
+  font-size: .9375rem;
+  line-height: 1.6;
+  color: var(--theme-text);
+  background-color: color-mix(in srgb, var(--admonition-bg) 55%, var(--theme-surface));
+  border: var(--bs-border-width) solid var(--admonition-border);
+
+  &::before {
+    position: absolute;
+    inset-inline-start: .875rem;
+    top: 1rem;
+    font-size: 1rem;
+    color: var(--admonition-color);
+  }
 
   > .block-title {
-    @extend .fw-bold;
-    margin-bottom: .5rem;
+    @extend .fw-semibold;
+    margin: 0 0 .375rem;
+    font-size: inherit;
     line-height: inherit;
-    color: inherit;
+    color: var(--admonition-color);
+  }
+
+  > .block-title.label-only {
+    @include visually-hidden();
+  }
+
+  > p {
+    margin-bottom: .75rem;
   }
 
   > :last-child {
     margin-bottom: 0;
   }
 
-  &.tip {
-    color: var(--bs-success-text-emphasis);
-    border-color: var(--bs-success-border-subtle);
-    border-inline-start-color: var(--bs-success-text-emphasis);
+  &.note {
+    @extend .bi-info-circle;
   }
 
-  &.note {
-    color: var(--bs-info-text-emphasis);
-    border-color: var(--bs-info-border-subtle);
-    border-inline-start-color: var(--bs-info);
+  &.tip {
+    @extend .bi-lightbulb;
+    --admonition-color: var(--bs-success-text-emphasis);
+    --admonition-bg: var(--bs-success-bg-subtle);
+    --admonition-border: var(--bs-success-border-subtle);
   }
 
   &.caution {
-    color: var(--bs-warning-text-emphasis);
-    border-color: var(--bs-warning-border-subtle);
-    border-inline-start-color: var(--bs-warning);
+    @extend .bi-exclamation-triangle;
+    --admonition-color: var(--bs-warning-text-emphasis);
+    --admonition-bg: var(--bs-warning-bg-subtle);
+    --admonition-border: var(--bs-warning-border-subtle);
   }
 
   &.warning,
   &.important {
-    color: var(--bs-danger-text-emphasis);
-    border-color: var(--bs-danger-border-subtle);
-    border-inline-start-color: var(--bs-danger);
+    --admonition-color: var(--bs-danger-text-emphasis);
+    --admonition-bg: var(--bs-danger-bg-subtle);
+    --admonition-border: var(--bs-danger-border-subtle);
   }
+
+  &.warning {
+    @extend .bi-exclamation-circle;
+  }
+
+  &.important {
+    @extend .bi-shield-exclamation;
+  }
+}
+
+// The desktop header occupies one row; share its height with the sticky
+// documentation navigation so both sidebars retain their initial position.
+:root {
+  --site-header-height: calc(3.25rem + var(--bs-border-width));
 }
 
 // Use the same navigation colors across the landing page and documentation.
 .site-header {
+  min-height: var(--site-header-height);
+  font-size: $font-size-sm;
+  line-height: 1.25rem;
+  --bs-navbar-brand-font-size: 1.25rem;
   --bs-navbar-color: var(--theme-text-muted);
   --bs-navbar-hover-color: var(--theme-accent);
-  --bs-navbar-active-color: var(--theme-accent);
+  --bs-navbar-active-color: var(--bs-navbar-color);
   --bs-navbar-brand-color: var(--theme-text);
   --bs-navbar-brand-hover-color: var(--theme-accent);
 
+  // Filter only the background layer so fixed offcanvas menus remain viewport-relative.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--theme-surface);
+
+    @supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+      background-color: rgba(var(--bs-body-bg-rgb), .5);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      background-color: var(--theme-surface);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  .nav-link.active {
+    font-weight: 600;
+  }
+
+  .dropdown-menu {
+    --bs-dropdown-font-size: #{$font-size-sm};
+  }
+
   .btn-link {
+    --bs-btn-font-size: #{$font-size-sm};
     --bs-btn-color: var(--bs-navbar-color);
     --bs-btn-hover-color: var(--bs-navbar-hover-color);
     --bs-btn-active-color: var(--bs-navbar-active-color);
@@ -348,15 +511,18 @@ doc-version-select {
 
 .docs-sidebar {
   grid-area: sidebar;
+  font-size: $font-size-sm;
+  line-height: 1.25rem;
 
   nav {
 
     span {
       display: block;
-      font-size: 1rem;
+      font-size: $font-size-base;
+      line-height: 1.5;
       padding-top: .5rem;
       padding-bottom: .5rem;
-      font-weight: bolder;
+      font-weight: 600;
     }
 
     ul {
@@ -378,7 +544,7 @@ doc-version-select {
 
       &.active {
         color: var(--theme-accent);
-        font-weight: 500;
+        font-weight: 600;
       }
     }
   }
@@ -390,16 +556,25 @@ doc-version-select {
 
 .docs-location {
   grid-area: location;
+  font-size: $font-size-sm;
+  line-height: 1.25rem;
   padding-top: 1rem;
 }
 
 .docs-intro {
   grid-area: intro;
-  padding-top: 1rem;
+  padding-top: var(--docs-intro-top);
 }
 
 .docs-toc {
+  --docs-toc-line-height: 1.25rem;
   grid-area: toc;
+  font-size: $font-size-sm;
+  line-height: var(--docs-toc-line-height);
+
+  .btn {
+    --bs-btn-font-size: #{$font-size-sm};
+  }
 }
 
 .docs-content {
@@ -411,6 +586,8 @@ doc-version-select {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
+  font-size: 1.125rem;
+  line-height: 1.75rem;
 
   &__link {
     display: flex;
@@ -437,17 +614,18 @@ doc-version-select {
 
 .api-reference {
   .api-operation {
-    margin: 3rem 0;
+    margin: 2.5rem 0;
   }
 
-  .api-operation__title {
-    margin: 0 0 1rem;
+  .api-operation__title:not(.card-title) {
+    margin: 0 0 .75rem;
   }
 
   .api-operation__section-label {
-    margin: 1.5rem 0 1rem;
-    font-size: 1.2rem;
+    margin: 1.5rem 0 .5rem;
+    font-size: 1.125rem;
     font-weight: 600;
+    line-height: 1.35;
   }
 
   .api-operation__endpoint {
@@ -490,8 +668,6 @@ doc-version-select {
 
 .docs-toc-content {
   nav {
-    font-size: .875rem;
-
     ul {
       padding-left: 0;
       margin-bottom: 0;
@@ -499,6 +675,12 @@ doc-version-select {
 
       ul {
         padding-left: 1rem;
+        font-size: .8125rem;
+        line-height: 1.125rem;
+
+        a {
+          padding-block: .0625rem;
+        }
       }
     }
 
@@ -515,7 +697,7 @@ doc-version-select {
 
       &.active {
         color: var(--theme-accent);
-        font-weight: 500;
+        font-weight: 600;
       }
     }
   }
@@ -550,7 +732,6 @@ html, body {
 
 @media (min-width: 768px) {
   .docs-layout {
-    --docs-heading-line-height: min(3rem, calc(1.65rem + 1.8vw));
     --docs-search-control-height: 2.25rem;
     display: grid;
     grid-template-areas: "sidebar main";
@@ -569,13 +750,17 @@ html, body {
   }
 
   .docs-sidebar {
+    --docs-sticky-offset: calc(var(--docs-intro-top) + (var(--docs-heading-line-height) - var(--docs-search-control-height)) / 2);
+    --docs-sticky-top: calc(var(--site-header-height) + var(--docs-sticky-offset));
+
     position: sticky;
-    top: calc(4.875rem + (var(--docs-heading-line-height) - var(--docs-search-control-height)) / 2);
+    top: var(--docs-sticky-top);
+    margin-top: var(--docs-sticky-offset);
     display: flex !important;
     flex-direction: column;
     align-self: start;
     height: auto;
-    max-height: calc(100vh - 6.5rem);
+    max-height: calc(100vh - var(--docs-sticky-top) - 2rem);
     padding-left: .25rem;
     margin-left: -.25rem;
     min-width: 13rem;
@@ -608,7 +793,7 @@ html, body {
       }
 
       nav {
-        max-height: calc(100vh - 6.5rem - var(--docs-search-control-height) - .5rem);
+        max-height: calc(100vh - var(--docs-sticky-top) - 2rem - var(--docs-search-control-height) - .5rem);
         overflow-y: auto;
         overscroll-behavior-y: auto;
         padding-bottom: 1.25rem;
@@ -624,6 +809,7 @@ html, body {
         --bs-btn-hover-bg: var(--theme-surface-muted);
         --bs-btn-hover-color: var(--theme-text-muted);
         --bs-btn-hover-border-color: var(--theme-text-muted);
+        --bs-btn-font-size: #{$font-size-sm};
         height: var(--docs-search-control-height);
         padding: .25rem .625rem;
         gap: .5rem;
@@ -632,8 +818,8 @@ html, body {
       .docs-search-shortcut {
         margin-left: auto;
         flex-shrink: 0;
-        font-size: .900rem;
-        font-weight: 600;
+        font-size: .75rem;
+        font-weight: 500;
       }
     }
   }
@@ -670,13 +856,17 @@ html, body {
   }
 
   .docs-toc {
+    --docs-sticky-offset: calc(var(--docs-intro-top) + (var(--docs-heading-line-height) - var(--docs-toc-line-height)) / 2);
+    --docs-sticky-top: calc(var(--site-header-height) + var(--docs-sticky-offset));
+
     position: sticky;
-    top: 5rem;
+    top: var(--docs-sticky-top);
+    margin-top: var(--docs-sticky-offset);
     right: 0;
     z-index: 2;
     align-self: start;
     overflow-y: auto;
-    max-height: calc(100vh - 7rem);
+    max-height: calc(100vh - var(--docs-sticky-top) - 2rem);
   }
 
   linkable-headline-area .gridcol {

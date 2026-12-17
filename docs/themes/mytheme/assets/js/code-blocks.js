@@ -62,9 +62,6 @@
             // Chroma wraps its <pre> in .highlight; keep the background and
             // the syntax highlighting together, with the button outside it.
             const block = pre.parentElement.classList.contains('highlight') ? pre.parentElement : pre
-            if (block.classList.contains('highlight') || pre.classList.contains('highlight')) {
-                wrapper.classList.add('code-block--highlighted')
-            }
             block.before(wrapper)
             wrapper.append(viewport)
             viewport.append(block)

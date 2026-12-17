@@ -9,5 +9,24 @@
   --theme-surface-hover: var(--bs-secondary-bg);
   --theme-border: var(--bs-border-color);
   --theme-accent: var(--bs-link-color);
-  --code-highlight-bg: #122b3b;
+}
+
+// Syntax colors are shared by Rouge and Chroma, independently of layout.
+:root,
+[data-bs-theme="light"] {
+  --syntax-name: #245c99;
+  --syntax-string: #23734d;
+  --syntax-keyword: #75489c;
+  --syntax-number: #965316;
+  --syntax-comment: #596777;
+  --syntax-deleted: #a12e36;
+}
+
+[data-bs-theme="dark"] {
+  --syntax-name: #95bffa;
+  --syntax-string: #8bd5a9;
+  --syntax-keyword: #d3b4f5;
+  --syntax-number: #efbd82;
+  --syntax-comment: #a9b5c3;
+  --syntax-deleted: #f3a5ab;
 }

@@ -2,7 +2,9 @@
 pre {
   border-radius: .4rem;
   padding: .75rem;
-  box-shadow: inset 0 0 0 1px #5c636a;
+  background-color: var(--theme-surface-muted);
+  color: var(--theme-text);
+  border: 1px solid var(--theme-border);
   font-size: .875rem;
   line-height: 1.5;
   overflow-x: auto;
@@ -28,20 +30,11 @@ pre {
 // The script adds this wrapper only for code blocks longer than 15 lines.
 // Without JavaScript, all preformatted content stays fully visible.
 .code-block {
-  --code-block-bg: var(--theme-surface-muted);
-  --code-block-toggle-color: var(--theme-text-muted);
-  --code-block-toggle-hover: var(--theme-surface-hover);
   margin-bottom: 1rem;
   border-radius: .4rem;
-  background-color: var(--code-block-bg);
-  box-shadow: inset 0 0 0 1px #5c636a;
+  background-color: var(--theme-surface-muted);
+  border: 1px solid var(--theme-border);
   overflow: hidden;
-
-  &.code-block--highlighted {
-    --code-block-bg: var(--code-highlight-bg);
-    --code-block-toggle-color: #dbe8f0;
-    --code-block-toggle-hover: rgba(255, 255, 255, .06);
-  }
 
   .code-block__viewport {
     min-width: 0;
@@ -50,7 +43,7 @@ pre {
     > .highlight pre {
       margin-bottom: 0;
       border-radius: 0;
-      box-shadow: none;
+      border: 0;
     }
 
     > .highlight {
@@ -74,7 +67,7 @@ pre {
     padding: .55rem 1rem .7rem;
     border: 0;
     background: transparent;
-    color: var(--code-block-toggle-color);
+    color: var(--theme-text-muted);
     font-size: .875rem;
     font-weight: 500;
     line-height: 1.4;
@@ -90,7 +83,7 @@ pre {
     }
 
     &:hover {
-      background-color: var(--code-block-toggle-hover);
+      background-color: var(--theme-surface-hover);
     }
 
     &:focus-visible {

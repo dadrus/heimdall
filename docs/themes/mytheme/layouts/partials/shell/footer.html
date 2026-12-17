@@ -2,8 +2,8 @@
   <div class="container">
     <div class="row">
       <div class="col-lg-3 mb-3">
-        <p class="fs-5">{{ .Site.Title }}</p>
-        <ul class="list-unstyled small text-body-secondary">
+        <p class="fs-6 fw-semibold mb-3">{{ .Site.Title }}</p>
+        <ul class="list-unstyled text-body-secondary">
           {{ if (isset .Site.Params "copyright") }}
           <li class="mb-2">{{ .Site.Params.copyright }}</li>
           {{ end }}
@@ -13,8 +13,8 @@
         </ul>
       </div>
       <div class="col-6 col-lg-2 offset-lg-1 mb-3">
-        <h5>Links</h5>
-        <ul class="list-unstyled">
+        <h5 class="fs-6 fw-semibold mb-3">Links</h5>
+        <ul class="list-unstyled small">
           <li class="mb-2"><a href="{{ .Site.Home.RelPermalink }}">Home</a></li>
           {{- range .Site.Menus.main.ByWeight -}}
             {{- if not .HasChildren }}
@@ -24,8 +24,8 @@
         </ul>
       </div>
       <div class="col-6 col-lg-2 mb-2">
-        <h5>Guides</h5>
-        <ul class="list-unstyled">
+        <h5 class="fs-6 fw-semibold mb-3">Guides</h5>
+        <ul class="list-unstyled small">
           {{- range .Site.Menus.guides.ByWeight -}}
           <li class="mb-2"><a href="{{ relURL .URL }}">{{ .Title }}</a></li>
           {{- end }}
@@ -34,8 +34,8 @@
       {{ if (isset .Site.Params "github") }}
         {{ $projectURL := print "https://github.com/" .Site.Params.github.user "/" .Site.Params.github.project }}
       <div class="col-6 col-lg-2 mb-2">
-        <h5>Community</h5>
-        <ul class="list-unstyled">
+        <h5 class="fs-6 fw-semibold mb-3">Community</h5>
+        <ul class="list-unstyled small">
           <li class="mb-2">
             <a href="{{ $projectURL }}">
               Github

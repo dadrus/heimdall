@@ -9,6 +9,10 @@
   <base href="{{ printf "%s/" .Site.Params.path_prefix | absURL }}">
   {{- end }}
 
+  {{- range resources.Match "fonts/**" -}}
+    {{- $font := resources.Copy (printf "css/%s" .Name) . -}}
+    {{- $font.Publish -}}
+  {{- end -}}
   {{- $options := dict
     "targetPath" "css/styles.css"
     "outputStyle" "compressed"

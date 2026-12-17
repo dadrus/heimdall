@@ -1,4 +1,4 @@
-<header class="site-header navbar navbar-expand-md bg-body border-bottom sticky-top">
+<header class="site-header navbar navbar-expand-md border-bottom sticky-top">
   <nav class="container-xxl flex-wrap flex-lg-nowrap px-0" aria-label="Main navigation">
     {{ if not .IsHome }}
     <button class="btn btn-link d-lg-none navbar-toggler border-0 shadow-none ps-3" type="button"
@@ -20,16 +20,17 @@
     </nav>
 
     {{ end }}
-    <div class="d-flex align-items-center px-4">
-      <a class="navbar-brand navbar-brand-highlight me-0 {{ if .IsHome -}} active {{ end }}" href="{{ .Site.Home.RelPermalink }}" style="font-weight: 500; font-size: 1.5rem;">
+    <div class="d-flex align-items-baseline px-4">
+      <a class="navbar-brand navbar-brand-highlight fw-semibold me-0 {{ if .IsHome -}} active {{ end }}" href="{{ .Site.Home.RelPermalink }}">
       {{ .Site.Title }}
     </a>
       <ul class="navbar-nav d-none d-md-flex ms-3">
       {{ $currentPage := . }}
       {{- range .Site.Menus.main.ByWeight -}}
+      {{ $active := or ($currentPage.IsMenuCurrent "main" .) ($currentPage.HasMenuCurrent "main" .) (and $currentPage.Section (eq $currentPage.Section .Identifier)) }}
       {{ if .HasChildren }}
       <li class="nav-item dropdown">
-        <a class='nav-link dropdown-toggle{{- if or ($currentPage.IsMenuCurrent "main" .) ($currentPage.HasMenuCurrent "main" .) }} active {{ end -}}'
+        <a class='nav-link dropdown-toggle{{- if $active }} active{{ end -}}'
            href="#" id="{{ .Title }}-navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" style="align-self: center">
           {{ .Title }}
         </a>
@@ -45,8 +46,8 @@
       </li>
       {{ else }}
       <li class="nav-item">
-        <a class='nav-link{{- if or ($currentPage.IsMenuCurrent "main" .) ($currentPage.HasMenuCurrent "main" .) }} active {{ end -}}'
-           href="{{ relURL .URL }}">
+        <a class='nav-link{{- if $active }} active{{ end -}}'
+           href="{{ relURL .URL }}"{{ if $active }} aria-current="location"{{ end }}>
           {{ .Title }}
         </a>
       </li>
@@ -83,9 +84,10 @@
           <ul class="navbar-nav flex-column d-md-none d-lg-none d-xl-none">
             {{ $currentPage := . }}
             {{- range .Site.Menus.main.ByWeight -}}
+            {{ $active := or ($currentPage.IsMenuCurrent "main" .) ($currentPage.HasMenuCurrent "main" .) (and $currentPage.Section (eq $currentPage.Section .Identifier)) }}
             {{ if .HasChildren }}
             <li class="nav-item dropdown">
-              <a class='nav-link dropdown-toggle{{- if or ($currentPage.IsMenuCurrent "main" .) ($currentPage.HasMenuCurrent "main" .) }} active {{ end -}}'
+              <a class='nav-link dropdown-toggle{{- if $active }} active{{ end -}}'
                  href="#" id="{{ .Title }}-navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" style="align-self: center">
                 {{ .Title }}
               </a>
@@ -101,8 +103,8 @@
             </li>
             {{ else }}
             <li class="nav-item">
-              <a class='nav-link{{- if or ($currentPage.IsMenuCurrent "main" .) ($currentPage.HasMenuCurrent "main" .) }} active {{ end -}}'
-                 href="{{ relURL .URL }}">
+              <a class='nav-link{{- if $active }} active{{ end -}}'
+                 href="{{ relURL .URL }}"{{ if $active }} aria-current="location"{{ end }}>
                 {{ .Title }}
               </a>
             </li>
@@ -122,8 +124,8 @@
           </ul>
           {{ if .Site.Params.github }}
           <ul class="navbar-nav flex-column">
-            <li class="nav-item mb-1 pe-4">
-              <a class="nav-link" style="align-self: center"
+            <li class="nav-item pe-4">
+              <a class="nav-link d-flex align-items-center"
                  href="https://github.com/{{.Site.Params.github.user}}/{{.Site.Params.github.project}}">
                 <svg xmlns="http://www.w3.org/2000/svg" role="img" width="20" height="20" fill="currentColor"
                      class="bi bi-github" viewBox="0 0 16 16">
