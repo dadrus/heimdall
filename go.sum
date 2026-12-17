@@ -355,6 +355,8 @@ github.com/prometheus/procfs v0.23.0 h1:ad+S6FTkzwaMgacKLM5h6bNKExS+DMH0YiUwXItH
 github.com/prometheus/procfs v0.23.0/go.mod h1:3AVXO0FqLafyYFU/V/IQRZlC8Rgqz8Dm/x6pKLK+RIk=
 github.com/redis/rueidis v1.0.80 h1:/vVSk3kO3wU7xCkyfzHdFAaGTKyu+XU7tO5K+g+7CZs=
 github.com/redis/rueidis v1.0.80/go.mod h1:lczrf+WTjpMDF3R53dLM1TMCrwMtsg2Tcea3RX4Za4w=
+github.com/redis/rueidis v1.0.81 h1:7u7PY/quV25d0JyEk7wcc5I2NxsPDYPWJRS5NerIiuU=
+github.com/redis/rueidis v1.0.81/go.mod h1:lczrf+WTjpMDF3R53dLM1TMCrwMtsg2Tcea3RX4Za4w=
 github.com/redis/rueidis/rueidisotel v1.0.80 h1:RZDt8c43CBmpGD9EY/N+bbuOL2wrzB2d4CmQCncaFmA=
 github.com/redis/rueidis/rueidisotel v1.0.80/go.mod h1:pUyIIp8xhFdVe9RkW3nUrfc2Kt8nBQfLy3K2KxjfHy4=
 github.com/robfig/cron/v3 v3.0.1 h1:WdRxkvbJztn8LMz/QEvLN5sBU+xKpSqwwUO1Pjr4qDs=
