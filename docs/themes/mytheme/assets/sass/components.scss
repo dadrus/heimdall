@@ -90,6 +90,12 @@
     padding: .4rem .75rem;
     font-size: .9375rem;
     white-space: nowrap;
+
+    // An inset outline remains visible inside the scrolling tab bar.
+    &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -3px;
+    }
   }
 
   .tab-note {

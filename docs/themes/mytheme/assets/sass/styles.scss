@@ -537,28 +537,27 @@ doc-version-select {
 }
 
 .reference-link {
-  &:link,
-  &:visited,
-  &:active,
-  &:hover {
-    display: none;
-    margin-left: 0.5rem;
-    text-decoration: none;
-    color: var(--theme-text);
+  position: absolute;
+  margin-inline-start: .25em;
+  font-size: .75em;
+  text-decoration: none;
+  color: var(--theme-text);
+  opacity: 0;
+
+  // Keep the link in the tab order, even when the heading is not hovered.
+  :is(h1, h2, h3, h4)[id]:hover &,
+  &:focus-visible {
+    opacity: 1;
   }
 
-  &:hover {
-    display: inline-block;
+  &:hover,
+  &:focus-visible {
     color: var(--theme-accent);
   }
 
-  h1[id]:hover &,
-  h2[id]:hover &,
-  h3[id]:hover &,
-  h4[id]:hover &,
-  h5[id]:hover &,
-  h6[id]:hover & {
-    display: inline-block;
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
   }
 }
 

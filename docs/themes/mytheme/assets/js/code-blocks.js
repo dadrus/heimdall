@@ -45,7 +45,7 @@
 
     function enhanceCodeBlocks(root = document) {
         for (const pre of root.querySelectorAll('pre')) {
-            if (pre.closest('.code-block') || !pre.getClientRects().length) continue
+            if (pre.closest('.code-block') || pre.matches(':focus-within') || !pre.getClientRects().length) continue
 
             const style = getComputedStyle(pre)
             const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.5
@@ -54,7 +54,7 @@
             if (pre.scrollHeight <= previewHeight + 2) continue
 
             const wrapper = document.createElement('div')
-            wrapper.className = 'code-block code-block--collapsed'
+            wrapper.className = 'code-block'
             wrapper.style.setProperty('--code-preview-height', `${previewHeight}px`)
 
             const viewport = document.createElement('div')
@@ -81,6 +81,7 @@
                 toggle.textContent = expanded ? 'Show less' : 'Show full code'
             })
             wrapper.append(toggle)
+            wrapper.classList.add('code-block--collapsed')
             adaptPreview(pre, wrapper, viewport, toggle, previewHeight, lineHeight, padding)
         }
     }

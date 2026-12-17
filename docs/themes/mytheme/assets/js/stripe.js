@@ -35,7 +35,7 @@ function initializeStripe(element) {
             if (!copy) {
                 copy = makeCopy()
                 track.append(copy)
-                viewport.scrollLeft = 0
+                if (!viewport.classList.contains('is-keyboard-focused')) viewport.scrollLeft = 0
             }
         } else if (copy) {
             copy.remove()
@@ -66,10 +66,13 @@ function initializeStripe(element) {
         viewport.classList.remove('is-keyboard-focused')
     })
 
+    // Focus may already be inside the native scroll area on a slow load.
+    if (viewport.matches(':focus-within')) viewport.classList.add('is-keyboard-focused')
+
     const observer = new ResizeObserver(refresh)
     observer.observe(viewport)
     observer.observe(items)
-    motion.addEventListener('change', refresh)
+    motion.addEventListener?.('change', refresh)
     refresh()
 }
 

@@ -1,7 +1,11 @@
 import { Carousel } from "bootstrap"
 
 for (const element of document.querySelectorAll('.content-carousel')) {
-    const slides = [...element.querySelectorAll(':scope > .carousel-inner > .carousel-item')]
+    const inner = element.querySelector(':scope > .carousel-inner')
+    // Keep an already focused or scrolled native fallback usable if the
+    // bundle arrives late, rather than resetting the reader to a random slide.
+    if (!inner || element.matches(':focus-within') || inner.scrollLeft) continue
+    const slides = [...inner.querySelectorAll(':scope > .carousel-item')]
     if (!slides.length) continue
 
     const indicators = [...element.querySelectorAll(':scope > .carousel-navigation [data-bs-slide-to]')]
@@ -17,5 +21,5 @@ for (const element of document.querySelectorAll('.content-carousel')) {
 
     Carousel.getOrCreateInstance(element, { interval: false })
     element.classList.add('is-enhanced')
-    element.querySelector(':scope > .carousel-inner').removeAttribute('tabindex')
+    inner.removeAttribute('tabindex')
 }
