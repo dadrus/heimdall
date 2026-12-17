@@ -1,12 +1,18 @@
 <header class="site-header navbar navbar-expand-md border-bottom sticky-top">
   <nav class="container-xxl flex-wrap flex-lg-nowrap px-0" aria-label="Main navigation">
     {{ if not .IsHome }}
-    <button class="btn btn-link d-lg-none navbar-toggler border-0 shadow-none ps-3" type="button"
+    <details class="native-navigation d-md-none" name="mobile-navigation">
+      <summary class="btn btn-link navbar-toggler border-0 shadow-none ps-3" aria-label="Browse documentation">
+        {{ partial "navigation/docs-menu-icon.html" . }}
+      </summary>
+      <div class="native-navigation-panel docs-sidebar bg-body-tertiary border-bottom p-3">
+        {{ partial "navigation/docs-menu.html" . }}
+      </div>
+    </details>
+    <button class="enhanced-navigation btn btn-link d-lg-none navbar-toggler border-0 shadow-none ps-3" type="button"
             data-bs-toggle="offcanvas" data-bs-target="#docsMenuContent"
             aria-controls="docsMenuContent" aria-expanded="false" aria-label="Open docs menu">
-      <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="currentColor" class="bi bi-list" viewBox="0 0 16 16">
-        <path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5"/>
-      </svg>
+      {{ partial "navigation/docs-menu-icon.html" . }}
     </button>
 
     <nav class="offcanvas offcanvas-start d-md-none bg-body-tertiary text-body" tabindex="-1" id="docsMenuContent" aria-labelledby="docsMenuContentLabel">
@@ -27,39 +33,12 @@
       </svg>{{ .Site.Title }}
     </a>
       <ul class="navbar-nav d-none d-md-flex ms-3">
-      {{ $currentPage := . }}
-      {{- range .Site.Menus.main.ByWeight -}}
-      {{ $active := or ($currentPage.IsMenuCurrent "main" .) ($currentPage.HasMenuCurrent "main" .) (and $currentPage.Section (eq $currentPage.Section .Identifier)) }}
-      {{ if .HasChildren }}
-      <li class="nav-item dropdown">
-        <a class='nav-link dropdown-toggle{{- if $active }} active{{ end -}}'
-           href="#" id="{{ .Title }}-navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" style="align-self: center">
-          {{ .Title }}
-        </a>
-
-        <ul class="dropdown-menu" aria-labelledby="{{ .Title }}-navbarDropdown">
-          {{- range .Children }}
-          <li>
-            <a class='dropdown-item {{- if or ($currentPage.IsMenuCurrent "main" .) ($currentPage.HasMenuCurrent "main" .) }} active {{ end -}}'
-               href="{{ .URL }}">{{ .Title }}</a>
-          </li>
-          {{- end }}
-        </ul>
-      </li>
-      {{ else }}
-      <li class="nav-item">
-        <a class='nav-link{{- if $active }} active{{ end -}}'
-           href="{{ relURL .URL }}"{{ if $active }} aria-current="location"{{ end }}>
-          {{ .Title }}
-        </a>
-      </li>
-      {{ end }}
-      {{ end }}
-    </ul>
+        {{ partial "navigation/main-menu.html" (dict "page" . "scope" "desktop") }}
+      </ul>
     </div>
     <div class="d-flex">
       {{ if not .IsHome }}
-      <button type="button" class="btn btn-link navbar-toggler border-0 shadow-none" data-bs-toggle="modal" data-bs-target="#docSearch"
+      <button type="button" class="search-control btn btn-link navbar-toggler border-0 shadow-none" data-bs-toggle="modal" data-bs-target="#docSearch"
               aria-controls="docSearch" aria-expanded="false" aria-label="Open search">
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
              class="bi bi-search" aria-hidden="true" viewBox="0 0 16 16">
@@ -68,14 +47,23 @@
       </button>
       {{ end }}
 
-      <button class="btn btn-link navbar-toggler border-0 shadow-none pe-3" type="button"
+      <details class="native-navigation d-md-none" name="mobile-navigation">
+        <summary class="btn btn-link navbar-toggler border-0 shadow-none pe-3" aria-label="Browse main menu">
+          {{ partial "navigation/main-menu-icon.html" . }}
+        </summary>
+        <div class="native-navigation-panel bg-body border-bottom p-3">
+          <ul class="navbar-nav">
+            {{ partial "navigation/main-menu.html" (dict "page" . "native" true) }}
+            {{ with .Site.Params.github }}
+            <li class="nav-item"><a class="nav-link" href="https://github.com/{{ .user }}/{{ .project }}">GitHub</a></li>
+            {{ end }}
+          </ul>
+        </div>
+      </details>
+      <button class="enhanced-navigation btn btn-link navbar-toggler border-0 shadow-none pe-3" type="button"
               data-bs-toggle="offcanvas" data-bs-target="#mainMenuContent"
               aria-controls="mainMenuContent" aria-expanded="false" aria-label="Open main menu">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-three-dots"
-             viewBox="0 0 16 16">
-          <path
-                  d="M3 9.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3" />
-        </svg>
+        {{ partial "navigation/main-menu-icon.html" . }}
       </button>
       <div class="offcanvas offcanvas-end bg-body" tabindex="-1" id="mainMenuContent" aria-labelledby="mainMenuContentLabel">
         <div class="offcanvas-header">
@@ -84,34 +72,7 @@
         </div>
         <div class="offcanvas-body align-items-md-center">
           <ul class="navbar-nav flex-column d-md-none d-lg-none d-xl-none">
-            {{ $currentPage := . }}
-            {{- range .Site.Menus.main.ByWeight -}}
-            {{ $active := or ($currentPage.IsMenuCurrent "main" .) ($currentPage.HasMenuCurrent "main" .) (and $currentPage.Section (eq $currentPage.Section .Identifier)) }}
-            {{ if .HasChildren }}
-            <li class="nav-item dropdown">
-              <a class='nav-link dropdown-toggle{{- if $active }} active{{ end -}}'
-                 href="#" id="{{ .Title }}-navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" style="align-self: center">
-                {{ .Title }}
-              </a>
-
-              <ul class="dropdown-menu" aria-labelledby="{{ .Title }}-navbarDropdown">
-                {{- range .Children }}
-                <li>
-                  <a class='dropdown-item {{- if or ($currentPage.IsMenuCurrent "main" .) ($currentPage.HasMenuCurrent "main" .) }} active {{ end -}}'
-                     href="{{ .URL }}">{{ .Title }}</a>
-                </li>
-                {{- end }}
-              </ul>
-            </li>
-            {{ else }}
-            <li class="nav-item">
-              <a class='nav-link{{- if $active }} active{{ end -}}'
-                 href="{{ relURL .URL }}"{{ if $active }} aria-current="location"{{ end }}>
-                {{ .Title }}
-              </a>
-            </li>
-            {{ end }}
-            {{ end }}
+            {{ partial "navigation/main-menu.html" (dict "page" . "scope" "mobile") }}
           </ul>
           <hr class="d-md-none">
           <ul class="navbar-nav flex-column ms-auto">

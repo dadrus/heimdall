@@ -1,17 +1,23 @@
 {{- with . -}}
 <aside class="text-body-secondary docs-toc">
-  <strong class="fw-semibold pb-2 mb-2 ms-2 border-bottom d-none d-md-none d-lg-block">On this page</strong>
-  <button class="btn btn-outline-secondary text-decoration-none d-lg-none collapsed" type="button" data-bs-toggle="collapse"
-          data-bs-target="#page-content-toc" aria-expanded="false" aria-controls="page-content-toc">
-    On this page
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-chevron-expand" viewBox="0 0 16 16">
-      <path fill-rule="evenodd" d="M3.646 9.146a.5.5 0 0 1 .708 0L8 12.793l3.646-3.647a.5.5 0 0 1 .708.708l-4 4a.5.5 0 0 1-.708 0l-4-4a.5.5 0 0 1 0-.708m0-2.292a.5.5 0 0 0 .708 0L8 3.207l3.646 3.647a.5.5 0 0 0 .708-.708l-4-4a.5.5 0 0 0-.708 0l-4 4a.5.5 0 0 0 0 .708"/>
-    </svg>
-  </button>
-  <div id="page-content-toc" class="mt-1 mb-3 text-body-secondary collapse d-lg-block docs-toc-content">
-    <div class="card card-body">
+  <div class="d-none d-lg-block">
+    <strong class="fw-semibold d-block pb-2 mb-2 ms-2 border-bottom">On this page</strong>
+    <div class="mt-1 mb-3 docs-toc-content">
       {{ . }}
     </div>
   </div>
+  <details class="d-lg-none">
+    <summary class="btn btn-outline-secondary text-decoration-none">
+      On this page
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-chevron-expand" viewBox="0 0 16 16" aria-hidden="true">
+        <path fill-rule="evenodd" d="M3.646 9.146a.5.5 0 0 1 .708 0L8 12.793l3.646-3.647a.5.5 0 0 1 .708.708l-4 4a.5.5 0 0 1-.708 0l-4-4a.5.5 0 0 1 0-.708m0-2.292a.5.5 0 0 0 .708 0L8 3.207l3.646 3.647a.5.5 0 0 0 .708-.708l-4-4a.5.5 0 0 0-.708 0l-4 4a.5.5 0 0 0 0 .708"/>
+      </svg>
+    </summary>
+    <div class="mt-1 mb-3 docs-toc-content">
+      <div class="card card-body">
+        {{ replace (string .) `id="TableOfContents"` `id="TableOfContents-mobile"` | safeHTML }}
+      </div>
+    </div>
+  </details>
 </aside>
 {{- end -}}

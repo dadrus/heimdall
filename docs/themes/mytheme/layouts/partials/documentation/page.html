@@ -2,6 +2,7 @@
 {{- $toc := .toc -}}
 <div class="container-xxl docs-layout px-4">
   <aside class="d-none pe-3 docs-sidebar">
+    {{ partial "navigation/search-button.html" $page }}
     {{ partial "navigation/docs-menu.html" $page }}
   </aside>
 

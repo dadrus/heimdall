@@ -433,6 +433,48 @@ code {
   }
 }
 
+// Native disclosures are usable until the Bootstrap offcanvas is ready.
+html:not(.navigation-enhanced) .enhanced-navigation,
+html.navigation-enhanced .native-navigation {
+  display: none !important;
+}
+
+.native-navigation-panel {
+  position: absolute;
+  top: 100%;
+  inset-inline: 0;
+  max-height: calc(100dvh - 4rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.native-navigation > summary,
+.docs-toc summary.btn {
+  list-style: none;
+  cursor: pointer;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+.native-navigation > summary:focus-visible {
+  outline-offset: -2px;
+}
+
+// Reserve the control's space during initialization to avoid a header jump.
+html:not(.search-ready) .search-control,
+doc-version-select:not([data-ready]) {
+  visibility: hidden;
+}
+
+@media (scripting: none) {
+  .search-control,
+  doc-version-select {
+    display: none !important;
+  }
+}
+
 doc-version-select {
   .dropdown-item.current {
     font-weight: 600;
@@ -855,15 +897,6 @@ html, body {
           "intro"
           "content";
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  // The TOC is rendered once for desktop and mobile. On desktop remove the
-  // mobile-only card treatment without duplicating the navigation markup.
-  .docs-toc-content > .card {
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    padding: 0;
   }
 
   .docs-toc {

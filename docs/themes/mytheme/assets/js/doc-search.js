@@ -193,6 +193,8 @@ class DocSearch extends HTMLElement {
         const searchInput = this.querySelector('#search-input')
         searchInput.addEventListener('keydown', event => this.onSearchKeydown(event))
         this.addEventListener('shown.bs.modal', () => searchInput.focus())
+        this.setAttribute('data-ready', '')
+        document.documentElement.classList.add('search-ready')
     }
 
     get resultLinks() {

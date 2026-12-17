@@ -216,6 +216,7 @@ class DocVersionSelect extends HTMLElement {
         this.appendChild(linkList(versions, this.currentVersion, this.currentPage))
 
         prepareVersionLinks(this.querySelectorAll('a[data-version-path]'), versions, this.currentPage)
+        this.setAttribute('data-ready', '')
     }
 
     get currentPage() {

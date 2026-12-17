@@ -1,13 +1,18 @@
 // Keep the most recently reached section active, even between visible headings.
 // The TOC remains ordinary anchor links without JavaScript.
 (() => {
-    const toc = document.getElementById('page-content-toc')
+    const toc = document.querySelector('.docs-toc')
     const content = document.querySelector('.docs-content')
     if (!toc || !content) return
 
-    const entries = [...toc.querySelectorAll('a[href^="#"]')]
-        .map(link => ({ link, heading: document.getElementById(decodeURIComponent(link.hash.slice(1))) }))
-        .filter(({ heading }) => heading && content.contains(heading))
+    const byHeading = new Map()
+    for (const link of toc.querySelectorAll('a[href^="#"]')) {
+        const heading = document.getElementById(decodeURIComponent(link.hash.slice(1)))
+        if (!heading || !content.contains(heading)) continue
+        if (!byHeading.has(heading)) byHeading.set(heading, { heading, links: [] })
+        byHeading.get(heading).links.push(link)
+    }
+    const entries = [...byHeading.values()]
     if (!entries.length) return
 
     let active = null
@@ -28,10 +33,14 @@
         }
 
         if (active === current) return
-        active?.link.classList.remove('active')
-        active?.link.removeAttribute('aria-current')
-        current.link.classList.add('active')
-        current.link.setAttribute('aria-current', 'location')
+        for (const link of active?.links || []) {
+            link.classList.remove('active')
+            link.removeAttribute('aria-current')
+        }
+        for (const link of current.links) {
+            link.classList.add('active')
+            link.setAttribute('aria-current', 'location')
+        }
         active = current
     }
 
