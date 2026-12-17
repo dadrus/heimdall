@@ -81,5 +81,17 @@ $font-sizes: (
 $headings-font-weight: $type-weight-medium !default;
 $headings-line-height: $type-leading-heading !default;
 
+// Keep Bootstrap's responsive layout and visibility utilities in sync when
+// the browser's default font size changes. Equivalent to the standard
+// Bootstrap breakpoints at a 16px default font size.
+$grid-breakpoints: (
+        xs: 0,
+        sm: 36em,
+        md: 48em,
+        lg: 62em,
+        xl: 75em,
+        xxl: 87.5em
+) !default;
+
 // Navigation.
 $nav-link-padding-x:                 0.75rem !default;

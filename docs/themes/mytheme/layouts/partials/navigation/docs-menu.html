@@ -13,12 +13,12 @@
       {{ range .Children -}}
         <li>
         {{ $active := in $currentPage.RelPermalink .URL }}
-          <a class="{{ if $active }}active{{ end }}" href="{{ .URL }}">{{ .Title }}</a>
+          <a class="{{ if $active }}active{{ end }}" href="{{ .URL }}"{{ if eq $currentPage.RelPermalink .URL }} aria-current="page"{{ end }}>{{ .Title }}</a>
         </li>
       {{ end }}
       </ul>
     {{- else -}}
-      <a class="{{ if $active }}active{{ end }}" href="{{ .URL }}">{{- .Title -}}</a>
+      <a class="{{ if $active }}active{{ end }}" href="{{ .URL }}"{{ if eq $currentPage.RelPermalink .URL }} aria-current="page"{{ end }}>{{- .Title -}}</a>
     {{- end -}}
     </li>
   {{ end }}

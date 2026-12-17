@@ -42,6 +42,15 @@
             link.setAttribute('aria-current', 'location')
         }
         active = current
+
+        // Only scroll the desktop TOC, never the document or mobile disclosure.
+        const link = current.links.find(link => !link.closest('details') && link.getClientRects().length)
+        if (!link || toc.scrollHeight <= toc.clientHeight) return
+
+        const bounds = toc.getBoundingClientRect()
+        const item = link.getBoundingClientRect()
+        if (item.top < bounds.top) toc.scrollTop += item.top - bounds.top
+        else if (item.bottom > bounds.bottom) toc.scrollTop += item.bottom - bounds.bottom
     }
 
     function schedule() {

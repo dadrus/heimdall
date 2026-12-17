@@ -11,7 +11,7 @@
     </details>
     <button class="enhanced-navigation btn btn-link d-lg-none navbar-toggler border-0 shadow-none ps-3" type="button"
             data-bs-toggle="offcanvas" data-bs-target="#docsMenuContent"
-            aria-controls="docsMenuContent" aria-expanded="false" aria-label="Open docs menu">
+            aria-controls="docsMenuContent" aria-haspopup="dialog" aria-label="Open docs menu">
       {{ partial "navigation/docs-menu-icon.html" . }}
     </button>
 
@@ -39,7 +39,7 @@
     <div class="d-flex">
       {{ if not .IsHome }}
       <button type="button" class="search-control btn btn-link navbar-toggler border-0 shadow-none" data-bs-toggle="modal" data-bs-target="#docSearch"
-              aria-controls="docSearch" aria-expanded="false" aria-label="Open search">
+              aria-controls="docSearch" aria-haspopup="dialog" aria-label="Open search">
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
              class="bi bi-search" aria-hidden="true" viewBox="0 0 16 16">
           <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
@@ -62,7 +62,7 @@
       </details>
       <button class="enhanced-navigation btn btn-link navbar-toggler border-0 shadow-none pe-3" type="button"
               data-bs-toggle="offcanvas" data-bs-target="#mainMenuContent"
-              aria-controls="mainMenuContent" aria-expanded="false" aria-label="Open main menu">
+              aria-controls="mainMenuContent" aria-haspopup="dialog" aria-label="Open main menu">
         {{ partial "navigation/main-menu-icon.html" . }}
       </button>
       <div class="offcanvas offcanvas-end bg-body" tabindex="-1" id="mainMenuContent" aria-labelledby="mainMenuContentLabel">
