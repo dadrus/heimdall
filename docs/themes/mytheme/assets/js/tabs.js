@@ -1,4 +1,4 @@
-import { Tab } from "bootstrap"
+import Tab from "bootstrap/js/src/tab.js"
 
 for (const element of document.querySelectorAll('.content-tabs')) {
     const triggers = element.querySelectorAll(':scope > [role="tablist"] [data-bs-toggle="tab"]')

@@ -1,4 +1,4 @@
-import { Carousel } from "bootstrap"
+import Carousel from "bootstrap/js/src/carousel.js"
 
 for (const element of document.querySelectorAll('.content-carousel')) {
     const inner = element.querySelector(':scope > .carousel-inner')

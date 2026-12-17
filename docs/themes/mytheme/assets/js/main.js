@@ -1,5 +1,6 @@
 // Shared entry point: Bootstrap behavior is independent of document search.
-import { Modal, Offcanvas } from "bootstrap"
+import Modal from "bootstrap/js/src/modal.js"
+import Offcanvas from "bootstrap/js/src/offcanvas.js"
 import "./doc-version-select.js"
 import "./linkable-headline-area.js"
 import "./code-blocks.js"

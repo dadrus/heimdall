@@ -1,4 +1,4 @@
-import { Dropdown } from 'bootstrap'
+import Dropdown from 'bootstrap/js/src/dropdown.js'
 import { applyPreference, readPreference, savePreference, watchSystemPreference } from './theme-preference.js'
 
 const switcher = document.querySelector('.theme-switcher')
