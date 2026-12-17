@@ -1,32 +1,127 @@
-// Semantic colors used by our own components, mapped to Bootstrap.
-:root,
-[data-bs-theme] {
-  --theme-text: var(--bs-body-color);
-  --theme-text-muted: var(--bs-secondary-color);
-  --theme-text-emphasis: var(--bs-emphasis-color);
-  --theme-surface: var(--bs-body-bg);
-  --theme-surface-muted: var(--bs-tertiary-bg);
-  --theme-surface-hover: var(--bs-secondary-bg);
-  --theme-border: var(--bs-border-color);
-  --theme-accent: var(--bs-link-color);
+// Expose our palette as semantic properties and adapt Bootstrap in one place.
+@mixin theme-colors($palette) {
+  @each $role, $value in $palette {
+    --theme-#{$role}: #{$value};
+  }
+
+  $bootstrap-colors: (
+    body-bg: surface,
+    body-color: text,
+    secondary-color: text-muted,
+    tertiary-color: text-muted,
+    emphasis-color: text-emphasis,
+    secondary-bg: surface-hover,
+    tertiary-bg: surface-muted,
+    border-color: border,
+    border-color-translucent: border,
+    link-color: accent,
+    link-hover-color: accent-hover,
+    primary: primary,
+    secondary: secondary,
+    info: info,
+    success: success,
+    warning: warning,
+    danger: danger,
+    primary-text-emphasis: accent,
+    primary-bg-subtle: primary-subtle,
+    primary-border-subtle: primary-border,
+    focus-ring-color: accent
+  );
+
+  @each $property, $role in $bootstrap-colors {
+    --bs-#{$property}: var(--theme-#{$role});
+  }
+
+  // Bootstrap color utilities and translucent backgrounds use RGB channels.
+  @each $property in body-bg, body-color, secondary-color, tertiary-color,
+      emphasis-color, secondary-bg, tertiary-bg, link-color, link-hover-color,
+      primary, secondary, info, success, warning, danger {
+    --bs-#{$property}-rgb: #{to-rgb(map-get($palette, map-get($bootstrap-colors, $property)))};
+  }
+
+  @each $status in info, success, warning, danger {
+    --bs-#{$status}-text-emphasis: var(--theme-#{$status}-text);
+    --bs-#{$status}-bg-subtle: var(--theme-#{$status}-surface);
+    --bs-#{$status}-border-subtle: var(--theme-#{$status}-border);
+  }
 }
 
-// Syntax colors are shared by Rouge and Chroma, independently of layout.
 :root,
 [data-bs-theme="light"] {
-  --syntax-name: #245c99;
-  --syntax-string: #23734d;
-  --syntax-keyword: #75489c;
-  --syntax-number: #965316;
-  --syntax-comment: #596777;
-  --syntax-deleted: #a12e36;
+  @include theme-colors($theme-light);
 }
 
 [data-bs-theme="dark"] {
-  --syntax-name: #95bffa;
-  --syntax-string: #8bd5a9;
-  --syntax-keyword: #d3b4f5;
-  --syntax-number: #efbd82;
-  --syntax-comment: #a9b5c3;
-  --syntax-deleted: #f3a5ab;
+  @include theme-colors($theme-dark);
+}
+
+// Bootstrap compiles component states to fixed colors; keep them theme-aware.
+.btn-primary {
+  --bs-btn-color: var(--theme-on-primary);
+  --bs-btn-bg: var(--theme-primary);
+  --bs-btn-border-color: var(--theme-primary);
+  --bs-btn-hover-color: var(--theme-on-primary);
+  --bs-btn-hover-bg: var(--theme-primary-hover);
+  --bs-btn-hover-border-color: var(--theme-primary-hover);
+  --bs-btn-active-color: var(--theme-on-primary);
+  --bs-btn-active-bg: var(--theme-primary-hover);
+  --bs-btn-active-border-color: var(--theme-primary-hover);
+  --bs-btn-disabled-color: var(--theme-on-primary);
+  --bs-btn-disabled-bg: var(--theme-primary);
+  --bs-btn-disabled-border-color: var(--theme-primary);
+  --bs-btn-focus-shadow-rgb: var(--bs-link-color-rgb);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--theme-accent);
+  --bs-btn-border-color: var(--theme-accent);
+  --bs-btn-hover-color: var(--theme-on-primary);
+  --bs-btn-hover-bg: var(--theme-primary);
+  --bs-btn-hover-border-color: var(--theme-primary);
+  --bs-btn-active-color: var(--theme-on-primary);
+  --bs-btn-active-bg: var(--theme-primary);
+  --bs-btn-active-border-color: var(--theme-primary);
+  --bs-btn-disabled-color: var(--theme-accent);
+  --bs-btn-disabled-border-color: var(--theme-accent);
+  --bs-btn-focus-shadow-rgb: var(--bs-link-color-rgb);
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--theme-text-muted);
+  --bs-btn-border-color: var(--theme-border-control);
+  --bs-btn-hover-color: var(--theme-text-emphasis);
+  --bs-btn-hover-bg: var(--theme-surface-hover);
+  --bs-btn-hover-border-color: var(--theme-border-control);
+  --bs-btn-active-color: var(--theme-text-emphasis);
+  --bs-btn-active-bg: var(--theme-surface-hover);
+  --bs-btn-active-border-color: var(--theme-border-control);
+  --bs-btn-disabled-color: var(--theme-text-muted);
+  --bs-btn-disabled-border-color: var(--theme-border-control);
+  --bs-btn-focus-shadow-rgb: var(--bs-link-color-rgb);
+}
+
+.form-control,
+.form-select {
+  border-color: var(--theme-border-control);
+
+  &:focus {
+    border-color: var(--theme-accent);
+    box-shadow: 0 0 0 .25rem rgba(var(--bs-link-color-rgb), .25);
+  }
+}
+
+.list-group {
+  --bs-list-group-active-color: var(--theme-on-primary);
+  --bs-list-group-active-bg: var(--theme-primary);
+  --bs-list-group-active-border-color: var(--theme-primary);
+}
+
+.dropdown-menu {
+  --bs-dropdown-link-active-color: var(--theme-on-primary);
+  --bs-dropdown-link-active-bg: var(--theme-primary);
+}
+
+.nav-pills {
+  --bs-nav-pills-link-active-color: var(--theme-on-primary);
+  --bs-nav-pills-link-active-bg: var(--theme-primary);
 }

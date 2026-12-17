@@ -1,3 +1,32 @@
+// Compile Bootstrap defaults from the same palette as the runtime theme.
+$primary: map-get($theme-light, primary) !default;
+$secondary: map-get($theme-light, secondary) !default;
+$success: map-get($theme-light, success) !default;
+$info: map-get($theme-light, info) !default;
+$warning: map-get($theme-light, warning) !default;
+$danger: map-get($theme-light, danger) !default;
+$body-color: map-get($theme-light, text) !default;
+$body-bg: map-get($theme-light, surface) !default;
+$body-secondary-color: map-get($theme-light, text-muted) !default;
+$body-secondary-bg: map-get($theme-light, surface-hover) !default;
+$body-tertiary-color: map-get($theme-light, text-muted) !default;
+$body-tertiary-bg: map-get($theme-light, surface-muted) !default;
+$body-emphasis-color: map-get($theme-light, text-emphasis) !default;
+$border-color: map-get($theme-light, border) !default;
+$border-color-translucent: map-get($theme-light, border) !default;
+$link-hover-color: map-get($theme-light, accent-hover) !default;
+$body-color-dark: map-get($theme-dark, text) !default;
+$body-bg-dark: map-get($theme-dark, surface) !default;
+$body-secondary-color-dark: map-get($theme-dark, text-muted) !default;
+$body-secondary-bg-dark: map-get($theme-dark, surface-hover) !default;
+$body-tertiary-color-dark: map-get($theme-dark, text-muted) !default;
+$body-tertiary-bg-dark: map-get($theme-dark, surface-muted) !default;
+$body-emphasis-color-dark: map-get($theme-dark, text-emphasis) !default;
+$border-color-dark: map-get($theme-dark, border) !default;
+$border-color-translucent-dark: map-get($theme-dark, border) !default;
+$link-hover-color-dark: map-get($theme-dark, accent-hover) !default;
+$link-color-dark: map-get($theme-dark, accent) !default;
+
 //// Variables
 ////
 //// Variables should follow the `$component-state-property-size` formula for
@@ -406,7 +435,7 @@ $spacers: (
 ////
 //// Style anchor elements.
 //
-$link-color:                               #0b5ed7 !default; // Readable on light surfaces and subtle callouts.
+$link-color: map-get($theme-light, accent) !default;
 //$link-decoration:                         underline !default;
 //$link-shade-percentage:                   20% !default;
 //$link-hover-color:                        shift-color($link-color, $link-shade-percentage) !default;

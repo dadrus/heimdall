@@ -3,9 +3,9 @@ pre {
   border-radius: .4rem;
   padding: $space-3;
   margin-block: $space-4;
-  background-color: var(--theme-surface-muted);
+  background-color: var(--theme-code-surface);
   color: var(--theme-text);
-  border: 1px solid var(--theme-border);
+  border: 1px solid var(--theme-code-border);
   font-size: $type-size-sm;
   line-height: $type-leading-normal;
   overflow-x: auto;
@@ -33,8 +33,8 @@ pre {
 .code-block {
   margin-block: $space-4;
   border-radius: .4rem;
-  background-color: var(--theme-surface-muted);
-  border: 1px solid var(--theme-border);
+  background-color: var(--theme-code-surface);
+  border: 1px solid var(--theme-code-border);
   overflow: hidden;
 
   .code-block__viewport {

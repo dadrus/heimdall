@@ -1,7 +1,7 @@
 // Rouge and Chroma use the same short token class names.
 .highlight {
   color: var(--theme-text);
-  background-color: var(--theme-surface-muted);
+  background-color: var(--theme-code-surface);
 
   table td { padding: 5px; }
   table pre { margin: 0; }
@@ -9,36 +9,36 @@
   // Names, properties, functions and variables.
   .gp, .na, .nc, .nd, .nf, .fm, .nl, .nn, .no, .nt, .bp, .py,
   .nv, .vc, .vg, .vi, .vm, .ne {
-    color: var(--syntax-name);
+    color: var(--theme-syntax-name);
   }
 
   // Strings, including interpolation and escape sequences.
   .s, .sa, .sb, .sc, .sd, .se, .sh, .si, .sr, .ss, .sx, .s1, .s2, .dl,
   .gi {
-    color: var(--syntax-string);
+    color: var(--theme-syntax-string);
   }
 
   // Keywords, declarations, word operators and built-ins.
   .k, .kc, .kd, .kn, .kp, .kr, .kt, .kv, .cp, .ow, .nb {
-    color: var(--syntax-keyword);
+    color: var(--theme-syntax-keyword);
   }
 
   // Numbers and other literals.
   .m, .mb, .mf, .mh, .mi, .il, .mo, .mx, .ld {
-    color: var(--syntax-number);
+    color: var(--theme-syntax-number);
   }
 
   .c, .ch, .cd, .cm, .cpf, .c1, .cs {
-    color: var(--syntax-comment);
+    color: var(--theme-syntax-comment);
     font-style: italic;
   }
 
   .go, .ni {
-    color: var(--syntax-comment);
+    color: var(--theme-syntax-comment);
   }
 
   .gd, .gr {
-    color: var(--syntax-deleted);
+    color: var(--theme-syntax-deleted);
   }
 
   .gl, .gt {

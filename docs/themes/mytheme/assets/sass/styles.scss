@@ -20,16 +20,6 @@
   color: var(--theme-accent);
 }
 
-.btn-outline-primary {
-  --bs-btn-color: var(--theme-accent);
-  --bs-btn-border-color: var(--theme-accent);
-}
-
-.btn-outline-secondary {
-  --bs-btn-color: var(--theme-text-muted);
-  --bs-btn-border-color: var(--theme-text-muted);
-}
-
 .jumbotron {
   padding: 4rem 2rem;
   margin-bottom: 2rem;
@@ -215,8 +205,8 @@ div[id],
   width: 1.25rem;
   height: 1.25rem;
   border-radius: 50%;
-  background-color: var(--bs-primary-bg-subtle);
-  color: var(--bs-primary-text-emphasis);
+  background-color: var(--theme-primary-subtle);
+  color: var(--theme-accent);
   font: #{$type-weight-semibold} #{$type-size-2xs} / 1.25rem var(--bs-body-font-family);
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -291,9 +281,9 @@ code {
 .admonition-block {
   @extend .rounded;
   @extend .bi;
-  --admonition-color: var(--bs-primary-text-emphasis);
-  --admonition-bg: var(--bs-primary-bg-subtle);
-  --admonition-border: var(--bs-primary-border-subtle);
+  --admonition-color: var(--theme-accent);
+  --admonition-bg: var(--theme-primary-subtle);
+  --admonition-border: var(--theme-primary-border);
 
   position: relative;
   margin-block: $space-6;
@@ -334,27 +324,30 @@ code {
 
   &.note {
     @extend .bi-info-circle;
+    --admonition-color: var(--theme-info-text);
+    --admonition-bg: var(--theme-info-surface);
+    --admonition-border: var(--theme-info-border);
   }
 
   &.tip {
     @extend .bi-lightbulb;
-    --admonition-color: var(--bs-success-text-emphasis);
-    --admonition-bg: var(--bs-success-bg-subtle);
-    --admonition-border: var(--bs-success-border-subtle);
+    --admonition-color: var(--theme-success-text);
+    --admonition-bg: var(--theme-success-surface);
+    --admonition-border: var(--theme-success-border);
   }
 
   &.caution {
     @extend .bi-exclamation-triangle;
-    --admonition-color: var(--bs-warning-text-emphasis);
-    --admonition-bg: var(--bs-warning-bg-subtle);
-    --admonition-border: var(--bs-warning-border-subtle);
+    --admonition-color: var(--theme-warning-text);
+    --admonition-bg: var(--theme-warning-surface);
+    --admonition-border: var(--theme-warning-border);
   }
 
   &.warning,
   &.important {
-    --admonition-color: var(--bs-danger-text-emphasis);
-    --admonition-bg: var(--bs-danger-bg-subtle);
-    --admonition-border: var(--bs-danger-border-subtle);
+    --admonition-color: var(--theme-danger-text);
+    --admonition-bg: var(--theme-danger-surface);
+    --admonition-border: var(--theme-danger-border);
   }
 
   &.warning {
@@ -480,8 +473,8 @@ doc-version-select:not([data-ready]) {
 doc-version-select {
   .dropdown-item.current {
     font-weight: $type-weight-semibold;
-    background-color: var(--bs-primary-bg-subtle);
-    color: var(--bs-primary-text-emphasis);
+    background-color: var(--theme-primary-subtle);
+    color: var(--theme-accent);
     box-shadow: inset 3px 0 0 var(--theme-accent);
   }
 }

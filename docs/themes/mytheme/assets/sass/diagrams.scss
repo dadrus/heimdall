@@ -14,7 +14,7 @@
 
   .boundary {
     fill: none;
-    stroke: var(--theme-border);
+    stroke: var(--theme-border-control);
     stroke-width: 1.2;
   }
 
@@ -22,7 +22,7 @@
   .panel,
   .decision {
     fill: var(--theme-surface-muted);
-    stroke: var(--theme-border);
+    stroke: var(--theme-border-control);
     stroke-width: 1.2;
   }
 
@@ -37,7 +37,7 @@
   .node,
   .stack {
     fill: var(--theme-surface);
-    stroke: color-mix(in srgb, var(--theme-text) 32%, var(--theme-surface));
+    stroke: var(--theme-border-control);
     stroke-width: 1;
   }
 
@@ -47,7 +47,7 @@
 
   .service-boundary {
     fill: var(--theme-surface);
-    stroke: var(--theme-border);
+    stroke: var(--theme-border-control);
     stroke-width: 1.2;
   }
 
@@ -62,8 +62,8 @@
   }
 
   .error {
-    fill: color-mix(in srgb, var(--bs-danger-text-emphasis) 5%, var(--theme-surface));
-    stroke: color-mix(in srgb, var(--bs-danger-text-emphasis) 35%, var(--theme-surface));
+    fill: color-mix(in srgb, var(--theme-danger-text) 5%, var(--theme-surface));
+    stroke: color-mix(in srgb, var(--theme-danger-text) 35%, var(--theme-surface));
     stroke-width: 1;
   }
 
@@ -155,9 +155,9 @@
   color: var(--theme-text);
   --hero-tile-top: var(--theme-surface);
   --hero-tile-side: var(--theme-surface-hover);
-  --hero-tile-border: color-mix(in srgb, var(--theme-text) 28%, var(--theme-surface));
+  --hero-tile-border: var(--theme-border-control);
   --hero-flow-color: var(--theme-accent);
-  --hero-brand: var(--bs-primary);
+  --hero-brand: var(--theme-primary);
 }
 
 [data-bs-theme="dark"] .diagram-hero {
@@ -221,7 +221,7 @@
 }
 
 .hero-brand-mark {
-  color: white;
+  color: var(--theme-on-primary);
 }
 
 .hero-label {
