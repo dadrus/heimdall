@@ -401,6 +401,14 @@ code {
     }
   }
 
+  .brand-mark {
+    display: inline-block;
+    width: 1.04em;
+    height: 1.3em;
+    vertical-align: -.25em;
+    margin-inline-end: .42rem;
+  }
+
   .nav-link.active {
     font-weight: 600;
   }

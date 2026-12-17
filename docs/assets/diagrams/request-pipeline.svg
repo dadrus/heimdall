@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="diagram diagram-symmetric" viewBox="0 0 840 180" role="img" aria-labelledby="symmetric-pipeline-title">
+  <title id="symmetric-pipeline-title">The microservice controls the pipeline. A client request passes through authenticate, contextualize, authorize and finalize steps before reaching the microservice.</title>
+  <defs>
+    <marker id="symmetric-pipeline-arrow" markerWidth="8" markerHeight="7" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 6">
+      <path class="arrow" d="M0 0 8 3 0 6Z"/>
+    </marker>
+    <marker id="symmetric-pipeline-flow-arrow" markerWidth="8" markerHeight="7" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 6">
+      <path class="flow-arrow" d="M0 0 8 3 0 6Z"/>
+    </marker>
+  </defs>
+  <rect class="boundary" x="108" y="28" width="612" height="140" rx="8"/>
+  <text class="heading" x="414" y="49" text-anchor="middle" dominant-baseline="middle">Authentication &amp; Authorization Pipeline</text>
+  <rect class="stage" x="124" y="63" width="133" height="44" rx="6"/>
+  <text class="label" x="190.5" y="85" text-anchor="middle" dominant-baseline="middle">1. Authenticate</text>
+  <rect class="stage" x="273" y="63" width="133" height="44" rx="6"/>
+  <text class="label" x="339.5" y="85" text-anchor="middle" dominant-baseline="middle">2. Contextualize</text>
+  <rect class="stage" x="422" y="63" width="133" height="44" rx="6"/>
+  <text class="label" x="488.5" y="85" text-anchor="middle" dominant-baseline="middle">3. Authorize</text>
+  <rect class="stage" x="571" y="63" width="133" height="44" rx="6"/>
+  <text class="label" x="637.5" y="85" text-anchor="middle" dominant-baseline="middle">4. Finalize</text>
+  <rect class="node" x="3" y="119" width="89" height="46" rx="6"/>
+  <text class="label" x="47.5" y="142" text-anchor="middle" dominant-baseline="middle">Client</text>
+  <rect class="node" x="738" y="119" width="99" height="46" rx="6"/>
+  <text class="label" x="787.5" y="142" text-anchor="middle" dominant-baseline="middle">Microservice</text>
+  <path class="request-flow" d="M98 142H731" marker-end="url(#symmetric-pipeline-flow-arrow)"/>
+  <text class="flow-label" x="414" y="127" text-anchor="middle" dominant-baseline="middle">Client request journey</text>
+  <path class="connection" d="M787.5 112V98H727" marker-end="url(#symmetric-pipeline-arrow)"/>
+  <text class="detail" x="754" y="86" text-anchor="middle" dominant-baseline="middle">controls</text>
+</svg>

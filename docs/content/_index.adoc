@@ -22,7 +22,7 @@ link:{{< relref "/docs/getting_started/discover_heimdall.adoc" >}}[Read the docs
 {{% /gridentry %}}
 {{% gridentry %}}
 
-image::images/landingpage/architecture.svg["Heimdall connects clients and services to your identity providers, data sources and policy engines."]
+{{% diagram name="architecture" %}}
 
 {{% /gridentry %}}
 {{% /grid %}}
@@ -261,8 +261,7 @@ Use the same access rules in both modes.
 {{% gridentry title="Reverse proxy" layout="stacked" %}}
 Put Heimdall in front of your service. It checks each request and forwards it to the configured upstream when access is granted.
 
-[.push-end]
-image::images/landingpage/reverse-proxy.svg[Reverse proxy mode: the client connects to Heimdall and Heimdall forwards authorized requests to the service.]
+{{% diagram name="reverse-proxy" class="push-end" %}}
 
 link:{{< relref "/docs/concepts/operating_modes.adoc#_proxy_mode" >}}[Explore proxy mode]
 {{% /gridentry %}}
@@ -270,8 +269,7 @@ link:{{< relref "/docs/concepts/operating_modes.adoc#_proxy_mode" >}}[Explore pr
 {{% gridentry title="Decision service" layout="stacked" %}}
 Your existing gateway, proxy or ingress controller calls Heimdall over HTTP or Envoy’s gRPC API. It then enforces Heimdall’s access decision.
 
-[.push-end]
-image::images/landingpage/decision-service.svg[Decision service: the gateway consults Heimdall before forwarding authorized requests to the service.]
+{{% diagram name="decision-service" class="push-end" %}}
 
 link:{{< relref "/guides/proxies/_index.adoc" >}}[Browse gateway integration guides]
 {{% /gridentry %}}

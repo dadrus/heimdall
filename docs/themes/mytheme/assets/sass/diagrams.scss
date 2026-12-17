@@ -1,0 +1,233 @@
+// SVG diagrams inherit the site's typography and semantic color palette.
+.diagram,
+.diagram-hero {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--bs-body-font-family);
+}
+
+.diagram {
+  --diagram-flow-color: var(--theme-accent);
+  fill: var(--theme-text);
+  font-size: 14px;
+
+  .boundary {
+    fill: none;
+    stroke: var(--theme-border);
+    stroke-width: 1.2;
+  }
+
+  .stage,
+  .panel,
+  .decision {
+    fill: var(--theme-surface-muted);
+    stroke: var(--theme-border);
+    stroke-width: 1.2;
+  }
+
+  .panel {
+    stroke-width: 1;
+  }
+
+  .decision {
+    stroke-linejoin: round;
+  }
+
+  .node,
+  .stack {
+    fill: var(--theme-surface);
+    stroke: color-mix(in srgb, var(--theme-text) 32%, var(--theme-surface));
+    stroke-width: 1;
+  }
+
+  .stack {
+    stroke: color-mix(in srgb, var(--theme-text) 21%, var(--theme-surface));
+  }
+
+  .service-boundary {
+    fill: var(--theme-surface);
+    stroke: var(--theme-border);
+    stroke-width: 1.2;
+  }
+
+  .heimdall {
+    fill: color-mix(in srgb, var(--theme-accent) 9%, var(--theme-surface));
+    stroke: color-mix(in srgb, var(--theme-accent) 60%, var(--theme-surface));
+    stroke-width: 1.1;
+  }
+
+  .ruleset {
+    fill: var(--theme-surface-hover);
+  }
+
+  .error {
+    fill: color-mix(in srgb, var(--bs-danger-text-emphasis) 5%, var(--theme-surface));
+    stroke: color-mix(in srgb, var(--bs-danger-text-emphasis) 35%, var(--theme-surface));
+    stroke-width: 1;
+  }
+
+  .heading {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .detail,
+  .flow-label,
+  .stage-heading {
+    fill: var(--theme-text-muted);
+  }
+
+  .detail {
+    font-size: 12.5px;
+  }
+
+  .flow-label {
+    font-size: 12px;
+  }
+
+  .stage-heading {
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .system-label {
+    font-size: 13px;
+  }
+
+  .connection,
+  .request-flow,
+  .decision-flow,
+  .branch-flow {
+    fill: none;
+    stroke: var(--theme-text-muted);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .connection {
+    stroke-width: 1.15;
+    stroke-dasharray: 3 4;
+  }
+
+  .request-flow {
+    stroke: var(--diagram-flow-color);
+    stroke-width: 1.7;
+  }
+
+  .arrow {
+    fill: var(--theme-text-muted);
+  }
+
+  .flow-arrow {
+    fill: var(--diagram-flow-color);
+  }
+}
+
+[data-bs-theme="dark"] .diagram {
+  --diagram-flow-color: var(--theme-text);
+}
+
+.diagram.diagram-rules {
+  --diagram-flow-color: var(--theme-text-muted);
+
+  .detail {
+    font-size: 13px;
+    font-weight: 500;
+  }
+}
+
+// Do not shrink the wide documentation diagrams to illegible text on phones.
+// The shortcode's scroll container keeps overflow local to the diagram.
+.docs-content .diagram {
+  min-width: 45rem;
+}
+
+@include media-breakpoint-up(md) {
+  .diagram-integration-proxy {
+    aspect-ratio: 440 / 136;
+  }
+}
+
+// Hero illustration: the isometric layers share the same semantic palette.
+.diagram-hero {
+  color: var(--theme-text);
+  --hero-tile-top: var(--theme-surface);
+  --hero-tile-side: var(--theme-surface-hover);
+  --hero-tile-border: color-mix(in srgb, var(--theme-text) 28%, var(--theme-surface));
+  --hero-flow-color: var(--theme-accent);
+  --hero-brand: var(--bs-primary);
+}
+
+[data-bs-theme="dark"] .diagram-hero {
+  --hero-tile-top: var(--theme-surface-hover);
+  --hero-tile-side: var(--theme-surface);
+  --hero-flow-color: var(--theme-text-muted);
+}
+
+// These selectors are not nested under .diagram-hero: SVG <use> instances
+// need the styles on the referenced elements themselves.
+.hero-dots {
+  fill: var(--theme-border);
+}
+
+.hero-tile-top {
+  fill: var(--hero-tile-top);
+  stroke: var(--hero-tile-border);
+}
+
+.hero-tile-side {
+  fill: var(--hero-tile-side);
+  stroke: var(--hero-tile-border);
+}
+
+.hero-brand-top {
+  fill: var(--hero-brand);
+  stroke: color-mix(in srgb, var(--hero-brand) 65%, white);
+  stroke-width: 1.25;
+}
+
+.hero-brand-side {
+  fill: color-mix(in srgb, var(--hero-brand) 78%, black);
+}
+
+.hero-brand-side-dark {
+  fill: color-mix(in srgb, var(--hero-brand) 55%, black);
+}
+
+.hero-brand-detail {
+  stroke: color-mix(in srgb, var(--hero-brand) 40%, white);
+}
+
+.hero-brand-led {
+  fill: color-mix(in srgb, var(--hero-brand) 25%, white);
+}
+
+.hero-flow {
+  stroke: var(--hero-flow-color);
+}
+
+.hero-flow-points {
+  fill: var(--hero-flow-color);
+}
+
+.hero-icon {
+  color: var(--theme-text);
+}
+
+.hero-icon-accent {
+  color: var(--theme-accent);
+}
+
+.hero-brand-mark {
+  color: white;
+}
+
+.hero-label {
+  fill: var(--theme-text);
+}
+
+.hero-example {
+  fill: var(--theme-text-muted);
+}

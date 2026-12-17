@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="diagram diagram-rules" viewBox="0 0 840 508" role="img" aria-labelledby="rules-flow-title">
+  <title id="rules-flow-title">A request is matched to a rule or the default rule. If neither exists, Heimdall returns 404. Otherwise it executes the authentication and authorization pipeline. On success it forwards the request or responds to its gateway. On failure it executes the error pipeline and returns the result of the selected error handler.</title>
+  <defs>
+    <marker id="rules-flow-arrow" markerWidth="8" markerHeight="7" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 6">
+      <path class="arrow" d="M0 0 8 3 0 6Z"/>
+    </marker>
+    <marker id="rules-flow-flow-arrow" markerWidth="8" markerHeight="7" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 6">
+      <path class="flow-arrow" d="M0 0 8 3 0 6Z"/>
+    </marker>
+  </defs>
+  <rect class="node" x="478" y="16" width="132" height="36" rx="9"/>
+  <text class="label" x="544.0" y="34.0" text-anchor="middle" dominant-baseline="middle">Request</text>
+  <path class="request-flow" d="M544 59V87" marker-end="url(#rules-flow-flow-arrow)"/>
+  <path class="decision" d="M544 94.0L663.0 132 544 170.0 425.0 132Z"/>
+  <text class="label" x="544" y="123.5" text-anchor="middle" dominant-baseline="middle">1. Matching or</text>
+  <text class="label" x="544" y="140.5" text-anchor="middle" dominant-baseline="middle">default rule?</text>
+  <rect class="error" x="152" y="110" width="216" height="44" rx="9"/>
+  <text class="label" x="260.0" y="132.0" text-anchor="middle" dominant-baseline="middle">404 Not Found</text>
+  <path class="branch-flow" d="M418 132H375" marker-end="url(#rules-flow-arrow)"/>
+  <text class="detail" x="396.5" y="120" text-anchor="middle" dominant-baseline="middle">No</text>
+  <path class="request-flow" d="M544 177V199" marker-end="url(#rules-flow-flow-arrow)"/>
+  <text class="detail" x="564" y="188" text-anchor="middle" dominant-baseline="middle">Yes</text>
+  <rect class="stage" x="414" y="206" width="260" height="58" rx="6"/>
+  <text class="label" x="544.0" y="226.0" text-anchor="middle" dominant-baseline="middle">2. Execute authentication</text>
+  <text class="label" x="544.0" y="244.0" text-anchor="middle" dominant-baseline="middle">&amp; authorization pipeline</text>
+  <path class="request-flow" d="M544 271V294" marker-end="url(#rules-flow-flow-arrow)"/>
+  <path class="decision" d="M544 302.0L663.0 340 544 378.0 425.0 340Z"/>
+  <text class="label" x="544" y="340.0" text-anchor="middle" dominant-baseline="middle">Failed?</text>
+  <rect class="error" x="152" y="318" width="216" height="44" rx="6"/>
+  <text class="label" x="260.0" y="340.0" text-anchor="middle" dominant-baseline="middle">Execute error pipeline</text>
+  <path class="branch-flow" d="M418 340H375" marker-end="url(#rules-flow-arrow)"/>
+  <text class="detail" x="396.5" y="328" text-anchor="middle" dominant-baseline="middle">Yes</text>
+  <path class="request-flow" d="M544 385V415" marker-end="url(#rules-flow-flow-arrow)"/>
+  <text class="detail" x="563" y="400" text-anchor="middle" dominant-baseline="middle">No</text>
+  <path class="branch-flow" d="M260 369V415" marker-end="url(#rules-flow-arrow)"/>
+  <rect class="error" x="152" y="422" width="216" height="64" rx="9"/>
+  <text class="label" x="260.0" y="445.0" text-anchor="middle" dominant-baseline="middle">4. Result of the selected</text>
+  <text class="label" x="260.0" y="463.0" text-anchor="middle" dominant-baseline="middle">error handler</text>
+  <rect class="node" x="414" y="422" width="260" height="64" rx="9"/>
+  <text class="label" x="544.0" y="445.0" text-anchor="middle" dominant-baseline="middle">3. Forward request or</text>
+  <text class="label" x="544.0" y="463.0" text-anchor="middle" dominant-baseline="middle">respond to the API gateway</text>
+</svg>

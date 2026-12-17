@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" class="position-absolute">
+  <symbol id="heimdall-brand" viewBox="0 0 512 512">
+    <defs>
+      <path id="heimdall-mono-half" d="M254 134 C233 149 217 165 203 180 C173 170 153 149 147 120 C139 80 153 42 175 13 C143 40 112 86 109 131 C105 174 122 206 168 240 C180 260 183 300 179 328 Q204 366 241 389 Q237 350 235 294 C222 286 208 282 202 274 C197 269 195 257 193 247 Q212 261 237 272 C241 291 246 304 254 316 Z"/>
+      <g id="heimdall-mono-helmet">
+        <use href="#heimdall-mono-half"/>
+        <use href="#heimdall-mono-half" transform="translate(512 0) scale(-1 1)"/>
+      </g>
+      <mask id="heimdall-mono-shield-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+        <rect width="512" height="512" fill="white"/>
+        <use href="#heimdall-mono-helmet" fill="black" stroke="black" stroke-width="9" stroke-linejoin="round"/>
+      </mask>
+      <mask id="heimdall-mono-helmet-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+        <rect width="512" height="512" fill="white"/>
+        <path d="M255 129 C225 148 193 181 179 226 C196 187 225 157 255 135 Z" fill="black"/>
+        <path d="M255 129 C225 148 193 181 179 226 C196 187 225 157 255 135 Z" transform="translate(512 0) scale(-1 1)" fill="black"/>
+      </mask>
+    </defs>
+    <g mask="url(#heimdall-mono-shield-mask)">
+      <path d="M256 49 C208 88 143 106 78 126 C74 170 73 209 77 238 C80 330 130 389 256 461 C382 389 432 330 435 238 C439 209 438 170 434 126 C369 106 304 88 256 49 Z M256 72 C210 108 152 125 97 141 C94 178 94 211 97 238 C100 320 144 375 256 438 C368 375 412 320 415 238 C418 211 418 178 415 141 C360 125 302 108 256 72 Z" fill="currentColor" fill-rule="evenodd"/>
+    </g>
+    <g mask="url(#heimdall-mono-helmet-mask)">
+      <use href="#heimdall-mono-helmet" fill="currentColor"/>
+    </g>
+  </symbol>
+</svg>

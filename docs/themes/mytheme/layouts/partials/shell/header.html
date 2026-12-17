@@ -20,9 +20,11 @@
     </nav>
 
     {{ end }}
-    <div class="d-flex align-items-baseline px-4">
+    <div class="d-flex align-items-baseline {{ if .IsHome }}px-4{{ else }}px-2 px-sm-4{{ end }}">
       <a class="navbar-brand navbar-brand-highlight fw-semibold me-0 {{ if .IsHome -}} active {{ end }}" href="{{ .Site.Home.RelPermalink }}">
-      {{ .Site.Title }}
+      <svg class="brand-mark" viewBox="65 5 382 465" aria-hidden="true" focusable="false">
+        <use href="#heimdall-brand" width="512" height="512"/>
+      </svg>{{ .Site.Title }}
     </a>
       <ul class="navbar-nav d-none d-md-flex ms-3">
       {{ $currentPage := . }}
