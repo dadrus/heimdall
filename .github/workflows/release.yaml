@@ -416,7 +416,7 @@ jobs:
         with:
           ruby-version: ${{ env.RUBY_VERSION }}
       - name: Install asciidoctor
-        run: gem install asciidoctor asciidoctor-html5s:0.5.1 rouge
+        run: gem install --no-document asciidoctor:2.0.26 asciidoctor-html5s:0.5.1 rouge:4.7.0
       - name: Install dependencies
         working-directory: ./docs
         run: npm ci
