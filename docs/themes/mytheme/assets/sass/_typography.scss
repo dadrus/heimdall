@@ -1,4 +1,7 @@
 // Theme-owned typography and spacing. Bootstrap consumes these values, not vice versa.
+$type-font-family-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+$type-font-family-mono: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
 // Keep sizes relative to the browser's default font size.
 $type-size-2xs: .75rem;
 $type-size-xs: .8125rem;

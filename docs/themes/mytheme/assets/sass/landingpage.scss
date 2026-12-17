@@ -33,7 +33,7 @@
 
   .section-intro {
     text-align: center;
-    margin-bottom: map-get($spacers, 5);
+    margin-bottom: $space-12;
   }
 
   .compact-grid {
@@ -89,7 +89,7 @@
     margin-bottom: $space-4;
 
     .grid-entry-title {
-      gap: 1rem;
+      gap: $space-4;
       font-size: $type-size-lg;
       margin-bottom: $space-1;
     }
@@ -172,7 +172,7 @@
 
   @include media-breakpoint-down(sm) {
     .actions :is(.action-primary, .action-secondary) {
-      padding-inline: 1rem !important;
+      padding-inline: $space-4 !important;
     }
   }
 }

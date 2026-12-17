@@ -1,3 +1,54 @@
+// Keep the code marker and its explanation visually identifiable as a pair.
+.conum,
+.callout-list > li::before {
+  display: inline-block;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background-color: var(--theme-primary-subtle);
+  color: var(--theme-accent);
+  font: #{$type-weight-semibold} #{$type-size-2xs} / 1.25rem $type-font-family-sans;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle;
+}
+
+.callout-list {
+  margin-block: $space-4;
+  padding-inline-start: $space-8;
+
+  > li {
+    position: relative;
+
+    &::marker {
+      content: "";
+    }
+
+    &::before {
+      content: counter(list-item);
+      position: absolute;
+      inset-inline-start: -2rem;
+      top: .25rem;
+    }
+  }
+}
+
+code {
+  font-size: $type-inline-code;
+  font-family: $type-font-family-mono;
+  color: var(--theme-text);
+  overflow-wrap: break-word;
+}
+
+// Inline code uses the same appearance in paragraphs, lists and tables,
+// including links, without affecting source code blocks.
+:where(p, li, td, th, dt, dd) code:not(pre code) {
+  background-color: var(--theme-surface-muted);
+  border-radius: $shape-radius-small;
+  border: $shape-border-width solid var(--theme-border);
+  padding: .125rem .25em;
+}
+
 // Shared code block presentation for all page types.
 pre {
   border-radius: $shape-radius;
@@ -6,6 +57,7 @@ pre {
   background-color: var(--theme-code-surface);
   color: var(--theme-text);
   border: $shape-border-width solid var(--theme-code-border);
+  font-family: $type-font-family-mono;
   font-size: $type-size-sm;
   line-height: $type-leading-normal;
   overflow-x: auto;
@@ -65,7 +117,7 @@ pre {
     justify-content: center;
     gap: .6rem;
     width: 100%;
-    padding: .55rem 1rem .7rem;
+    padding: .55rem $space-4 .7rem;
     border: 0;
     background: transparent;
     color: var(--theme-text-muted);

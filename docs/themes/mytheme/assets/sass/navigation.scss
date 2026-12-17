@@ -1,0 +1,331 @@
+// Header, native navigation, sticky sidebars and document navigation.
+// The desktop header occupies one row; share its height with the sticky
+// documentation navigation so both sidebars retain their initial position.
+:root {
+  --site-header-height: calc(3.25rem + #{$shape-border-width});
+}
+
+// Use the same navigation colors across the landing page and documentation.
+.site-header {
+  min-height: var(--site-header-height);
+  font-size: $type-size-sm;
+  line-height: $type-leading-navigation;
+  --bs-navbar-brand-font-size: #{$type-size-xl};
+  --bs-navbar-color: var(--theme-text-muted);
+  --bs-navbar-hover-color: var(--theme-accent);
+  --bs-navbar-active-color: var(--bs-navbar-color);
+  --bs-navbar-brand-color: var(--theme-text);
+  --bs-navbar-brand-hover-color: var(--theme-accent);
+
+  // Filter only the background layer so fixed offcanvas menus remain viewport-relative.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--theme-surface);
+
+    @supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+      background-color: color-mix(in srgb, var(--theme-surface) 50%, transparent);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      background-color: var(--theme-surface);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  .brand-mark {
+    display: inline-block;
+    width: 1.04em;
+    height: 1.3em;
+    vertical-align: -.25em;
+    margin-inline-end: .42rem;
+  }
+
+  .nav-link.active {
+    font-weight: $type-weight-semibold;
+  }
+
+  .dropdown-menu {
+    --bs-dropdown-font-size: #{$type-size-sm};
+  }
+
+  .btn-link {
+    --bs-btn-font-size: #{$type-size-sm};
+    --bs-btn-color: var(--bs-navbar-color);
+    --bs-btn-hover-color: var(--bs-navbar-hover-color);
+    --bs-btn-active-color: var(--bs-navbar-active-color);
+  }
+}
+
+// A single switch lives in the shared desktop/mobile main menu.
+.theme-switcher {
+  &:not([data-ready]) {
+    visibility: hidden;
+  }
+
+  > .btn .bi {
+    font-size: $type-size-xl;
+    line-height: 1;
+  }
+
+  .dropdown-menu {
+    padding: $space-1;
+  }
+
+  .dropdown-item[aria-pressed="true"] {
+    color: var(--theme-accent);
+    background-color: var(--theme-primary-subtle);
+  }
+
+  [aria-pressed="false"] .theme-check {
+    visibility: hidden;
+  }
+}
+
+@media (scripting: none) {
+  .theme-switcher {
+    display: none !important;
+  }
+}
+
+// Native disclosures are usable until the Bootstrap offcanvas is ready.
+html:not(.navigation-enhanced) .enhanced-navigation,
+html.navigation-enhanced .native-navigation {
+  display: none !important;
+}
+
+.native-navigation-panel {
+  position: absolute;
+  top: 100%;
+  inset-inline: 0;
+  max-height: calc(100dvh - 4rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.native-navigation > summary,
+.docs-toc summary.btn {
+  list-style: none;
+  cursor: pointer;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+.native-navigation > summary:focus-visible {
+  outline-offset: -$shape-focus-offset;
+}
+
+// Reserve the control's space during initialization to avoid a header jump.
+doc-version-select:not([data-ready]) {
+  visibility: hidden;
+}
+
+@media (scripting: none) {
+  doc-version-select {
+    display: none !important;
+  }
+}
+
+doc-version-select {
+  .dropdown-item.current {
+    font-weight: $type-weight-semibold;
+    background-color: var(--theme-primary-subtle);
+    color: var(--theme-accent);
+    box-shadow: inset 3px 0 0 var(--theme-accent);
+  }
+}
+
+.docs-sidebar,
+.docs-toc-content {
+  nav {
+    a {
+      display: block;
+      padding: .125rem 0 .125rem $space-3;
+      color: inherit;
+      text-decoration: none;
+      border-left: .125rem solid transparent;
+
+      &:hover {
+        color: var(--theme-accent);
+      }
+
+      &.active {
+        color: var(--theme-accent);
+        font-weight: $type-weight-semibold;
+      }
+    }
+  }
+}
+
+.docs-sidebar {
+  grid-area: sidebar;
+  font-size: $type-size-sm;
+  line-height: $type-leading-navigation;
+
+  nav {
+    span {
+      display: block;
+      font-size: $type-size-base;
+      line-height: $type-leading-normal;
+      padding-top: $space-2;
+      padding-bottom: $space-2;
+      font-weight: $type-weight-semibold;
+    }
+
+    ul {
+      padding-left: 0;
+      margin-bottom: $space-2;
+      list-style: none;
+    }
+  }
+}
+
+.docs-location {
+  grid-area: location;
+  font-size: $type-size-sm;
+  line-height: $type-leading-navigation;
+  padding-top: $space-4;
+}
+
+.docs-toc {
+  --docs-toc-line-height: #{$type-leading-navigation};
+  grid-area: toc;
+  font-size: $type-size-sm;
+  line-height: var(--docs-toc-line-height);
+
+  .btn {
+    --bs-btn-font-size: #{$type-size-sm};
+  }
+}
+
+.docs-bottom-navigation {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $space-4;
+  font-size: $type-size-base;
+  line-height: $type-leading-normal;
+
+  &__link {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    min-width: 0;
+
+    svg {
+      flex: 0 0 16px;
+    }
+  }
+
+  &__text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__link--next {
+    grid-column: 2;
+    justify-content: flex-end;
+    text-align: right;
+  }
+}
+
+.docs-toc-content {
+  nav {
+    ul {
+      padding-left: 0;
+      margin-bottom: 0;
+      list-style: none;
+
+      ul {
+        padding-left: $space-4;
+        font-size: $type-size-xs;
+        line-height: $type-leading-navigation-nested;
+
+        a {
+          padding-block: .0625rem;
+        }
+      }
+    }
+  }
+}
+
+.site-header .offcanvas-body {
+  overscroll-behavior-y: none;
+}
+
+@include media-breakpoint-up(md) {
+  .docs-sidebar {
+    --docs-sticky-offset: calc(var(--docs-intro-top) + (var(--docs-heading-line-height) - var(--docs-search-control-height)) / 2);
+    --docs-sticky-top: calc(var(--site-header-height) + var(--docs-sticky-offset));
+
+    position: sticky;
+    top: var(--docs-sticky-top);
+    margin-top: var(--docs-sticky-offset);
+    display: flex !important;
+    flex-direction: column;
+    align-self: start;
+    height: auto;
+    max-height: calc(100vh - var(--docs-sticky-top) - 2rem);
+    padding-left: $space-1;
+    margin-left: -.25rem;
+    min-width: 13rem;
+
+    // The search button stays outside the only scrollport. Gradients are
+    // overlays on the menu content, not masks on the scrollbar or button.
+    .docs-menu-container {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+
+      &::before, &::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 1rem;
+        height: 1rem;
+        z-index: 1;
+        pointer-events: none;
+      }
+
+      &::before {
+        top: 0;
+        background: linear-gradient(to bottom, var(--theme-surface), transparent);
+      }
+
+      &::after {
+        bottom: 0;
+        background: linear-gradient(to top, var(--theme-surface), transparent);
+      }
+
+      nav {
+        max-height: calc(100vh - var(--docs-sticky-top) - 2rem - var(--docs-search-control-height) - .5rem);
+        overflow-y: auto;
+        overscroll-behavior-y: auto;
+        padding-bottom: 1.25rem;
+      }
+    }
+  }
+}
+
+@include media-breakpoint-up(lg) {
+  .docs-toc {
+    --docs-sticky-offset: calc(var(--docs-intro-top) + (var(--docs-heading-line-height) - var(--docs-toc-line-height)) / 2);
+    --docs-sticky-top: calc(var(--site-header-height) + var(--docs-sticky-offset));
+
+    position: sticky;
+    top: var(--docs-sticky-top);
+    margin-top: var(--docs-sticky-offset);
+    right: 0;
+    z-index: 2;
+    align-self: start;
+    overflow-y: auto;
+    max-height: calc(100vh - var(--docs-sticky-top) - 2rem);
+  }
+}

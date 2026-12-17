@@ -35,7 +35,7 @@
   @extend .bi;
 
   &::before {
-    margin-inline-end: .5rem;
+    margin-inline-end: $space-2;
   }
 }
 
@@ -61,7 +61,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: inherit;
-  gap: .75rem 1rem;
+  gap: $space-3 $space-4;
   margin-bottom: 0;
 }
 
@@ -89,7 +89,7 @@
 
 .content-tabs {
   .btn-group > .btn {
-    padding: .4rem .75rem;
+    padding: .4rem $space-3;
     font-size: $type-size-sm;
     line-height: $type-leading-normal;
     white-space: nowrap;
@@ -145,7 +145,7 @@
 // Optional per-container overrides: --organization-color, --organization-font-size,
 // --organization-font-weight.
 .organization-item {
-  padding: .5rem;
+  padding: $space-2;
   color: var(--organization-color, var(--theme-text-muted));
   font-size: var(--organization-font-size, #{$type-size-base});
   font-weight: var(--organization-font-weight, #{$type-weight-semibold});
@@ -198,6 +198,19 @@
   }
 }
 
+// Both the native fallback and Bootstrap use the same slide geometry.
+.content-carousel {
+  .carousel-inner::after {
+    display: none;
+  }
+
+  .carousel-item {
+    display: block;
+    float: none;
+    margin: 0;
+  }
+}
+
 // Without JavaScript, expose every slide through native horizontal scrolling.
 .content-carousel:not(.is-enhanced) {
   .carousel-inner {
@@ -206,15 +219,8 @@
     scroll-snap-type: x mandatory;
   }
 
-  .carousel-inner::after {
-    display: none;
-  }
-
   .carousel-item {
-    display: block;
-    float: none;
     flex: 0 0 100%;
-    margin: 0;
     scroll-snap-align: start;
   }
 
@@ -228,16 +234,9 @@
   .carousel-inner {
     display: grid;
     align-items: center;
-
-    &::after {
-      display: none;
-    }
   }
 
   .carousel-item {
-    display: block;
-    float: none;
-    margin: 0;
     grid-area: 1 / 1;
     visibility: hidden;
   }
@@ -322,8 +321,8 @@
 
   // Half a gap on each side keeps spacing identical at the loop boundary.
   .stripe-items {
-    gap: var(--stripe-gap, 1rem);
-    padding-inline: calc(var(--stripe-gap, 1rem) / 2);
+    gap: var(--stripe-gap, $space-4);
+    padding-inline: calc(var(--stripe-gap, $space-4) / 2);
   }
 }
 

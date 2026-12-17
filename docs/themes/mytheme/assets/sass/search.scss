@@ -1,0 +1,89 @@
+// Documentation search dialog and controls.
+// Reserve the control's space during initialization to avoid a header jump.
+html:not(.search-ready) .search-control {
+  visibility: hidden;
+}
+
+@media (scripting: none) {
+  .search-control {
+    display: none !important;
+  }
+}
+
+.search-results .list-group-item-action.search-result-active {
+  background-color: var(--bs-list-group-action-hover-bg);
+  box-shadow: inset 3px 0 0 var(--theme-accent);
+}
+
+.docs-search-footer {
+  justify-content: center;
+  gap: $space-6;
+  color: var(--theme-text-muted);
+  font-size: $type-size-sm;
+
+  &__item, &__keys {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+  }
+
+  kbd {
+    min-width: 1.5rem;
+    text-align: center;
+    padding: .125rem .375rem;
+    color: inherit;
+    background: var(--theme-surface-muted);
+    border: $shape-border-width solid var(--theme-border);
+    border-radius: $shape-radius-small;
+    font-size: $type-size-2xs;
+  }
+}
+
+doc-search {
+  margin-top: 7rem;
+
+  .modal-body {
+    min-height: 25vh;
+    max-height: 60vh;
+  }
+}
+
+// Treat the icon and search input as one visual control.
+.search-field {
+  min-width: 0;
+
+  &:focus-within {
+    outline: $shape-focus-width solid var(--theme-accent);
+
+    .search-bar:focus-visible {
+      outline: none;
+    }
+  }
+}
+
+@include media-breakpoint-up(md) {
+  .docs-sidebar {
+    .docs-search-button {
+      flex: 0 0 auto;
+      padding-bottom: $space-2;
+      padding-right: .9rem;
+
+      button {
+        --bs-btn-hover-bg: var(--theme-surface-muted);
+        --bs-btn-hover-color: var(--theme-text-muted);
+        --bs-btn-hover-border-color: var(--theme-text-muted);
+        --bs-btn-font-size: #{$type-size-sm};
+        height: var(--docs-search-control-height);
+        padding: $space-1 .625rem;
+        gap: $space-2;
+      }
+
+      .docs-search-shortcut {
+        margin-left: auto;
+        flex-shrink: 0;
+        font-size: $type-size-2xs;
+        font-weight: $type-weight-medium;
+      }
+    }
+  }
+}
