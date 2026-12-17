@@ -1,9 +1,9 @@
 .landingpage {
-  font-size: clamp(1rem, .875rem + .25vw, 1.0625rem);
-  line-height: 1.55;
+  font-size: $type-size-base;
+  line-height: $type-leading-normal;
 
   .landing-section {
-    padding-block: clamp(3rem, 5.5vw, 5rem);
+    padding-block: clamp($space-12, 5.5vw, $space-20);
   }
 
   @include media-breakpoint-up(xxl) {
@@ -18,16 +18,17 @@
 
   h2 {
     margin-top: 0;
-    font-size: clamp(1.75rem, 1.35rem + 1.25vw, 2.25rem);
-    line-height: 1.17;
-    letter-spacing: -.026em;
+    font-size: $type-heading-1;
+    font-weight: $type-weight-semibold;
+    line-height: $type-leading-heading;
+    letter-spacing: $type-tracking-large;
     text-wrap: balance;
-    margin-bottom: 1.5rem;
+    margin-bottom: $space-6;
   }
 
   h2.discrete,
   h2.text-center {
-    margin-bottom: 1rem;
+    margin-bottom: $space-4;
   }
 
   .section-intro {
@@ -36,12 +37,8 @@
   }
 
   .compact-grid {
-    .grid-entry-title {
-      font-size: clamp(1.125rem, 1rem + .35vw, 1.375rem);
-    }
-
     p {
-      margin-bottom: .65rem;
+      margin-bottom: $space-3;
     }
   }
 
@@ -58,12 +55,12 @@
 
   .hero {
     .hero-title {
-      font-size: clamp(2.15rem, 4.14vw, 3.5rem);
-      font-weight: 700;
+      font-size: clamp($type-size-display-min, 4.14vw, $type-size-display-max);
+      font-weight: $type-weight-bold;
       color: var(--theme-text-emphasis);
-      line-height: 1.09;
-      letter-spacing: -.04em;
-      margin: 0 0 1.75rem;
+      line-height: $type-leading-tight;
+      letter-spacing: $type-tracking-display;
+      margin: 0 0 $space-6;
       text-wrap: balance;
 
       .text-accent {
@@ -73,7 +70,7 @@
 
     .intro {
       max-width: 29em;
-      margin-bottom: 2rem;
+      margin-bottom: $space-8;
     }
 
     .image-block {
@@ -88,22 +85,22 @@
   }
 
   .step-grid {
-    --bs-gutter-y: .75rem;
-    margin-bottom: 1rem;
+    --bs-gutter-y: #{$space-3};
+    margin-bottom: $space-4;
 
     .grid-entry-title {
       gap: 1rem;
-      font-size: 1.125rem;
-      margin-bottom: .25rem;
+      font-size: $type-size-lg;
+      margin-bottom: $space-1;
     }
 
     p {
-      margin: 0 0 .25rem 2.45rem;
+      margin: 0 0 $space-1 2.45rem;
     }
   }
 
   .testimonials {
-    padding-top: clamp(2.75rem, 4vw, 4rem);
+    padding-top: clamp(2.75rem, 4vw, $space-16);
     padding-bottom: 1.75rem;
   }
 
@@ -118,11 +115,11 @@
   }
 
   .sponsors-title {
-    font-size: .8125rem;
-    font-weight: 500;
+    font-size: $type-size-xs;
+    font-weight: $type-weight-medium;
     color: var(--theme-text-muted);
-    line-height: 1.4;
-    margin-bottom: .75rem;
+    line-height: $type-leading-compact;
+    margin-bottom: $space-3;
   }
 
   .sponsor-logos {
@@ -158,7 +155,7 @@
     }
 
     .hero .hero-title {
-      font-size: clamp(1.95rem, 8vw, 2.7rem);
+      font-size: clamp($type-size-display-min, 8vw, 2.7rem);
     }
 
     .cta-actions {

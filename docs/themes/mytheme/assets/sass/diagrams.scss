@@ -69,7 +69,7 @@
 
   .heading {
     font-size: 15px;
-    font-weight: 600;
+    font-weight: $type-weight-semibold;
   }
 
   .detail,
@@ -88,7 +88,7 @@
 
   .stage-heading {
     font-size: 13px;
-    font-weight: 500;
+    font-weight: $type-weight-medium;
   }
 
   .system-label {
@@ -134,7 +134,7 @@
 
   .detail {
     font-size: 13px;
-    font-weight: 500;
+    font-weight: $type-weight-medium;
   }
 }
 

@@ -18,7 +18,7 @@
 <section class="landing-section{{ if eq $background "muted" }} bg-body-tertiary{{ end }}{{ if eq $align "center" }} text-center{{ end }} {{ .Get "class" }}">
     <div class="container">
         {{ with .Get "title" }}
-        <h2 class="display-6 fw-bold text-body-emphasis {{ if eq $titleAlign "center" }}text-center{{ end }} {{ $.Get "title-class" }}">{{ . }}</h2>
+        <h2 class="text-body-emphasis {{ if eq $titleAlign "center" }}text-center{{ end }} {{ $.Get "title-class" }}">{{ . }}</h2>
         {{ end }}
         {{ .Inner }}
     </div>

@@ -1,12 +1,13 @@
 // Shared code block presentation for all page types.
 pre {
   border-radius: .4rem;
-  padding: .75rem;
+  padding: $space-3;
+  margin-block: $space-4;
   background-color: var(--theme-surface-muted);
   color: var(--theme-text);
   border: 1px solid var(--theme-border);
-  font-size: .875rem;
-  line-height: 1.5;
+  font-size: $type-size-sm;
+  line-height: $type-leading-normal;
   overflow-x: auto;
 
   code {
@@ -30,7 +31,7 @@ pre {
 // The script adds this wrapper only for code blocks longer than 15 lines.
 // Without JavaScript, all preformatted content stays fully visible.
 .code-block {
-  margin-bottom: 1rem;
+  margin-block: $space-4;
   border-radius: .4rem;
   background-color: var(--theme-surface-muted);
   border: 1px solid var(--theme-border);
@@ -41,7 +42,7 @@ pre {
 
     > pre,
     > .highlight pre {
-      margin-bottom: 0;
+      margin-block: 0;
       border-radius: 0;
       border: 0;
     }
@@ -68,9 +69,9 @@ pre {
     border: 0;
     background: transparent;
     color: var(--theme-text-muted);
-    font-size: .875rem;
-    font-weight: 500;
-    line-height: 1.4;
+    font-size: $type-size-sm;
+    font-weight: $type-weight-medium;
+    line-height: $type-leading-compact;
     cursor: pointer;
 
     &::before {
