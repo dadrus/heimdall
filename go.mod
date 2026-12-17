@@ -3,7 +3,7 @@ module github.com/dadrus/heimdall
 go 1.27.5
 
 require (
-	cel.dev/cel-go v0.33.4
+	cel.dev/cel-go v0.33.5
 	github.com/DmitriyVTitov/size v1.5.0
 	github.com/Masterminds/sprig/v3 v3.3.0
 	github.com/alicebob/miniredis/v2 v2.41.0
