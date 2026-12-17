@@ -406,7 +406,7 @@
 ////
 //// Style anchor elements.
 //
-//$link-color:                              $primary !default;
+$link-color:                               #0b5ed7 !default; // Readable on light surfaces and subtle callouts.
 //$link-decoration:                         underline !default;
 //$link-shade-percentage:                   20% !default;
 //$link-hover-color:                        shift-color($link-color, $link-shade-percentage) !default;

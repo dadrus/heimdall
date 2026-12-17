@@ -150,6 +150,20 @@
     transition: filter .2s ease, opacity .2s ease;
   }
 
+  .organization-icon-dark {
+    display: none;
+  }
+
+  [data-bs-theme="dark"] & {
+    .organization-icon-light {
+      display: none;
+    }
+
+    .organization-icon-dark {
+      display: block;
+    }
+  }
+
   &.organization-item-with-name img {
     width: 2rem;
     max-height: 2rem;
@@ -230,6 +244,9 @@
 }
 
 .content-carousel {
+  // Our Bootstrap Icons already inherit the adaptive text color.
+  --bs-carousel-control-icon-filter: none;
+
   .carousel-control-prev,
   .carousel-control-next {
     width: 2.75rem;

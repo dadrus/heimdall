@@ -211,12 +211,15 @@ div[id],
 .conum,
 .callout-list > li::before {
   display: inline-block;
-  width: 1.35em;
-  height: 1.35em;
-  border: 1px solid;
+  width: 1.25rem;
+  height: 1.25rem;
   border-radius: 50%;
-  font: normal .875rem / calc(1.35em - 2px) var(--bs-body-font-family);
+  background-color: var(--bs-primary-bg-subtle);
+  color: var(--bs-primary-text-emphasis);
+  font: 600 .75rem / 1.25rem var(--bs-body-font-family);
   text-align: center;
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle;
 }
 
 .callout-list {
