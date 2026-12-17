@@ -2,9 +2,7 @@
   "name": "heimdall-docs",
   "version": "1.0.0",
   "description": "Heimdall documentation",
-  "main": "index.html",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "hugo serve -D --logLevel debug --noHTTPCache --disableFastRender -d /tmp/hemdall-docs",
     "build": "hugo --minify -d ./public"
   },

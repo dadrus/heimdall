@@ -30,19 +30,12 @@ markup:
       source-highlighter: rouge
       icons: font
 
+disableKinds: [taxonomy, term]
+
 outputs:
-  home:
-    - html
-    - rss
-    - json
-  page:
-    - html
-    - rss
-    - json
-  section:
-    - html
-    - rss
-    - json
+  home: [html, json]
+  page: [html]
+  section: [html]
 
 menu:
   main:
@@ -78,7 +71,6 @@ params:
   version_file: /heimdall/data.json
   search_index_file: /heimdall/x-current-version/index.json
   path_prefix: /heimdall/x-current-version
-  docs_entry_point: /docs/getting_started/discover_heimdall.adoc
 
 module:
   mounts:

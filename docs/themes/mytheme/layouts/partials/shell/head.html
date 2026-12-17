@@ -23,10 +23,6 @@
   {{- $style := resources.Get "sass/main.scss" | css.Sass $options | minify -}}
   <link rel="stylesheet" href="{{ $style.RelPermalink }}" media="screen">
 
-  <!--
-      include a favicon for your site if you have it, else omit the line below
-      Location of favicon can be in mytheme/static/favicon.ico
-  -->
-  <link rel='shortcut icon' type='image/x-icon' href='/favicon.ico' />
+  <link rel="icon" type="image/svg+xml" href="{{ (resources.Get "brand/heimdall.svg").RelPermalink }}">
 
 </head>

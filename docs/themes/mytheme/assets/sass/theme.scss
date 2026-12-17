@@ -112,8 +112,7 @@
   --bs-btn-disabled-border-color: var(--theme-border-control);
 }
 
-.form-control,
-.form-select {
+.form-control {
   border-color: var(--theme-border-control);
 
   &:focus {
@@ -136,11 +135,6 @@
   --bs-dropdown-link-active-bg: var(--theme-primary);
 }
 
-.nav-pills {
-  --bs-nav-pills-link-active-color: var(--theme-on-primary);
-  --bs-nav-pills-link-active-bg: var(--theme-primary);
-}
-
 // Bootstrap also applies its focus shadow to active buttons.
 .btn {
   --bs-btn-focus-box-shadow: none;
@@ -150,7 +144,6 @@
 :where(a, button, summary, input, select, textarea, [tabindex="0"]):focus-visible,
 .btn:focus-visible,
 .form-control:focus-visible,
-.form-select:focus-visible,
 .btn-close:focus-visible,
 .navbar-toggler:focus-visible {
   outline: $shape-focus-width solid var(--theme-accent);

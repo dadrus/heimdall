@@ -15,27 +15,16 @@
   font-display: swap;
 }
 
+.brand-symbols {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
 // Use the same accent hue as links in both color modes.
 .text-accent {
   color: var(--theme-accent);
 }
-
-.jumbotron {
-  padding: 4rem 2rem;
-  margin-bottom: 2rem;
-  background-color: var(--theme-surface-muted);
-  border-radius: $shape-radius;
-}
-
-.nav .nav {
-  padding-left: 1rem;
-
-  .nav-link {
-    padding-top: calc(var(--bs-nav-link-padding-y) / 2);
-    padding-bottom: calc(var(--bs-nav-link-padding-y) / 2);
-  }
-}
-
 
 footer {
   font-size: $type-size-sm;
@@ -505,25 +494,6 @@ doc-version-select {
   }
 }
 
-#search-suggestions {
-  position: absolute;
-  left: 0;
-  width: auto;
-  max-width: 460px;
-  white-space: nowrap;
-  z-index: 999;
-  overflow: scroll;
-  top: 3rem;
-
-  &:has(div:nth-last-child(n + 3)) {
-    height: calc(100vh - 10rem);
-  }
-}
-
-.search-result:last-of-type {
-  border-bottom: 0;
-}
-
 .search-results .list-group-item-action.search-result-active {
   background-color: var(--bs-list-group-action-hover-bg);
   box-shadow: inset 3px 0 0 var(--theme-accent);
@@ -774,18 +744,6 @@ doc-version-select {
       }
     }
   }
-}
-
-.mw-25 {
-  max-width: 25%;
-}
-
-.mw-50 {
-  max-width: 50%;
-}
-
-.mw-75 {
-  max-width: 75%;
 }
 
 // breakpoint sm
