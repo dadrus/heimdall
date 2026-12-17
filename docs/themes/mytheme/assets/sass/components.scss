@@ -57,8 +57,7 @@
   line-height: 1.55;
 }
 
-.actions,
-.actions > p {
+.actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: inherit;
@@ -368,8 +367,7 @@
 
 // Do not reserve trailing paragraph spacing within a tab panel.
 .content-tabs > .tab-content > .tab-pane {
-  > p:last-child,
-  > .paragraph:last-child > p {
+  > p:last-child {
     margin-bottom: 0;
   }
 }

@@ -22,7 +22,7 @@ security:
 markup:
   asciidocExt:
     extensions: ['asciidoctor-diagram', 'asciidoctor-html5s']
-    backend: html5
+    backend: html5s
     trace: true
     verbose: true
     workingFolderCurrent: true

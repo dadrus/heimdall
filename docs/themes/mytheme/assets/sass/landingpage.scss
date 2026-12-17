@@ -12,13 +12,7 @@
     }
   }
 
-  // Asciidoctor wraps paragraphs in .paragraph. Use the same line-height
-  // as the surrounding landing page instead of the documentation default.
-  .paragraph p {
-    line-height: inherit;
-  }
-
-  .layout-grid > .layout-grid-entry > .paragraph:last-child > p {
+  .layout-grid > .layout-grid-entry > p:last-child {
     margin-bottom: 0;
   }
 
@@ -46,12 +40,8 @@
       font-size: clamp(1.125rem, 1rem + .35vw, 1.375rem);
     }
 
-    .paragraph p {
+    p {
       margin-bottom: .65rem;
-    }
-
-    .layout-grid-entry > .paragraph:last-child > p {
-      margin-bottom: 0;
     }
   }
 
@@ -62,7 +52,7 @@
     margin-inline: auto;
   }
 
-  .imageblock {
+  .image-block {
     width: 100%;
   }
 
@@ -86,7 +76,7 @@
       margin-bottom: 2rem;
     }
 
-    .imageblock {
+    .image-block {
       max-width: 36rem;
       margin-inline: auto;
       margin-bottom: 0;
@@ -133,10 +123,6 @@
     color: var(--theme-text-muted);
     line-height: 1.4;
     margin-bottom: .75rem;
-
-    p {
-      margin-bottom: 0;
-    }
   }
 
   .sponsor-logos {
@@ -160,7 +146,7 @@
         justify-content: center;
       }
 
-      .imageblock {
+      .image-block {
         max-width: 30rem;
       }
     }
@@ -175,8 +161,7 @@
       font-size: clamp(1.95rem, 8vw, 2.7rem);
     }
 
-    .cta-actions,
-    .cta-actions > p {
+    .cta-actions {
       flex-direction: column;
       align-items: center;
       width: 100%;

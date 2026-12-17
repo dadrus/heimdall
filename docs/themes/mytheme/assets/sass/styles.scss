@@ -45,17 +45,39 @@ footer {
   }
 }
 
-.imageblock {
-  .title {
-    font-weight: bold;
-  }
+// Content emitted by the Asciidoctor HTML5s backend.
+.image-block {
+  margin-bottom: 1.5rem;
 
   img {
-    height: auto !important;
-    max-width: 100% !important;
+    @extend .img-fluid;
   }
+}
 
-  margin-bottom: 1.5rem;
+.image-block > figcaption,
+.example-block > figcaption,
+.api-reference .api-example__title {
+  @extend .fw-bold;
+}
+
+.example-block > figcaption,
+.api-reference .api-example__title {
+  margin-bottom: .5rem;
+}
+
+.table-block {
+  @extend .table-responsive;
+
+  > table {
+    @extend .table;
+    @extend .table-sm;
+    @extend .table-borderless;
+    --bs-table-color: var(--theme-text);
+
+    > :not(caption) > * > * {
+      vertical-align: top;
+    }
+  }
 }
 
 h2 {
@@ -78,60 +100,54 @@ h4 {
   font-size: 1.2rem;
 }
 
-div[id] {
+div[id],
+.docs-content [id] {
   scroll-margin-top: 5rem;
 }
 
-.paragraph p,
-.api-reference p {
-  line-height: 1.7;
+// A shared reading rhythm for documentation prose, lists and descriptions.
+.docs-intro,
+.docs-content {
+  line-height: 1.65;
 }
 
-.exampleblock {
+.docs-content h2 {
+  margin-top: 2.5rem;
+}
+
+.example-block {
   margin: 2rem 0;
 }
 
-.exampleblock .title,
-.api-reference .api-example__title {
-  font-weight: bold;
-  margin-bottom: .5rem;
-}
-
-.listingblock {
-  b {
-    display: none;
-  }
-}
-
-.colist {
-  b {
-    display: none;
-  }
-
-  td {
-    vertical-align: top;
-    padding-bottom: .3rem;
-  }
-}
-
-.conum {
-  border: 1px solid;
-  border-radius: 100%;
+// Keep the code marker and its explanation visually identifiable as a pair.
+.conum,
+.callout-list > li::before {
   display: inline-block;
-  font-style: normal;
-  line-height: 1.2;
+  width: 1.35em;
+  height: 1.35em;
+  border: 1px solid;
+  border-radius: 50%;
+  font: normal .875rem / calc(1.35em - 2px) var(--bs-body-font-family);
   text-align: center;
-  width: 1.25em;
-  height: 1.25em;
-  letter-spacing: -.25ex;
-  text-indent: -.25ex;
-  font-size: calc(13.5 / var(--rem-base) * 1rem);
-  font-family: var(--body-font-family);
-  margin-right: 1rem;
 }
 
-.conum[data-value]::after {
-  content: attr(data-value)
+.callout-list {
+  padding-inline-start: 2rem;
+
+  > li {
+    position: relative;
+
+    &::marker {
+      content: "";
+    }
+
+    &::before {
+      content: counter(list-item);
+      position: absolute;
+      inset-inline-start: -2rem;
+      top: .25rem;
+    }
+  }
 }
 
 code {
@@ -139,99 +155,88 @@ code {
   font-family: var(--bs-font-monospace);
   color: var(--theme-text);
   overflow-wrap: break-word;
-  //word-break: break-all;
 }
 
-p, td {
-  code {
-    background-color: var(--theme-surface-muted);
-    border-radius: .375rem;
-    border: solid 1px var(--theme-border);
-    padding: .125rem .25em;
+// Inline code uses the same appearance in paragraphs, lists and tables,
+// including links, without affecting source code blocks.
+:where(p, li, td, th, dt, dd) code:not(pre code) {
+  background-color: var(--theme-surface-muted);
+  border-radius: .375rem;
+  border: solid 1px var(--theme-border);
+  padding: .125rem .25em;
+}
+
+.docs-content :is(ul, ol) > li {
+  margin-bottom: .5rem;
+
+  &:last-child {
+    margin-bottom: 0;
   }
-}
 
-.ulist, .olist {
-  li {
-    p {
-      margin-bottom: .5rem;
+  > p {
+    margin-bottom: .5rem;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  // Keep a property's description or a nested step close to its label.
+  &:has(> p + p) {
+    margin-bottom: .75rem;
+
+    > p:not(:last-child) {
+      margin-bottom: .25rem;
     }
 
-    &:last-of-type {
-      p {
-        margin-bottom: 0;
-      }
-    }
-  }
-}
-
-td {
-  b {
-    vertical-align: top;
-  }
-}
-
-.admonitionblock {
-  padding: 1rem;
-  margin-top: 1.25rem;
-  margin-bottom: 1.25rem;
-  border: 1px solid var(--theme-border);
-  border-radius: .4rem;
-
-  table {
-    margin-top: 2rem;
-
-    td.icon {
-      position: relative;
-
-      i {
-        position: absolute;
-        top: -30px;
-        text-decoration-style: double;
-      }
-
-      i[title]::after {
-        content: attr(title);
-        font-weight: bold;
-        font-style: normal;
-      }
-
-      i[title] {
-        &::after,
-        &::before {
-          display: inline;
-        }
-      }
+    &:last-child {
+      margin-bottom: 0;
     }
   }
 }
 
-.tip {
-  color: var(--bs-success-text-emphasis);
-  border-color: var(--bs-success-border-subtle);
-  border-left-color: var(--bs-success-text-emphasis);
-  border-left-width: .3rem;
-}
+.admonition-block {
+  @extend .p-3;
+  @extend .rounded;
+  margin-block: 1.25rem;
+  border: var(--bs-border-width) solid var(--theme-border);
+  border-inline-start-width: .3rem;
 
-.note {
-  color: var(--bs-info-text-emphasis);
-  border-color: var(--bs-info-border-subtle);
-  border-left-color: var(--bs-info);
-  border-left-width: .3rem;
-}
+  > .block-title {
+    @extend .fw-bold;
+    margin-bottom: .5rem;
+    line-height: inherit;
+    color: inherit;
+  }
 
-.caution {
-  color: var(--bs-warning-text-emphasis);
-  border-color: var(--bs-warning-border-subtle);
-  border-left-color: var(--bs-warning);
-  border-left-width: .3rem;
-}
+  > :last-child {
+    margin-bottom: 0;
+  }
 
-.warning {
-  color: var(--bs-danger-text-emphasis);
-  border-color: var(--bs-danger-border-subtle);
-  border-left-color: var(--bs-danger);
-  border-left-width: .3rem;
+  &.tip {
+    color: var(--bs-success-text-emphasis);
+    border-color: var(--bs-success-border-subtle);
+    border-inline-start-color: var(--bs-success-text-emphasis);
+  }
+
+  &.note {
+    color: var(--bs-info-text-emphasis);
+    border-color: var(--bs-info-border-subtle);
+    border-inline-start-color: var(--bs-info);
+  }
+
+  &.caution {
+    color: var(--bs-warning-text-emphasis);
+    border-color: var(--bs-warning-border-subtle);
+    border-inline-start-color: var(--bs-warning);
+  }
+
+  &.warning,
+  &.important {
+    color: var(--bs-danger-text-emphasis);
+    border-color: var(--bs-danger-border-subtle);
+    border-inline-start-color: var(--bs-danger);
+  }
 }
 
 // Use the same navigation colors across the landing page and documentation.

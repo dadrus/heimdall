@@ -33,27 +33,25 @@
   {{ with $item.parameters }}
     <p class="api-operation__section-label">Parameters</p>
     {{/* Match the property lists under Docs > Configuration Reference > Type Definitions. */}}
-    <div class="ulist">
-      <ul class="api-definition-list">
-        {{ range . }}
-          {{ $parameter := . }}
-          {{ $schema := default (dict) $parameter.schema }}
-          <li class="api-parameter">
-            <p>
-              <strong><code>{{ $parameter.name }}</code></strong>{{ with $schema.type }}: <em>{{ . }}{{ with $schema.format }} ({{ . }}){{ end }}</em>{{ end }}
-              ({{ index $parameter "in" }}, {{ if $parameter.required }}required{{ else }}optional{{ end }})
-            </p>
-            {{ with $parameter.description }}<div class="paragraph">{{ $page.RenderString (dict "markup" "markdown") . }}</div>{{ end }}
-            {{ if or $schema.properties $schema.items }}
-              {{ partial "openapi/schema.html" (dict "schema" $schema "page" $page) }}
-            {{ else }}
-              {{ with $schema.description }}<div class="paragraph">{{ $page.RenderString (dict "markup" "markdown") . }}</div>{{ end }}
-            {{ end }}
-            {{ if isset $parameter "example" }}<p>Example: <code>{{ $parameter.example }}</code></p>{{ end }}
-          </li>
-        {{ end }}
-      </ul>
-    </div>
+    <ul class="api-definition-list">
+      {{ range . }}
+        {{ $parameter := . }}
+        {{ $schema := default (dict) $parameter.schema }}
+        <li class="api-parameter">
+          <p>
+            <strong><code>{{ $parameter.name }}</code></strong>{{ with $schema.type }}: <em>{{ . }}{{ with $schema.format }} ({{ . }}){{ end }}</em>{{ end }}
+            ({{ index $parameter "in" }}, {{ if $parameter.required }}required{{ else }}optional{{ end }})
+          </p>
+          {{ with $parameter.description }}<div>{{ $page.RenderString (dict "markup" "markdown") . }}</div>{{ end }}
+          {{ if or $schema.properties $schema.items }}
+            {{ partial "openapi/schema.html" (dict "schema" $schema "page" $page) }}
+          {{ else }}
+            {{ with $schema.description }}<div>{{ $page.RenderString (dict "markup" "markdown") . }}</div>{{ end }}
+          {{ end }}
+          {{ if isset $parameter "example" }}<p>Example: <code>{{ $parameter.example }}</code></p>{{ end }}
+        </li>
+      {{ end }}
+    </ul>
   {{ end }}
 
   {{ with $operation.requestBody }}
