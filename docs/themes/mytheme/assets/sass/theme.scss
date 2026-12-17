@@ -1,0 +1,13 @@
+// Semantic colors used by our own components, mapped to Bootstrap.
+:root,
+[data-bs-theme] {
+  --theme-text: var(--bs-body-color);
+  --theme-text-muted: var(--bs-secondary-color);
+  --theme-text-emphasis: var(--bs-emphasis-color);
+  --theme-surface: var(--bs-body-bg);
+  --theme-surface-muted: var(--bs-tertiary-bg);
+  --theme-surface-hover: var(--bs-secondary-bg);
+  --theme-border: var(--bs-border-color);
+  --theme-accent: var(--bs-link-color);
+  --code-highlight-bg: #122b3b;
+}

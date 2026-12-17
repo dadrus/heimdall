@@ -1,0 +1,21 @@
+# To contribute a testimonial, add an entry and open a pull request.
+# Required: name, testimonial. Optional: affiliation, avatar.
+# Place avatar images in docs/static/images/testimonials/ and reference them
+# as images/testimonials/<filename>. Only contribute images you may publish.
+- name: Kirion
+  testimonial: >-
+    Teams no longer need to worry about authn and authz implementations at the
+    application level, Heimdall is all they need.
+
+- name: Martin
+  testimonial: >-
+    Heimdall allows us to centrally manage all our authentication and
+    authorization needs, while being highly efficient to both develop and operate.
+
+- name: Raphaël Titsworth-Morin
+  affiliation: Co-founder @ Éphémère Creative
+  avatar: images/testimonials/raphael-titsworth-morin.webp
+  testimonial: >-
+    Heimdall makes it easy to add authorization and authentication in front of our
+    services so we don't need to manage that logic inside them. It's light and easy
+    to integrate with third party identity providers.

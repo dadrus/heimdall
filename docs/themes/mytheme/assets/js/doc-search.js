@@ -16,8 +16,8 @@ class SingleResult {
     render() {
         return `
         <a class="list-group-item list-group-item-action" href="${escapeHTML(this.url)}">
-            <div class="fw-bold mb-0 text-secondary">${escapeHTML(this.title)}</div>
-            <div class="text-muted">${this.snippet}</div>
+            <div class="fw-bold mb-0 text-body-secondary">${escapeHTML(this.title)}</div>
+            <div class="text-body-secondary">${this.snippet}</div>
         </a>`
     }
 }

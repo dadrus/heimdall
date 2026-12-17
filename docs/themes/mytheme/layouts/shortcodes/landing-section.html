@@ -1,7 +1,26 @@
-{{ $_hugo_config := `{ "version": 1 }` }}
-<div class="seo container py-5">
-    <h1 class="display-6 fw-bold pt-4 text-body-emphasis col-md-8">{{ .Get "title" }}</h1><br>
-    <div class="col-md-12 fs-5 mb-4">
+{{- $_hugo_config := `{ "version": 1 }` -}}
+{{/* With shortcode version 1, Hugo has already rendered .Inner. A nested
+     shortcode enters its parent's AsciiDoc renderer, so preserve the entire
+     HTML fragment as one passthrough block. Top-level output is inserted as HTML. */}}
+{{- $background := .Get "background" -}}
+{{- $align := .Get "align" -}}
+{{- $titleAlign := .Get "title-align" -}}
+{{- if and $background (ne $background "muted") -}}
+    {{- errorf "landing-section: background must be muted at %s" .Position -}}
+{{- end -}}
+{{- if and $align (ne $align "center") -}}
+    {{- errorf "landing-section: align must be center at %s" .Position -}}
+{{- end -}}
+{{- if and $titleAlign (ne $titleAlign "center") -}}
+    {{- errorf "landing-section: title-align must be center at %s" .Position -}}
+{{- end -}}
+{{ if .Parent }}++++{{ end }}
+<section class="landing-section{{ if eq $background "muted" }} bg-body-tertiary{{ end }}{{ if eq $align "center" }} text-center{{ end }} {{ .Get "class" }}">
+    <div class="container">
+        {{ with .Get "title" }}
+        <h2 class="display-6 fw-bold text-body-emphasis {{ if eq $titleAlign "center" }}text-center{{ end }} {{ $.Get "title-class" }}">{{ . }}</h2>
+        {{ end }}
         {{ .Inner }}
     </div>
-</div>
+</section>
+{{ if .Parent }}++++{{ end }}

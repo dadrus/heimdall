@@ -1,7 +1,22 @@
+// Use the same accent hue as links in both color modes.
+.text-accent {
+  color: var(--theme-accent);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--theme-accent);
+  --bs-btn-border-color: var(--theme-accent);
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--theme-text-muted);
+  --bs-btn-border-color: var(--theme-text-muted);
+}
+
 .jumbotron {
   padding: 4rem 2rem;
   margin-bottom: 2rem;
-  background-color: var(--bs-light);
+  background-color: var(--theme-surface-muted);
   border-radius: .3rem;
 }
 
@@ -16,15 +31,15 @@
 
 
 footer {
-  background-color: rgba(var(--bs-light-rgb), 1) !important;
+  background-color: var(--theme-surface-muted);
 
   a {
-    color: $gray-600;
+    color: var(--theme-text-muted);
     text-decoration: none;
 
     &:hover,
     &:focus {
-      color: $link-color;
+      color: var(--theme-accent);
       text-decoration: underline;
     }
   }
@@ -82,20 +97,6 @@ div[id] {
   margin-bottom: .5rem;
 }
 
-.docs-content pre {
-  border-radius: .4rem;
-  padding: .75rem;
-  box-shadow: inset 0 0 0 1px #5c636a;
-  font-size: .875em;
-  overflow-x: auto;
-
-  code {
-    max-width: none;
-    white-space: pre;
-    overflow-wrap: normal;
-  }
-}
-
 .listingblock {
   b {
     display: none;
@@ -136,28 +137,17 @@ div[id] {
 code {
   font-size: .85em;
   font-family: var(--bs-font-monospace);
-  color: var(--bs-gray-900);
+  color: var(--theme-text);
   overflow-wrap: break-word;
   //word-break: break-all;
 }
 
 p, td {
   code {
-    background-color: rgba(0, 0, 0, .03);
+    background-color: var(--theme-surface-muted);
     border-radius: .375rem;
-    border: solid 1px var(--bs-gray-400);
+    border: solid 1px var(--theme-border);
     padding: .125rem .25em;
-  }
-}
-
-pre code {
-  display: block;
-}
-
-.highlight {
-  code {
-    border: none;
-    color: inherit;
   }
 }
 
@@ -185,8 +175,7 @@ td {
   padding: 1rem;
   margin-top: 1.25rem;
   margin-bottom: 1.25rem;
-  border: 1px solid #e9ecef;
-  border-left-color: rgb(233, 236, 239);
+  border: 1px solid var(--theme-border);
   border-radius: .4rem;
 
   table {
@@ -218,38 +207,59 @@ td {
 }
 
 .tip {
-  color: #0f5132;
-  border-color: #badbcc;
-  border-left-color: #0f5132;
+  color: var(--bs-success-text-emphasis);
+  border-color: var(--bs-success-border-subtle);
+  border-left-color: var(--bs-success-text-emphasis);
   border-left-width: .3rem;
 }
 
 .note {
-  color: #055160;
-  border-color: #b6effb;
-  border-left-color: #5bc0de;
+  color: var(--bs-info-text-emphasis);
+  border-color: var(--bs-info-border-subtle);
+  border-left-color: var(--bs-info);
   border-left-width: .3rem;
 }
 
 .caution {
-  color: #664d03;
-  border-color: #ffecb5;
-  border-left-color: #f0ad4e;
+  color: var(--bs-warning-text-emphasis);
+  border-color: var(--bs-warning-border-subtle);
+  border-left-color: var(--bs-warning);
   border-left-width: .3rem;
 }
 
 .warning {
-  color: #842029;
-  border-color: #f5c2c7;
-  border-left-color: #d9534f;
+  color: var(--bs-danger-text-emphasis);
+  border-color: var(--bs-danger-border-subtle);
+  border-left-color: var(--bs-danger);
   border-left-width: .3rem;
+}
+
+// Use the same navigation colors across the landing page and documentation.
+.site-header {
+  --bs-navbar-color: var(--theme-text-muted);
+  --bs-navbar-hover-color: var(--theme-accent);
+  --bs-navbar-active-color: var(--theme-accent);
+  --bs-navbar-brand-color: var(--theme-text);
+  --bs-navbar-brand-hover-color: var(--theme-accent);
+
+  .btn-link {
+    --bs-btn-color: var(--bs-navbar-color);
+    --bs-btn-hover-color: var(--bs-navbar-hover-color);
+    --bs-btn-active-color: var(--bs-navbar-active-color);
+  }
+
+  .navbar-toggler:focus-visible {
+    outline: 2px solid var(--theme-accent);
+    outline-offset: 2px;
+  }
 }
 
 doc-version-select {
   .dropdown-item.current {
     font-weight: 600;
-    background-color: rgba(255, 255, 255, .1);
-    box-shadow: inset 3px 0 0 var(--bs-primary);
+    background-color: var(--bs-primary-bg-subtle);
+    color: var(--bs-primary-text-emphasis);
+    box-shadow: inset 3px 0 0 var(--theme-accent);
   }
 }
 
@@ -274,13 +284,13 @@ doc-version-select {
 
 .search-results .list-group-item-action.search-result-active {
   background-color: var(--bs-list-group-action-hover-bg);
-  box-shadow: inset 3px 0 0 var(--bs-primary);
+  box-shadow: inset 3px 0 0 var(--theme-accent);
 }
 
 .docs-search-footer {
   justify-content: center;
   gap: 1.5rem;
-  color: var(--bs-secondary-color);
+  color: var(--theme-text-muted);
   font-size: .875rem;
 
   &__item, &__keys {
@@ -294,8 +304,8 @@ doc-version-select {
     text-align: center;
     padding: .125rem .375rem;
     color: inherit;
-    background: var(--bs-tertiary-bg);
-    border: 1px solid var(--bs-border-color);
+    background: var(--theme-surface-muted);
+    border: 1px solid var(--theme-border);
     border-radius: .25rem;
     font-size: .75rem;
   }
@@ -313,12 +323,12 @@ doc-version-select {
     display: none;
     margin-left: 0.5rem;
     text-decoration: none;
-    color: black;
+    color: var(--theme-text);
   }
 
   &:hover {
     display: inline-block;
-    color: blue;
+    color: var(--theme-accent);
   }
 
   h1[id]:hover &,
@@ -358,11 +368,11 @@ doc-version-select {
       border-left: .125rem solid transparent;
 
       &:hover {
-        color: var(--bs-link-color);
+        color: var(--theme-accent);
       }
 
       &.active {
-        color: var(--bs-link-color);
+        color: var(--theme-accent);
         font-weight: 500;
       }
     }
@@ -437,7 +447,7 @@ doc-version-select {
 
   .api-operation__endpoint {
     padding: .375rem .625rem;
-    background-color: var(--bs-tertiary-bg);
+    background-color: var(--theme-surface-muted);
     border: 1px solid var(--bs-border-color-translucent);
     border-radius: .4rem;
   }
@@ -457,93 +467,10 @@ doc-version-select {
   .api-example {
     margin-top: 1rem;
   }
-
-  .highlight {
-    border-radius: .4rem;
-  }
 }
 
 .docs-content details summary {
   cursor: pointer;
-}
-
-// The script adds this wrapper only for code blocks longer than 15 lines.
-// Without JavaScript, all preformatted content stays fully visible.
-.code-block {
-  --code-block-bg: var(--bs-tertiary-bg);
-  --code-block-toggle-color: var(--bs-secondary-color);
-  --code-block-toggle-hover: rgba(0, 0, 0, .04);
-  margin-bottom: 1rem;
-  border-radius: .4rem;
-  background-color: var(--code-block-bg);
-  box-shadow: inset 0 0 0 1px #5c636a;
-  overflow: hidden;
-
-  &.code-block--highlighted {
-    --code-block-bg: #122b3b;
-    --code-block-toggle-color: #dbe8f0;
-    --code-block-toggle-hover: rgba(255, 255, 255, .06);
-  }
-
-  .code-block__viewport {
-    min-width: 0;
-
-    > pre,
-    > .highlight pre {
-      margin-bottom: 0;
-      border-radius: 0;
-      box-shadow: none;
-    }
-
-    > .highlight {
-      border-radius: 0;
-    }
-  }
-
-  &.code-block--collapsed .code-block__viewport {
-    max-height: var(--code-preview-height);
-    overflow: hidden;
-    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2rem), transparent);
-    mask-image: linear-gradient(to bottom, #000 calc(100% - 2rem), transparent);
-  }
-
-  .code-block__toggle {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: .6rem;
-    width: 100%;
-    padding: .55rem 1rem .7rem;
-    border: 0;
-    background: transparent;
-    color: var(--code-block-toggle-color);
-    font-size: .875rem;
-    font-weight: 500;
-    line-height: 1.4;
-    cursor: pointer;
-
-    &::before {
-      content: "";
-      width: .45rem;
-      height: .45rem;
-      border-right: .125rem solid currentColor;
-      border-bottom: .125rem solid currentColor;
-      transform: translateY(-.125rem) rotate(45deg);
-    }
-
-    &:hover {
-      background-color: var(--code-block-toggle-hover);
-    }
-
-    &:focus-visible {
-      outline: .125rem solid var(--bs-primary);
-      outline-offset: -.125rem;
-    }
-  }
-
-  &:not(.code-block--collapsed) .code-block__toggle::before {
-    transform: translateY(.125rem) rotate(225deg);
-  }
 }
 
 // Short CommonMark descriptions are rendered without a <p>; give them the
@@ -578,11 +505,11 @@ doc-version-select {
       border-left: .125rem solid transparent;
 
       &:hover {
-        color: var(--bs-link-color);
+        color: var(--theme-accent);
       }
 
       &.active {
-        color: var(--bs-link-color);
+        color: var(--theme-accent);
         font-weight: 500;
       }
     }
@@ -667,12 +594,12 @@ html, body {
 
       &::before {
         top: 0;
-        background: linear-gradient(to bottom, var(--bs-body-bg), transparent);
+        background: linear-gradient(to bottom, var(--theme-surface), transparent);
       }
 
       &::after {
         bottom: 0;
-        background: linear-gradient(to top, var(--bs-body-bg), transparent);
+        background: linear-gradient(to top, var(--theme-surface), transparent);
       }
 
       nav {
@@ -689,9 +616,9 @@ html, body {
       padding-right: .9rem;
 
       button {
-        --bs-btn-hover-bg: var(--bs-tertiary-bg);
-        --bs-btn-hover-color: var(--bs-secondary-color);
-        --bs-btn-hover-border-color: var(--bs-secondary-color);
+        --bs-btn-hover-bg: var(--theme-surface-muted);
+        --bs-btn-hover-color: var(--theme-text-muted);
+        --bs-btn-hover-border-color: var(--theme-text-muted);
         height: var(--docs-search-control-height);
         padding: .25rem .625rem;
         gap: .5rem;
@@ -754,15 +681,6 @@ html, body {
 }
 
 
-.offcanvas-body .dropdown-item {
-  color: #fff;
-}
-
-.offcanvas-body .dropdown-item:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, .2);
-}
-
 .modal {
   margin-top: 7rem;
 
@@ -778,8 +696,4 @@ html, body {
     -webkit-box-shadow: none;
     box-shadow: none;
   }
-}
-
-.btn-close {
-  background: transparent url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23000'%3e%3cpath d='M.293.293a1 1 0 0 1 1.414 0L8 6.586 14.293.293a1 1 0 1 1 1.414 1.414L9.414 8l6.293 6.293a1 1 0 0 1-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 0 1-1.414-1.414L6.586 8 .293 1.707a1 1 0 0 1 0-1.414z'/%3e%3c/svg%3e") center/1em auto no-repeat;
 }

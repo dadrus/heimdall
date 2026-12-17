@@ -58,7 +58,7 @@
 
   {{ with $operation.requestBody }}
     {{ $body := . }}
-    <p class="api-operation__section-label">Request body{{ if $body.required }} <span class="small fw-semibold text-danger">required</span>{{ end }}</p>
+    <p class="api-operation__section-label">Request body{{ if $body.required }} <span class="small fw-semibold text-danger-emphasis">required</span>{{ end }}</p>
     {{ with $body.description }}<div>{{ $page.RenderString (dict "markup" "markdown") . }}</div>{{ end }}
     {{ with $body.content }}{{ partial "openapi/media.html" (dict "content" . "page" $page) }}{{ end }}
   {{ end }}

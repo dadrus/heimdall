@@ -1,11 +1,50 @@
-// Enhance long code blocks consistently across Docs, Guides and OpenAPI.
+// Enhance long code blocks consistently, regardless of the containing page.
 // Unenhanced <pre> elements remain fully readable when JavaScript is disabled.
 (() => {
     const previewLines = 15
     let nextId = 0
 
+    function adaptPreview(pre, wrapper, viewport, toggle, previewHeight, lineHeight, padding) {
+        if (!window.ResizeObserver) return
+
+        // A grid shortcode identifies the columns; the content doesn't need an opt-in.
+        const column = wrapper.closest('.layout-grid-entry')
+        const parent = column?.parentElement
+        if (!parent?.classList.contains('layout-grid') || parent.children.length !== 2) return
+
+        const reference = [...parent.children].find(child => child !== column)
+        if (!reference.classList.contains('layout-grid-entry') || reference.querySelector('pre')) return
+        const layout = getComputedStyle(parent)
+        if (!['flex', 'inline-flex', 'grid', 'inline-grid'].includes(layout.display)) return
+        const alignment = getComputedStyle(reference).alignSelf
+        const alignItems = alignment === 'auto' ? layout.alignItems : alignment
+        if (!['start', 'flex-start', 'self-start'].includes(alignItems)) return
+
+        let buttonHeight = toggle.getBoundingClientRect().height
+        function update() {
+            if (!pre.getClientRects().length || toggle.getAttribute('aria-expanded') === 'true') return
+            const a = column.getBoundingClientRect(), b = reference.getBoundingClientRect()
+            const beside = b.width > 0 && Math.abs(a.top - b.top) < 1 && (a.right <= b.left + 1 || b.right <= a.left + 1)
+            const singleBlock = [...column.querySelectorAll('pre')].filter(el => el.getClientRects().length).length === 1
+            if (!toggle.hidden) buttonHeight = toggle.getBoundingClientRect().height
+            const available = beside && singleBlock
+                ? viewport.getBoundingClientRect().height + b.bottom - a.bottom - (toggle.hidden ? buttonHeight : 0)
+                : previewHeight
+            const height = Math.max(previewHeight, Math.ceil(Math.round((available - padding) / lineHeight) * lineHeight + padding))
+            const fits = height >= viewport.scrollHeight
+            wrapper.style.setProperty('--code-preview-height', `${height}px`)
+            wrapper.classList.toggle('code-block--collapsed', !fits)
+            toggle.hidden = fits
+        }
+        const observer = new ResizeObserver(() => requestAnimationFrame(update))
+        observer.observe(reference)
+        observer.observe(viewport)
+        observer.observe(parent)
+        update()
+    }
+
     function enhanceCodeBlocks(root = document) {
-        for (const pre of root.querySelectorAll('.docs-content pre')) {
+        for (const pre of root.querySelectorAll('pre')) {
             if (pre.closest('.code-block') || !pre.getClientRects().length) continue
 
             const style = getComputedStyle(pre)
@@ -45,6 +84,7 @@
                 toggle.textContent = expanded ? 'Show less' : 'Show full code'
             })
             wrapper.append(toggle)
+            adaptPreview(pre, wrapper, viewport, toggle, previewHeight, lineHeight, padding)
         }
     }
 
@@ -54,9 +94,18 @@
         if (event.target.matches('details[open]')) enhanceCodeBlocks(event.target)
     }, true)
 
+    // Bootstrap tab panels only have a measurable height once shown.
+    document.addEventListener('shown.bs.tab', event => {
+        const id = event.target.getAttribute('aria-controls')
+        const panel = id && document.getElementById(id)
+        if (panel) enhanceCodeBlocks(panel)
+    })
+
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => enhanceCodeBlocks())
     } else {
-        enhanceCodeBlocks()
+        // The deferred bundle also initializes the tabs. Wait until that
+        // synchronous setup has finished before measuring the visible blocks.
+        requestAnimationFrame(() => enhanceCodeBlocks())
     }
 })()

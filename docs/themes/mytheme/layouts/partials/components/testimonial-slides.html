@@ -1,0 +1,12 @@
+{{- if not .Parent -}}
+    {{- errorf "testimonial-slides: must be nested inside carousel at %s" .Position -}}
+{{- else if ne .Parent.Name "carousel" -}}
+    {{- errorf "testimonial-slides: must be nested inside carousel at %s" .Position -}}
+{{- else -}}
+    {{- $store := .Parent.Store -}}
+    {{- range $entry := hugo.Data.testimonials -}}
+        {{ partial "components/slide.html" (dict
+            "content" (partial "components/testimonial.html" $entry)
+            "store" $store) }}
+    {{- end -}}
+{{- end -}}

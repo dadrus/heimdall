@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 0 608 390" font-family="system-ui, sans-serif" color="#212529" role="img" aria-labelledby="flowTitle flowDesc">
+<title id="flowTitle">Heimdall as an identity-aware proxy</title>
+<desc id="flowDesc">Heimdall sits between clients and services, integrating your identity providers, business APIs and authorization systems to orchestrate authentication and authorization.</desc>
+<defs>
+<pattern id="dots" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#ced4da"/></pattern>
+<radialGradient id="fade"><stop offset=".46" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+<mask id="f"><ellipse cx="280" cy="202" rx="365" ry="218" fill="url(#fade)"/></mask>
+<g id="base"><path d="M-46 0v7q0 3 5 6l33 17q8 4 16 0l33-17q5-3 5-6V0" fill="#e9ecef" stroke="#adb5bd"/><path d="M-41 -5l33-17q8-4 16 0L41-5Q51 0 41 5L8 22Q0 26-8 22L-41 5Q-51 0-41-5Z" fill="white" stroke="#adb5bd"/></g>
+<!-- Three tiles represent any number of clients or integrated systems. -->
+<g id="stack">
+  <use href="#base" y="20"/>
+  <use href="#base" y="10"/>
+  <use href="#base"/>
+</g>
+<g id="layer">
+<path d="M-81 0V12Q-81 17-74 21L-12 53Q0 59 12 53L74 21Q81 17 81 12V0" fill="#0a58ca"/>
+<path d="M0 56Q6 56 12 53L74 21Q81 17 81 12V0L0 39Z" fill="#084298"/>
+<path d="M-74-8L-12-40Q0-46 12-40L74-8Q88 0 74 8L12 40Q0 46-12 40L-74 8Q-88 0-74-8Z" fill="#0d6efd" stroke="#6ea8fe" stroke-width="1.25"/>
+<path d="M-65 18l15 8" stroke="#9ec5fe" stroke-width="2.8" stroke-linecap="round"/>
+<circle cx="63" cy="19" r="1.9" fill="#cfe2ff"/><circle cx="56" cy="22.5" r="1.9" fill="#cfe2ff"/>
+</g>
+</defs>
+<rect width="560" height="390" fill="url(#dots)" mask="url(#f)"/>
+<g fill="none" stroke="#0d6efd" stroke-width="2">
+<path d="M95 140H207M357 140H463"/>
+<path d="M156 135l6 5-6 5M408 135l6 5-6 5"/>
+<path d="M245 160V208Q245 225 228 225H105Q88 225 88 242V293M280 181V293M315 160V208Q315 225 332 225H455Q472 225 472 242V293" stroke-dasharray="5 5" stroke-width="1.7"/>
+</g>
+<g fill="#0d6efd"><circle cx="162" cy="225" r="4"/><circle cx="280" cy="246" r="4"/><circle cx="398" cy="225" r="4"/></g>
+<use href="#stack" x="55" y="120"/><use href="#stack" x="505" y="120"/>
+<use href="#stack" x="88" y="278"/><use href="#stack" x="280" y="278"/><use href="#stack" x="472" y="278"/>
+<!-- Symbols are printed onto the top plane of each isometric tile. -->
+<g transform="translate(55 120) scale(1 .515) rotate(-45)" color="#212529">
+  <svg x="-21.5" y="-21.5" width="43" height="43" fill="currentColor" viewBox="0 0 16 16"><path d="M2.5 4a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1m2-.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0m1 .5a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1"/>
+  <path d="M2 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm13 2v2H1V3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1M2 14a1 1 0 0 1-1-1V6h14v7a1 1 0 0 1-1 1z"/></svg>
+</g>
+<g transform="translate(505 120) scale(1 .515) rotate(-45)" color="#212529">
+  <svg x="-21" y="-21" width="42" height="42" fill="currentColor" viewBox="0 0 16 16"><path d="M14 10a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-1a1 1 0 0 1 1-1zM2 9a2 2 0 0 0-2 2v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1a2 2 0 0 0-2-2z"/>
+  <path d="M5 11.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0m-2 0a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0M14 3a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM2 2a2 2 0 0 0-2 2v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/>
+  <path d="M5 4.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0m-2 0a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0"/></svg>
+</g>
+<g transform="translate(88 278) scale(1 .515) rotate(-45)" color="#0d6efd">
+  <svg x="-22.5" y="-22.5" width="45" height="45" fill="currentColor" viewBox="0 0 16 16"><path d="M0 8a4 4 0 0 1 7.465-2H14a.5.5 0 0 1 .354.146l1.5 1.5a.5.5 0 0 1 0 .708l-1.5 1.5a.5.5 0 0 1-.708 0L13 9.207l-.646.647a.5.5 0 0 1-.708 0L11 9.207l-.646.647a.5.5 0 0 1-.708 0L9 9.207l-.646.647A.5.5 0 0 1 8 10h-.535A4 4 0 0 1 0 8m4-3a3 3 0 1 0 2.712 4.285A.5.5 0 0 1 7.163 9h.63l.853-.854a.5.5 0 0 1 .708 0l.646.647.646-.647a.5.5 0 0 1 .708 0l.646.647.646-.647a.5.5 0 0 1 .708 0l.646.647.793-.793-1-1h-6.63a.5.5 0 0 1-.451-.285A3 3 0 0 0 4 5"/>
+  <path d="M4 8a1 1 0 1 1-2 0 1 1 0 0 1 2 0"/></svg>
+</g>
+<g transform="translate(280 278) scale(1 .515) rotate(-45)" color="#0d6efd">
+  <svg x="-22" y="-22" width="44" height="44" fill="currentColor" viewBox="0 0 16 16"><path d="M2.114 8.063V7.9c1.005-.102 1.497-.615 1.497-1.6V4.503c0-1.094.39-1.538 1.354-1.538h.273V2h-.376C3.25 2 2.49 2.759 2.49 4.352v1.524c0 1.094-.376 1.456-1.49 1.456v1.299c1.114 0 1.49.362 1.49 1.456v1.524c0 1.593.759 2.352 2.372 2.352h.376v-.964h-.273c-.964 0-1.354-.444-1.354-1.538V9.663c0-.984-.492-1.497-1.497-1.6M13.886 7.9v.163c-1.005.103-1.497.616-1.497 1.6v1.798c0 1.094-.39 1.538-1.354 1.538h-.273v.964h.376c1.613 0 2.372-.759 2.372-2.352v-1.524c0-1.094.376-1.456 1.49-1.456V7.332c-1.114 0-1.49-.362-1.49-1.456V4.352C13.51 2.759 12.75 2 11.138 2h-.376v.964h.273c.964 0 1.354.444 1.354 1.538V6.3c0 .984.492 1.497 1.497 1.6"/></svg>
+</g>
+<g transform="translate(472 278) scale(1 .515) rotate(-45)" color="#0d6efd">
+  <svg x="-21.5" y="-21.5" width="43" height="43" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M10.854 7.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 9.793l2.646-2.647a.5.5 0 0 1 .708 0"/>
+  <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1z"/>
+  <path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0z"/></svg>
+</g>
+<use href="#layer" x="280" y="132"/>
+<g transform="translate(280 132) scale(1 .60) rotate(-35)" color="white"><svg x="-29.0" y="-29.0" width="58" height="58" fill="currentColor" viewBox="0 0 16 16">
+  <path d="M5.338 1.59a61 61 0 0 0-2.837.856.48.48 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.7 10.7 0 0 0 2.287 2.233c.346.244.652.42.893.533q.18.085.293.118a1 1 0 0 0 .101.025 1 1 0 0 0 .1-.025q.114-.034.294-.118c.24-.113.547-.29.893-.533a10.7 10.7 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39c-.651-.213-1.75-.56-2.837-.855C9.552 1.29 8.531 1.067 8 1.067c-.53 0-1.552.223-2.662.524zM5.072.56C6.157.265 7.31 0 8 0s1.843.265 2.928.56c1.11.3 2.229.655 2.887.87a1.54 1.54 0 0 1 1.044 1.262c.596 4.477-.787 7.795-2.465 9.99a11.8 11.8 0 0 1-2.517 2.453 7 7 0 0 1-1.048.625c-.28.132-.581.24-.829.24s-.548-.108-.829-.24a7 7 0 0 1-1.048-.625 11.8 11.8 0 0 1-2.517-2.453C1.928 10.487.545 7.169 1.141 2.692A1.54 1.54 0 0 1 2.185 1.43 63 63 0 0 1 5.072.56"/>
+  <path d="M10.854 5.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 7.793l2.646-2.647a.5.5 0 0 1 .708 0"/>
+</svg></g>
+<g text-anchor="middle" fill="currentColor" font-size="17" font-weight="600">
+<text x="280" y="60" font-weight="700" font-size="22">Heimdall</text>
+<text x="55" y="198">Clients</text><text x="505" y="198">Services</text>
+</g>
+<g text-anchor="middle" fill="#212529" font-size="14.5" font-weight="600">
+  <text x="88" y="350">Your identity providers</text>
+  <text x="280" y="350">Your business APIs</text>
+  <text x="472" y="350">Your authorization systems</text>
+</g>
+<g text-anchor="middle" fill="#6c757d" font-size="13">
+  <text x="88" y="372">e.g., Keycloak · ZITADEL</text>
+  <text x="280" y="372">e.g., Resource metadata</text>
+  <text x="472" y="372">e.g., OPA · OpenFGA</text>
+</g>
+</svg>

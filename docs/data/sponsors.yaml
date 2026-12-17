@@ -1,0 +1,7 @@
+# To add a sponsor, add an entry and the logo file under static/images/organizations if needed.
+# Required: company. Optional: icon, url, show_name (defaults to true).
+# Set show_name to false if the logo already contains the company name.
+- company: Sonia
+  icon: images/organizations/sonia.svg
+  url: https://sonia.so/
+  show_name: false

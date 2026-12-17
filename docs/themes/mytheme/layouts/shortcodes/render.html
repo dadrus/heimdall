@@ -1,0 +1,9 @@
+{{- $_hugo_config := `{ "version": 1 }` -}}
+{{- $name := .Get 0 -}}
+{{- if not $name -}}
+    {{- errorf "render: a partial name is required at %s" .Position -}}
+{{- else -}}
+{{ if .Parent }}++++{{ end }}
+{{ partial $name . }}
+{{ if .Parent }}++++{{ end }}
+{{- end -}}

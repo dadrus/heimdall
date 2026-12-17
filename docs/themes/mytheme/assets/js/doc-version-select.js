@@ -80,12 +80,12 @@ const linkList = (elements = [], currentVersion, currentPath) => {
     const additionalCurrent = currentVersion !== 'unknown' && !elements.some(element => element.version === currentVersion)
         ? `
       <li><hr class="dropdown-divider"></li>
-      <li><span class="dropdown-header text-white-50">Currently viewing</span></li>
+      <li><span class="dropdown-header">Currently viewing</span></li>
       <li><a class="dropdown-item current" aria-current="page" href="${window.location.href}">${currentVersion}</a></li>`
         : ''
 
     return html(`
-    <ul class="dropdown-menu  bg-dark">
+    <ul class="dropdown-menu">
       ${linkItem(elements[0])}
       <li><hr class="dropdown-divider"></li>
       ${elements.slice(1).sort((a, b) => semanticCompare(b.version, a.version)).map(linkItem).join('\n')}

@@ -1,0 +1,20 @@
+{{- $_hugo_config := `{ "version": 1 }` -}}
+{{- if not .Parent -}}
+    {{- errorf "tab: must be nested inside tabs at %s" .Position -}}
+{{- else if ne .Parent.Name "tabs" -}}
+    {{- errorf "tab: must be nested inside tabs at %s" .Position -}}
+{{- end -}}
+{{- $title := .Get "title" -}}
+{{- if not $title -}}
+    {{- errorf "tab: title is required at %s" .Position -}}
+{{- end -}}
+{{- $index := len (.Parent.Store.Get "titles" | default (slice)) -}}
+{{- .Parent.Store.Add "titles" (slice $title) -}}
+{{- $id := printf "tabs-%s" (md5 (printf "%v" .Parent.Position)) -}}
+{{ if .Parent }}++++{{ end }}
+<div class="tab-pane{{ if eq $index 0 }} active show{{ end }}" id="{{ $id }}-panel-{{ $index }}"
+     role="tabpanel" aria-labelledby="{{ $id }}-tab-{{ $index }}" tabindex="0">
+    <h3 class="tab-fallback-title h6 fw-semibold mt-3">{{ $title }}</h3>
+    {{ .Inner }}
+</div>
+{{ if .Parent }}++++{{ end }}

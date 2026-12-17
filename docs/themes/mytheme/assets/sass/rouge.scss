@@ -2,7 +2,7 @@
 .highlight table pre { margin: 0; }
 .highlight {
   color: #faf6e4;
-  background-color: #122b3b;
+  background-color: var(--code-highlight-bg);
 }
 .highlight .gl {
   color: #dee5e7;

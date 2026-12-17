@@ -62,7 +62,7 @@ frontmatter:
     - ':default'
 
 params:
-  copyright: 2022-2024 © Heimdall Project Authors. All rights reserved.
+  copyright: 2022-2026 © Heimdall Project Authors. All rights reserved.
   version: x-current-version
   license:
     name: Apache 2.0
@@ -82,9 +82,9 @@ params:
 
 module:
   mounts:
+    - source: static
+      target: static
     - source: openapi
       target: static
-    - source: bootstrap/dist/js/bootstrap.bundle.js
-      target: assets/js/bootstrap.bundle.js
-    - source: bootstrap-icons/font/fonts
+    - source: node_modules/bootstrap-icons/font/fonts
       target: static/css/fonts

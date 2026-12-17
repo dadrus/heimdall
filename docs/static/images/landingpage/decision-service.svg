@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 155" font-family="system-ui, sans-serif"
+     role="img" aria-labelledby="title description">
+  <title id="title">Decision service</title>
+  <desc id="description">Client sends a request to a gateway, which consults Heimdall before forwarding it to the service.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 0L7 4 1 8" fill="none" stroke="#6c757d" stroke-width="2"/>
+    </marker>
+  </defs>
+  <g fill="#fff" stroke="#adb5bd" stroke-width="1">
+    <rect x="1" y="1" width="96" height="54" rx="5"/>
+    <rect x="343" y="1" width="96" height="54" rx="5"/>
+    <rect x="158" y="1" width="124" height="54" rx="5" />
+    <rect x="158" y="100" width="124" height="54" rx="5" fill="#0d6efd" stroke="#0d6efd"/>
+  </g>
+  <g stroke="#6c757d" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <path d="M99 28H155"/>
+    <path d="M284 28H340"/>
+    <path d="M213 59V96"/><path d="M227 96V59"/>
+  </g>
+  <g text-anchor="middle" dominant-baseline="middle" font-size="17" font-weight="500" fill="#212529">
+    <text x="49" y="28">Client</text>
+    <text x="220" y="28" >Gateway</text>
+    <text x="391" y="28">Service</text>
+    <text x="220" y="127" fill="#fff" font-weight="600">Heimdall</text>
+  </g>
+</svg>

@@ -5,6 +5,9 @@ import "./linkable-headline-area.js"
 import "./code-blocks.js"
 import "./docs-menu-scroll.js"
 import "./doc-search.js"
+import "./carousel.js"
+import "./stripe.js"
+import "./tabs.js"
 
 // Use the same Bootstrap dialog as the search buttons; no extra modal state.
 document.addEventListener('keydown', event => {

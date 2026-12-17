@@ -1,0 +1,21 @@
+import { Carousel } from "bootstrap"
+
+for (const element of document.querySelectorAll('.content-carousel')) {
+    const slides = [...element.querySelectorAll(':scope > .carousel-inner > .carousel-item')]
+    if (!slides.length) continue
+
+    const indicators = [...element.querySelectorAll(':scope > .carousel-navigation [data-bs-slide-to]')]
+    const start = element.classList.contains('random-start')
+        ? Math.floor(Math.random() * slides.length) : 0
+
+    slides.forEach((slide, index) => slide.classList.toggle('active', index === start))
+    indicators.forEach((indicator, index) => {
+        indicator.classList.toggle('active', index === start)
+        if (index === start) indicator.setAttribute('aria-current', 'true')
+        else indicator.removeAttribute('aria-current')
+    })
+
+    Carousel.getOrCreateInstance(element, { interval: false })
+    element.classList.add('is-enhanced')
+    element.querySelector(':scope > .carousel-inner').removeAttribute('tabindex')
+}

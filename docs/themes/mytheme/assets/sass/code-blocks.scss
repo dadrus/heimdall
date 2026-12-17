@@ -1,0 +1,105 @@
+// Shared code block presentation for all page types.
+pre {
+  border-radius: .4rem;
+  padding: .75rem;
+  box-shadow: inset 0 0 0 1px #5c636a;
+  font-size: .875rem;
+  line-height: 1.5;
+  overflow-x: auto;
+
+  code {
+    display: block;
+    font-size: inherit;
+    max-width: none;
+    white-space: pre;
+    overflow-wrap: normal;
+  }
+}
+
+.highlight {
+  border-radius: .4rem;
+
+  code {
+    border: none;
+    color: inherit;
+  }
+}
+
+// The script adds this wrapper only for code blocks longer than 15 lines.
+// Without JavaScript, all preformatted content stays fully visible.
+.code-block {
+  --code-block-bg: var(--theme-surface-muted);
+  --code-block-toggle-color: var(--theme-text-muted);
+  --code-block-toggle-hover: var(--theme-surface-hover);
+  margin-bottom: 1rem;
+  border-radius: .4rem;
+  background-color: var(--code-block-bg);
+  box-shadow: inset 0 0 0 1px #5c636a;
+  overflow: hidden;
+
+  &.code-block--highlighted {
+    --code-block-bg: var(--code-highlight-bg);
+    --code-block-toggle-color: #dbe8f0;
+    --code-block-toggle-hover: rgba(255, 255, 255, .06);
+  }
+
+  .code-block__viewport {
+    min-width: 0;
+
+    > pre,
+    > .highlight pre {
+      margin-bottom: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    > .highlight {
+      border-radius: 0;
+    }
+  }
+
+  &.code-block--collapsed .code-block__viewport {
+    max-height: var(--code-preview-height);
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2rem), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 2rem), transparent);
+  }
+
+  .code-block__toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .6rem;
+    width: 100%;
+    padding: .55rem 1rem .7rem;
+    border: 0;
+    background: transparent;
+    color: var(--code-block-toggle-color);
+    font-size: .875rem;
+    font-weight: 500;
+    line-height: 1.4;
+    cursor: pointer;
+
+    &::before {
+      content: "";
+      width: .45rem;
+      height: .45rem;
+      border-right: .125rem solid currentColor;
+      border-bottom: .125rem solid currentColor;
+      transform: translateY(-.125rem) rotate(45deg);
+    }
+
+    &:hover {
+      background-color: var(--code-block-toggle-hover);
+    }
+
+    &:focus-visible {
+      outline: .125rem solid var(--theme-accent);
+      outline-offset: -.125rem;
+    }
+  }
+
+  &:not(.code-block--collapsed) .code-block__toggle::before {
+    transform: translateY(.125rem) rotate(225deg);
+  }
+}
