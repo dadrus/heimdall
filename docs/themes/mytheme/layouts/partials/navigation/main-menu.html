@@ -1,0 +1,41 @@
+{{ $currentPage := .page }}
+{{ $native := .native }}
+{{ $scope := .scope }}
+{{- range $currentPage.Site.Menus.main.ByWeight -}}
+{{ $active := or ($currentPage.IsMenuCurrent "main" .) ($currentPage.HasMenuCurrent "main" .) (and $currentPage.Section (eq $currentPage.Section .Identifier)) }}
+{{ if and .HasChildren $native }}
+<li class="nav-item">
+  <details>
+    <summary class="nav-link">{{ .Title }}</summary>
+    <ul class="list-unstyled ps-3">
+      {{- range .Children }}
+      <li><a class="nav-link" href="{{ relURL .URL }}">{{ .Title }}</a></li>
+      {{- end }}
+    </ul>
+  </details>
+</li>
+{{ else if .HasChildren }}
+<li class="nav-item dropdown">
+  <a class='nav-link dropdown-toggle{{- if $active }} active{{ end -}}'
+     href="#" id="{{ $scope }}-{{ .Identifier | anchorize }}-navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" style="align-self: center">
+    {{ .Title }}
+  </a>
+
+  <ul class="dropdown-menu" aria-labelledby="{{ $scope }}-{{ .Identifier | anchorize }}-navbarDropdown">
+    {{- range .Children }}
+    <li>
+      <a class='dropdown-item {{- if or ($currentPage.IsMenuCurrent "main" .) ($currentPage.HasMenuCurrent "main" .) }} active {{ end -}}'
+         href="{{ .URL }}">{{ .Title }}</a>
+    </li>
+    {{- end }}
+  </ul>
+</li>
+{{ else }}
+<li class="nav-item">
+  <a class='nav-link{{- if $active }} active{{ end -}}'
+     href="{{ relURL .URL }}"{{ if $active }} aria-current="location"{{ end }}>
+    {{ .Title }}
+  </a>
+</li>
+{{ end }}
+{{ end }}

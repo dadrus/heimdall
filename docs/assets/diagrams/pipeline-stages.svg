@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="diagram diagram-symmetric" viewBox="0 0 840 355" role="img" aria-labelledby="symmetric-stages-title">
+  <title id="symmetric-stages-title">Three implicit pipeline stages and their mechanisms. A client request flows to the microservice, which controls the pipeline. Authentication consults authentication systems; contextualization and authorization can consult other and authorization systems. Finalizers may add JWTs, headers or credentials from the client credentials flow.</title>
+  <defs>
+    <marker id="symmetric-stages-arrow" markerWidth="8" markerHeight="7" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 6">
+      <path class="arrow" d="M0 0 8 3 0 6Z"/>
+    </marker>
+    <marker id="symmetric-stages-flow-arrow" markerWidth="8" markerHeight="7" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 6">
+      <path class="flow-arrow" d="M0 0 8 3 0 6Z"/>
+    </marker>
+  </defs>
+  <rect class="panel heimdall-boundary" x="108" y="33" width="612" height="189" rx="12"/>
+  <text class="heading heimdall-label" x="414" y="54" text-anchor="middle" dominant-baseline="middle">Authentication &amp; Authorization Pipeline</text>
+  <text class="stage-heading" x="214" y="86" text-anchor="middle" dominant-baseline="middle">Authentication</text>
+  <text class="stage-heading" x="214" y="102" text-anchor="middle" dominant-baseline="middle">Stage</text>
+  <rect class="stack" x="155" y="117" width="128" height="30" rx="6"/>
+  <rect class="node" x="150" y="122" width="128" height="30" rx="6"/>
+  <text class="label" x="214" y="137" text-anchor="middle" dominant-baseline="middle">Mechanism</text>
+  <text class="stage-heading" x="414" y="86" text-anchor="middle" dominant-baseline="middle">Contextualization &amp;</text>
+  <text class="stage-heading" x="414" y="102" text-anchor="middle" dominant-baseline="middle">Authorization Stage</text>
+  <rect class="stack" x="355" y="117" width="128" height="30" rx="6"/>
+  <rect class="node" x="350" y="122" width="128" height="30" rx="6"/>
+  <text class="label" x="414" y="137" text-anchor="middle" dominant-baseline="middle">Mechanism</text>
+  <text class="stage-heading" x="614" y="86" text-anchor="middle" dominant-baseline="middle">Finalization</text>
+  <text class="stage-heading" x="614" y="102" text-anchor="middle" dominant-baseline="middle">Stage</text>
+  <rect class="stack" x="555" y="117" width="128" height="30" rx="6"/>
+  <rect class="node" x="550" y="122" width="128" height="30" rx="6"/>
+  <text class="label" x="614" y="137" text-anchor="middle" dominant-baseline="middle">Mechanism</text>
+  <path class="connection" d="M214 159V188"/>
+  <path class="connection" d="M214 204V255H114V281" marker-end="url(#symmetric-stages-arrow)"/>
+  <path class="connection" d="M377 159V188"/>
+  <path class="connection" d="M377 204V255H314V281" marker-end="url(#symmetric-stages-arrow)"/>
+  <path class="connection" d="M451 159V188"/>
+  <path class="connection" d="M451 204V255H514V281" marker-end="url(#symmetric-stages-arrow)"/>
+  <path class="connection" d="M614 159V188"/>
+  <path class="connection" d="M614 204V255H714V281" marker-end="url(#symmetric-stages-arrow)"/>
+  <rect class="node" x="3" y="173" width="89" height="46" rx="6"/>
+  <text class="label" x="47.5" y="196" text-anchor="middle" dominant-baseline="middle">Client</text>
+  <rect class="stack" x="738" y="168" width="99" height="46" rx="6"/>
+  <rect class="node" x="733" y="173" width="99" height="46" rx="6"/>
+  <text class="label" x="782.5" y="196" text-anchor="middle" dominant-baseline="middle">Microservice</text>
+  <path class="request-flow" d="M98 196H726" marker-end="url(#symmetric-stages-flow-arrow)"/>
+  <text class="flow-label" x="532.5" y="180" text-anchor="middle" dominant-baseline="middle">Client request journey</text>
+  <path class="connection" d="M782.5 161V127.5H727" marker-end="url(#symmetric-stages-arrow)"/>
+  <text class="detail" x="754" y="115.5" text-anchor="middle" dominant-baseline="middle">controls</text>
+  <rect class="stack" x="39" y="288" width="160" height="52" rx="6"/>
+  <rect class="node" x="34" y="293" width="160" height="52" rx="6"/>
+  <text class="system-label" x="114" y="310" text-anchor="middle" dominant-baseline="middle">Authentication</text>
+  <text class="system-label" x="114" y="327" text-anchor="middle" dominant-baseline="middle">systems</text>
+  <rect class="stack" x="239" y="288" width="160" height="52" rx="6"/>
+  <rect class="node" x="234" y="293" width="160" height="52" rx="6"/>
+  <text class="system-label" x="314" y="310" text-anchor="middle" dominant-baseline="middle">Other</text>
+  <text class="system-label" x="314" y="327" text-anchor="middle" dominant-baseline="middle">systems</text>
+  <rect class="stack" x="439" y="288" width="160" height="52" rx="6"/>
+  <rect class="node" x="434" y="293" width="160" height="52" rx="6"/>
+  <text class="system-label" x="514" y="310" text-anchor="middle" dominant-baseline="middle">Authorization</text>
+  <text class="system-label" x="514" y="327" text-anchor="middle" dominant-baseline="middle">systems</text>
+  <rect class="stack" x="639" y="288" width="160" height="52" rx="6"/>
+  <rect class="node" x="634" y="293" width="160" height="52" rx="6"/>
+  <text class="system-label" x="714" y="310" text-anchor="middle" dominant-baseline="middle">JWT, Header,</text>
+  <text class="system-label" x="714" y="327" text-anchor="middle" dominant-baseline="middle">Client Credentials Flow</text>
+</svg>

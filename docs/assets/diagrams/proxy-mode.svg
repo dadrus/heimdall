@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="diagram diagram-modes" viewBox="0 0 840 266" role="img" aria-labelledby="modes-proxy-title">
+  <title id="modes-proxy-title">The client sends a request to Heimdall, which forwards authorized requests with headers to the service. Heimdall uses rule sets owned and defined by the service.</title>
+  <defs>
+    <marker id="modes-proxy-arrow" markerWidth="8" markerHeight="7" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 6">
+      <path class="arrow" d="M0 0 8 3 0 6Z"/>
+    </marker>
+    <marker id="modes-proxy-flow-arrow" markerWidth="8" markerHeight="7" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 6">
+      <path class="flow-arrow" d="M0 0 8 3 0 6Z"/>
+    </marker>
+  </defs>
+  <rect class="node" x="18" y="44" width="144" height="64" rx="6"/>
+  <text class="label" x="90.0" y="76.0" text-anchor="middle" dominant-baseline="middle">Client</text>
+  <rect class="heimdall" x="330" y="44" width="180" height="64" rx="6"/>
+  <text class="label heimdall-label" x="420.0" y="76.0" text-anchor="middle" dominant-baseline="middle">Heimdall</text>
+  <rect class="node" x="678" y="44" width="144" height="64" rx="6"/>
+  <text class="label" x="750.0" y="76.0" text-anchor="middle" dominant-baseline="middle">Your Service</text>
+  <path class="request-flow" d="M168 76H323" marker-end="url(#modes-proxy-flow-arrow)"/>
+  <text class="detail" x="245.5" y="64" text-anchor="middle" dominant-baseline="middle">request</text>
+  <path class="request-flow" d="M516 76H671" marker-end="url(#modes-proxy-flow-arrow)"/>
+  <text class="detail" x="593.5" y="64" text-anchor="middle" dominant-baseline="middle">request + headers</text>
+  <rect class="stack ruleset" x="683" y="185" width="144" height="64" rx="6"/>
+  <rect class="node ruleset" x="678" y="190" width="144" height="64" rx="6"/>
+  <text class="label" x="750.0" y="222.0" text-anchor="middle" dominant-baseline="middle">Rule Set</text>
+  <path class="connection" d="M750 115V178" marker-end="url(#modes-proxy-arrow)"/>
+  <text class="detail" x="762" y="147" text-anchor="start" dominant-baseline="middle">owns</text>
+  <path class="connection" d="M420 115V222H671" marker-end="url(#modes-proxy-arrow)"/>
+  <text class="detail" x="545.5" y="210" text-anchor="middle" dominant-baseline="middle">uses</text>
+</svg>

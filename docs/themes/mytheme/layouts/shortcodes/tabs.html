@@ -1,0 +1,21 @@
+{{- $_hugo_config := `{ "version": 1 }` -}}
+{{- $inner := .Inner -}}
+{{- $tabs := .Store.Get "titles" -}}
+{{- if not $tabs -}}
+    {{- errorf "tabs: at least one tab is required at %s" .Position -}}
+{{- end -}}
+{{- $id := printf "tabs-%s" (md5 (printf "%v" .Position)) -}}
+{{ if .Parent }}++++{{ end }}
+<div class="content-tabs {{ .Get "class" }}">
+    <div class="btn-group mb-2 mw-100 overflow-x-auto" role="tablist" aria-label="{{ .Get "label" | default "Content options" }}">
+        {{ range $i, $title := $tabs }}
+        <button type="button" class="btn btn-outline-secondary flex-shrink-0{{ if eq $i 0 }} active{{ end }}" id="{{ $id }}-tab-{{ $i }}"
+                data-bs-toggle="tab" data-bs-target="#{{ $id }}-panel-{{ $i }}" role="tab"
+                aria-controls="{{ $id }}-panel-{{ $i }}" aria-selected="{{ eq $i 0 }}"{{ if ne $i 0 }} tabindex="-1"{{ end }}>{{ $title }}</button>
+        {{ end }}
+    </div>
+    <div class="tab-content">
+        {{ $inner }}
+    </div>
+</div>
+{{ if .Parent }}++++{{ end }}

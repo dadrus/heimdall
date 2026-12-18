@@ -29,44 +29,7 @@ NOTE: If you want to know more about Edge-level Authorization Architecture, the 
 
 A typical (monolithic) system, or service, has not only to deal with the actual business logic, but also with authentication and authorization requirements (among other non-functional requirements) as depicted in the figure below.
 
-[ditaa, format=svg]
-.A typical monolithic system
-....
-                                             +------------------+
-                                             |                  |
-                                             |  Authentication  |
-                               +------------>|                  |
-                               |             |    System        |
-                               |             |                  |
-                               |             +------------------+
-                               |
-                  +------------|-------------------------------------------------------+
-                  |            |                                                       |
-                  |            |                Service (Code)                         |
-                  |            |                                                       |
-+------------+    |  +---------+---------+  +--------+---------+  +-----------------+  |
-|            |    |  |                   |  |                  |  |                 |  |
-|            |    |  |   Authenticate    |  |    Authorize     |  |    Business     |  |
-|   Client   +--->|  |                   |  |                  |  |                 |  |
-|            |    |  |     Request       |  |     Request      |  |     Logic       |  |
-|            |    |  |                   |  |                  |  |                 |  |
-+------------+    |  +-------------------+  +---+--------+-----+  +-----------------+  |
-                  |                             |        |                             |
-                  +-----------------------------|--------|-----------------------------+
-                                                |        |
-                    +---------------------------+        |
-                    |                                    |
-                    v                                    v
-          +------------------+                +------------------+
-          |                  |                |                  |-+
-          |  Authorization   |                |  Other Services  | |
-          |                  +--------------->|                  | |
-          |    System        |                |                  | |
-          |                  |                |                  | |
-          +------------------+                +------------------+ |
-                                                -------------------+
-
-....
+{{% diagram name="discover-monolith" caption="Figure 1. A typical monolithic system" %}}
 
 What do we have here?
 
@@ -85,44 +48,7 @@ Even that approach reduces dependencies between the services and also the time t
 
 And we just started to scratch the top of the iceberg. What if our system, comprised from these microservices is implemented in different languages? Even though there are many libraries and frameworks addressing authentication challenges, our goal is usually to make the lives of our developers easier by providing components that work the same way across every language. As a result, the setup depicted above will become similar to the one shown below.
 
-[[_fig_typical_deployment_scenario]]
-.Typical microservice deployment scenario
-[ditaa, format=svg]
-....
-                                              +------------------+
-                                              |                  |
-                                              |  Authentication  |
-                          +-----------------> |                  |
-                          |                   |    System        |
-                          |                   |                  |
-                          |                   +------------------+
-                          |
-                          |            +--------------------------------------------------------------------+
-                          |            |                                                                    |-+
-                          |            |                          Microservice (Code)                       | |
-                          |            |                                                                    | |
-+------------+   +--------+--------+   |  +-------------------+  +------------------+  +-----------------+  | |
-|            |   |                 |   |  |                   |  |                  |  |                 |  | |
-|            |   |  Authentication |   |  |  Verify Request's |  |    Authorize     |  |    Business     |  | |
-|   Client   +-->|                 +-->|  |                   |  |                  |  |                 |  | |
-|            |   |      Proxy      |   |  |  Authentication   |  |     Request      |  |     Logic       |  | |
-|            |   |                 |   |  |                   |  |                  |  |                 |  | |
-+------------+   +-----------------+   |  +-------------------+  +----+--------+----+  +-----------------+  | |
-                                       |                              |        |                            | |
-                                       +------------------------------|--------|----------------------------+ |
-                                          ----------------------------|--------|------------------------------+
-                                           +--------------------------+        |
-                                           |                                   |
-                                           v                                   v
-                                 +------------------+                +------------------+
-                                 |                  |                |                  |-+
-                                 |  Authorization   |                |  Other Services  | |
-                                 |                  +--------------->|                  | |
-                                 |    System        |                |                  | |
-                                 |                  |                |                  | |
-                                 +------------------+                +------------------+ |
-                                                                       -------------------+
-....
+{{% diagram name="discover-microservices" caption="Figure 2. Typical microservice deployment scenario" id="_fig_typical_deployment_scenario" %}}
 
 Here, a new authentication proxy, typically deployed as a sidecar with each microservice (sometimes also as a central proxy), is introduced to take over the responsibility for the existing authentication challenges and unify the corresponding implementation. Unfortuntately, there are still many drawbacks and limitations, like those addressed by the following questions
 
@@ -143,45 +69,7 @@ This is exactly where heimdall can step in and help you to address these challen
 
 If you let heimdall care about most of the existing authentication and authorization challenges, our new setup would look as depicted below.
 
-.Heimdall based deployment scenario
-[ditaa, format=svg]
-....
-
-                                              +------------------+
-                                              |                  |-+
-                                              |  Authentication  | |
-                          +-----------------> |                  | |
-                          |                   |    System        | |
-                          |                   |                  | |
-                          |                   +------------------+ |
-                          |                      ------------------+
-                          |
-                          |            +--------------------------------------------+
-                          |            |                                            |
-                          |            |            Microservice (Code)             |
-                          |            |                                            |
-+------------+   +--------+--------+   |  +------------------+  +-----------------+ |
-|            |   |                 |   |  |                  |  |                 | |
-|            |   |                 |   |  |    Authorize     |  |    Business     | |
-|   Client   +-->|     Heimdall    +-->|  |                  |  |                 | |
-|            |   |                 |   |  |     Request      |  |     Logic       | |
-|            |   |                 |   |  |                  |  |                 | |
-+------------+   +----+-------+----+   |  +------------------+  +-----------------+ |
-                      |       |        +--------------------------------------------+
-                      |       |
-           +----------+       +---------+
-           |                            |
-           v                            v
-  +------------------+         +------------------+
-  |                  |-+       |                  |-+
-  |  Authorization   | |       |  Other Services  | |
-  |                  | |       |                  | |
-  |    System        | |       |                  | |
-  |                  | |       |                  | |
-  +------------------+ |       +------------------+ |
-     ------------------+         -------------------+
-
-....
+{{% diagram name="discover-heimdall" caption="Figure 3. Heimdall based deployment scenario" %}}
 
 This way you let heimdall orchestrate existing authentication and authorization systems and also provide the information about the authenticated and authorized subjects to your microservice in a unified format completely independent of the used authentication strategy or protocol.
 
@@ -193,28 +81,7 @@ NOTE: You can easily integrate heimdall with proxies, gateways, ingress controll
 
 Heimdall intercepts all your application related HTTP(s) traffic, allowing a broad set of identity and application aware authentication and authorization features based on the rules you specify and deploy together with your particular service. These rules let heimdall route each request through a service or even endpoint specific authentication and authorization pipeline as depicted in diagram below.
 
-[[_fig_heimdall_request_pipeline]]
-.Authentication & Authorization Pipeline
-[ditaa, format=svg]
-....
-                 /-----------------------------------------------------------------------------------\
-                 |                                                                                   |
-                 :                     Authentication & Authorization Pipeline                       |<- controlled by> --+
-                 |                                                                                   |                    |
-                 |+------------------+ +------------------+ +------------------+ +------------------+|                    |
-                 || cCCC             | | cCCC             | | cCCC             | | cCCC             ||                    :
-                 || 1. Authenticate  | | 2. Contextualize | | 3. Authorize     | | 4. Finalize      ||                    |
-                 ||                  | |                  | |                  | |                  ||   +------------------+
-                 |+------------------+ +------------------+ +------------------+ +------------------+|   |                  |
-                 |                                                                                   |   |                  |
-+------------+   |                                                                                   |   |   Microservice   |
-|            |   |                                                                                   |   |                  |
-|   Client   |   |                             Client Request Journey                                |   |                  |
-|            |------------------------------------------------------------------------------------------>|                  |
-|            |   :                                                                                   |   |                  |
-|            |   \-----------------------------------------------------------------------------------/   |                  |
-+------------+                                                                                           +------------------+
-....
+{{% diagram name="request-pipeline" caption="Figure 4. Authentication & Authorization Pipeline" id="_fig_heimdall_request_pipeline" %}}
 
 This pipeline ensures that, according to the needs of the particular backend service endpoint,
 

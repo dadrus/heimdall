@@ -1,0 +1,44 @@
+{{- if not .company -}}
+    {{- errorf "organization: company is required" -}}
+{{- end -}}
+{{- range slice .icon .icon_dark -}}
+    {{- with . -}}
+        {{- if not (and (strings.HasPrefix . "images/organizations/") (eq (path.Clean .) .) (fileExists (printf "static/%s" .))) -}}
+            {{- errorf "organization: %s must reference a local logo under images/organizations/" $.company -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- if and .icon_dark (not .icon) -}}
+    {{- errorf "organization: %s requires icon when icon_dark is provided" .company -}}
+{{- end -}}
+{{- with .url -}}
+    {{- $url := urls.Parse . -}}
+    {{- if not (and (in (slice "https" "http") $url.Scheme) $url.Host) -}}
+        {{- errorf "organization: %s requires an HTTP(S) website URL" $.company -}}
+    {{- end -}}
+{{- end -}}
+{{- $showName := true -}}
+{{- if and .icon (isset . "show_name") -}}
+    {{- $showName = .show_name -}}
+{{- end -}}
+{{- $class := "organization-item d-inline-flex align-items-center justify-content-center gap-2 rounded text-decoration-none flex-shrink-0" -}}
+{{- if $showName -}}
+    {{- $class = printf "%s organization-item-with-name" $class -}}
+{{- end -}}
+{{ if .url }}
+<a class="{{ $class }}" href="{{ .url }}">
+{{ else }}
+<span class="{{ $class }}">
+{{ end }}
+    {{ with .icon }}
+        <img class="img-fluid{{ if $.icon_dark }} organization-icon-light{{ end }}" src="{{ . | relURL }}" alt="{{ if not $showName }}{{ $.company }}{{ end }}">
+    {{ end }}
+    {{ with .icon_dark }}
+        <img class="img-fluid organization-icon-dark" src="{{ . | relURL }}" alt="{{ if not $showName }}{{ $.company }}{{ end }}">
+    {{ end }}
+    {{ if $showName }}<span>{{ .company }}</span>{{ end }}
+{{ if .url }}
+</a>
+{{ else }}
+</span>
+{{ end }}

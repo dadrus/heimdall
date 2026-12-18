@@ -1,0 +1,23 @@
+{{- if not (and .name .testimonial) -}}
+    {{- errorf "testimonial: name and testimonial are required" -}}
+{{- end -}}
+<figure class="testimonial m-0">
+    <blockquote class="text-body-secondary text-center mb-4">
+        <p class="mb-0">{{ .testimonial }}</p>
+    </blockquote>
+    <figcaption class="d-flex align-items-center justify-content-center gap-2 text-start text-body-secondary">
+        {{ with .avatar }}
+            {{ if not (and (strings.HasPrefix . "images/testimonials/") (eq (path.Clean .) .) (fileExists (printf "static/%s" .))) }}
+                {{ errorf "testimonials.yaml: %s must reference a local avatar under images/testimonials/" $.name }}
+            {{ end }}
+            <img class="testimonial-avatar rounded-circle object-fit-cover flex-shrink-0 m-0"
+                 src="{{ . | relURL }}" width="40" height="40" alt="">
+        {{ end }}
+        <div>
+            <span class="d-block fw-semibold text-body">{{ .name }}</span>
+            {{ with .affiliation }}
+                <span class="d-block">{{ . }}</span>
+            {{ end }}
+        </div>
+    </figcaption>
+</figure>

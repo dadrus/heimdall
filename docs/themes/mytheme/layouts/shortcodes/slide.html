@@ -1,0 +1,10 @@
+{{- $_hugo_config := `{ "version": 1 }` -}}
+{{- if not .Parent -}}
+    {{- errorf "slide: must be nested inside carousel at %s" .Position -}}
+{{- else if ne .Parent.Name "carousel" -}}
+    {{- errorf "slide: must be nested inside carousel at %s" .Position -}}
+{{- else -}}
+++++
+{{ partial "components/slide.html" (dict "content" .Inner "store" .Parent.Store) }}
+++++
+{{- end -}}

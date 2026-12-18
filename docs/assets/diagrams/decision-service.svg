@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="diagram diagram-integration" viewBox="0 0 440 136" preserveAspectRatio="xMinYMin meet" role="img" aria-labelledby="landing-decision-title">
+  <title id="landing-decision-title">The client sends a request to a gateway, which consults Heimdall before forwarding the request to the service.</title>
+  <defs>
+    <marker id="landing-decision-arrow" markerWidth="8" markerHeight="7" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 6">
+      <path class="arrow" d="M0 0 8 3 0 6Z"/>
+    </marker>
+    <marker id="landing-decision-flow-arrow" markerWidth="8" markerHeight="7" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 6">
+      <path class="flow-arrow" d="M0 0 8 3 0 6Z"/>
+    </marker>
+  </defs>
+  <rect class="node" x="5" y="5" width="96" height="44" rx="6"/>
+  <text class="label" x="53.0" y="27" text-anchor="middle" dominant-baseline="middle">Client</text>
+  <rect class="node" x="158" y="5" width="124" height="44" rx="6"/>
+  <text class="label" x="220.0" y="27" text-anchor="middle" dominant-baseline="middle">Gateway</text>
+  <rect class="node" x="339" y="5" width="96" height="44" rx="6"/>
+  <text class="label" x="387.0" y="27" text-anchor="middle" dominant-baseline="middle">Service</text>
+  <path class="request-flow" d="M107 27H151" marker-end="url(#landing-decision-flow-arrow)"/>
+  <path class="request-flow" d="M288 27H332" marker-end="url(#landing-decision-flow-arrow)"/>
+  <rect class="heimdall" x="158" y="87" width="124" height="44" rx="6"/>
+  <text class="label heimdall-label" x="220.0" y="109" text-anchor="middle" dominant-baseline="middle">Heimdall</text>
+  <path class="decision-flow" d="M211 55V80" marker-end="url(#landing-decision-arrow)"/>
+  <path class="decision-flow" d="M229 80V55" marker-end="url(#landing-decision-arrow)"/>
+</svg>

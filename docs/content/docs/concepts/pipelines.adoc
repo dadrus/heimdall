@@ -18,68 +18,13 @@ Pipelines are specified in link:{{< relref "/docs/concepts/rules.adoc" >}}[rules
 
 As described in the link:{{< relref "/docs/getting_started/discover_heimdall.adoc" >}}[Discover heimdall] chapter and also shown in the diagram below, central aspects of heimdall are upstream specific pipelines, which allow you to orchestrate different services to authenticate, enrich and authorize incoming HTTP requests, transform the resulting subject information into a format, or obtain credentials required for the communication with the particular upstream services.
 
-[[_fig_heimdall_request_pipeline]]
-.Authentication & Authorization Pipeline
-[ditaa, format=svg]
-....
-                 /-----------------------------------------------------------------------------------\
-                 |                                                                                   |
-                 :                     Authentication & Authorization Pipeline                       |<- controlled by> --+
-                 |                                                                                   |                    |
-                 |+------------------+ +------------------+ +------------------+ +------------------+|                    |
-                 || cCCC             | | cCCC             | | cCCC             | | cCCC             ||                    :
-                 || 1. Authenticate  | | 2. Contextualize | | 3. Authorize     | | 4. Finalize      ||                    |
-                 ||                  | |                  | |                  | |                  ||   +------------------+
-                 |+------------------+ +------------------+ +------------------+ +------------------+|   |                  |
-                 |                                                                                   |   |                  |
-+------------+   |                                                                                   |   |   Microservice   |
-|            |   |                                                                                   |   |                  |
-|   Client   |   |                             Client Request Journey                                |   |                  |
-|            |------------------------------------------------------------------------------------------>|                  |
-|            |   :                                                                                   |   |                  |
-|            |   \-----------------------------------------------------------------------------------/   |                  |
-+------------+                                                                                           +------------------+
-....
+{{% diagram name="request-pipeline" caption="Figure 1. Authentication & Authorization Pipeline" id="_fig_heimdall_request_pipeline" %}}
 
 == Authentication & Authorization Pipeline
 
 While the figure above presents four steps, the authentication and authorization pipeline is actually divided into three stages, as illustrated in the diagram below. Within each stage, you can define any number of steps, where each step represents the use of a specific link:{{< relref "/docs/concepts/mechanisms.adoc" >}}[mechanism] to fulfill that stage’s requirements.
 
-.Pipeline Stages
-[ditaa, format=svg]
-....
-                 /----------------------------------------------------------------------------------------\
-                 |                                                                                        |
-                 :                     Authentication & Authorization Pipeline                            |<- controlled by> --+
-                 |                                                                                        |                    |
-                 |+--------------------------+  +--------------------------+  +--------------------------+|                    |
-                 || cCCC                     |  | cCCC                     |  | cCCC                     ||                    :
-                 || Authentication           |  | Contextualization &      |  | Finalization             ||                    |
-                 || Stage                    |  | Authorization Stage      |  | Stage                    ||                    |
-                 ||                          |  |                          |  |                          ||                    |
-                 ||   ---------------------+ |  |   ---------------------+ |  |   ---------------------+ ||   +----------------+-+
-                 || +--------------------+ | |  | +--------------------+ | |  | +--------------------+ | ||   |                  |
-                 || |     Mechanism      |-+ |  | |     Mechanism      |-+ |  | |     Mechanism      |-+ ||   |                  |
-                 || +--------------------+   |  | +--------------------+   |  | +--------------------+   ||   |                  |
-+------------+   |+--------------------------+  +--------------------------+  +--------------------------+|   |   Microservice   |
-|            |   |           |                     |               |                                      |   |                  |
-|   Client   |   |           |                     |               |  Client Request Journey              |   |                  |
-|            |------------------------------------------------------------------------------------------->|   |                  |
-|            |   :           :                     :               :                                      |   |                  |
-|            |   |           |                     |               |                                      |   |                  |
-|            |   \----------------------------------------------------------------------------------------/   |                  |
-+------------+               |                     |               |                                          +------------------+
-                             :                     :               :
-                             v                     v               v
-                  +----------------+     +----------------+     +----------------+
-                  |                |-+   |                |-+   |                |-+
-                  | Authentication | |   | Some other     | |   | Authorization  | |
-                  |                | |   |                | |   |                | |
-                  |  System        | |   |  System        | |   |  System        | |
-                  |                | |   |                | |   |                | |
-                  +----------------+ |   +----------------+ |   +----------------+ |
-                     ----------------+      ----------------+      ----------------+
-....
+{{% diagram name="pipeline-stages" caption="Figure 2. Pipeline Stages" %}}
 
 * **Authentication Stage:** In this stage you can define any number of steps making use of link:{{< relref "/docs/mechanisms/authenticators.adoc" >}}[authentication] mechanisms, allowing heimdall to communicate with the actual authentication systems. This may involve retrieving information about a particular authenticated principal, obtaining key material to verify authentication data provided with the request, or perform other authentication-related activities. The result of this stage is a subject object, aggregating all verified principals, which is then made available to the subsequent stages.
 +
