@@ -1,0 +1,26 @@
+{{- $_hugo_config := `{ "version": 1 }` -}}
+{{- $name := .Get "name" | default "" -}}
+{{- if not (findRE "^[a-z0-9-]+$" $name) -}}
+    {{- errorf "diagram: a valid name is required at %s" .Position -}}
+{{- end -}}
+{{- $svg := resources.Get (printf "diagrams/%s.svg" $name) -}}
+{{- if not $svg -}}
+    {{- errorf "diagram: %q not found at %s" $name .Position -}}
+{{- else -}}
+{{ if .Parent }}++++{{ end }}
+{{ if .Get "caption" }}
+<figure class="image-block{{ with .Get "class" }} {{ . }}{{ end }}"{{ with .Get "id" }} id="{{ . }}"{{ end }}>
+    <div class="overflow-x-auto"{{ if not .Page.IsHome }} tabindex="0"{{ end }}>
+        {{ $svg.Content | safeHTML }}
+    </div>
+    <figcaption>{{ .Get "caption" }}</figcaption>
+</figure>
+{{ else }}
+<div class="image-block{{ with .Get "class" }} {{ . }}{{ end }}"{{ with .Get "id" }} id="{{ . }}"{{ end }}>
+    <div class="overflow-x-auto"{{ if not .Page.IsHome }} tabindex="0"{{ end }}>
+        {{ $svg.Content | safeHTML }}
+    </div>
+</div>
+{{ end }}
+{{ if .Parent }}++++{{ end }}
+{{- end -}}

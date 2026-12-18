@@ -1,0 +1,19 @@
+<li class="nav-item dropdown theme-switcher">
+  <button id="theme-switcher-toggle" type="button" class="btn btn-link d-flex align-items-center gap-2 text-decoration-none"
+          data-bs-toggle="dropdown" aria-expanded="false" aria-label="Appearance: System" title="Appearance: System">
+    <i class="bi bi-display" aria-hidden="true"></i>
+    <span class="d-md-none order-first me-auto">Appearance</span>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-md-end" aria-labelledby="theme-switcher-toggle">
+    {{- range slice (dict "name" "Light" "icon" "sun") (dict "name" "Dark" "icon" "moon") (dict "name" "System" "icon" "display") }}
+    <li>
+      <button type="button" class="dropdown-item d-flex align-items-center gap-2 rounded" data-theme-choice="{{ lower .name }}"
+              aria-pressed="{{ eq .name "System" }}">
+        <i class="bi bi-{{ .icon }}" aria-hidden="true"></i>
+        <span>{{ .name }}</span>
+        <i class="bi bi-check2 theme-check ms-auto" aria-hidden="true"></i>
+      </button>
+    </li>
+    {{- end }}
+  </ul>
+</li>

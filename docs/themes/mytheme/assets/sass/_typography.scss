@@ -1,0 +1,48 @@
+// Theme-owned typography and spacing. Bootstrap consumes these values, not vice versa.
+$type-font-family-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+$type-font-family-mono: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+// Keep sizes relative to the browser's default font size.
+$type-size-2xs: .75rem;
+$type-size-sm: .875rem;
+$type-size-base: 1rem;
+$type-size-lg: 1.125rem;
+$type-size-xl: 1.25rem;
+$type-size-2xl: 1.5rem;
+$type-size-3xl: 1.75rem;
+$type-size-4xl: 2.25rem;
+$type-size-display-min: 2rem;
+$type-size-display-max: 3.5rem;
+
+$type-heading-1: clamp($type-size-3xl, 1.5rem + .833vw, $type-size-4xl);
+$type-heading-2: clamp($type-size-2xl, 1.25rem + .7vw, $type-size-3xl);
+$type-heading-3: clamp($type-size-xl, 1.125rem + .5vw, $type-size-2xl);
+$type-weight-normal: 400;
+$type-weight-medium: 500;
+$type-weight-semibold: 600;
+$type-weight-bold: 700;
+
+$type-leading-tight: 1.1;
+$type-leading-heading: 1.25;
+$type-leading-compact: 1.4;
+$type-leading-normal: 1.5;
+$type-leading-prose: 1.7;
+// Navigation retains its established line boxes for sidebar/title alignment.
+$type-leading-navigation: 1.25rem;
+$type-leading-navigation-nested: 1.125rem;
+$type-tracking-heading: -.015em;
+$type-tracking-large: -.025em;
+$type-tracking-display: -.04em;
+$type-inline-code: .875em;
+
+// Spacing scale in quarter-rem units, independent of Bootstrap's utility keys.
+$space-1: .25rem;
+$space-2: .5rem;
+$space-3: .75rem;
+$space-4: 1rem;
+$space-6: 1.5rem;
+$space-8: 2rem;
+$space-10: 2.5rem;
+$space-12: 3rem;
+$space-16: 4rem;
+$space-20: 5rem;

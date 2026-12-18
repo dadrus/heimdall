@@ -36,44 +36,7 @@ To minimize the memory footprint, heimdall instantiates all defined mechanisms a
 
 The diagram below sketches the logic executed by heimdall for each and every incoming request.
 
-[ditaa, format=svg]
-....
-                       /---------------\
-                       |c035Request    |
-                       \---------------/
-                               |
-                               v
-                     +-------------------+
-                no   | {c}   1. Any      |  yes
-              /------|    rule matching  |------\
-              |      |cED5  request?     |      |
-              |      +-------------------+      |
-              |                                 |
-              v                                 v
-      /---------------\          /-----------------------------\
-      | 404 Not Found |          | 2. execute authentication & |
-      | cE9F          |          |c035authorization pipeline   |
-      \---------------/          \-----------------------------/
-                                                |
-                                                v
-                                      +-------------------+
-                                 yes  |cED5               |   no
-                                /-----|{c}   Failed?      |-----\
-                                |     |                   |     |
-                                |     +-------------------+     |
-                                v                               v
-                      /-------------------\         /------------------------\
-                      |  execute error    |         |3. forward request, or  |
-                      |    pipeline   cE9F|         |   respond to the API   |
-                      \-------------------/         |   gateway         c035 |
-                                |                   \------------------------/
-                                v
-                      /-------------------\
-                      |4. result of the   |
-                      |   used error      |
-                      |   handler     cE9F|
-                      \-------------------/
-....
+{{% diagram name="rules" %}}
 
 . *Any rule matching request?* - This is the first step executed by heimdall in which it tries to find a link:{{< relref "#_matching_of_rules" >}}[matching rule]. If there is no matching rule, heimdall either falls back to the default rule if available, or the request is denied. Otherwise, the rule specific authentication & authorization pipeline is executed.
 . *Execute authentication & authorization pipeline* - when a rule is matched, the mechanisms defined in its authentication & authorization pipeline are executed.

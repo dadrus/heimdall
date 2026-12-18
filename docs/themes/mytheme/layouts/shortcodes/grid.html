@@ -1,6 +1,23 @@
-{{ $_hugo_config := `{ "version": 1 }` }}
-++++
-<div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+{{- $_hugo_config := `{ "version": 1 }` -}}
+{{- $columns := .Get "columns" | default "4" -}}
+{{- $mediumColumns := .Get "medium-columns" -}}
+{{- $align := .Get "align" -}}
+{{- $gap := .Get "gap" -}}
+{{- $validColumns := slice "1" "2" "3" "4" "5" "6" -}}
+{{- if not (in $validColumns $columns) -}}
+    {{- errorf "grid: columns must be between 1 and 6 at %s" .Position -}}
+{{- end -}}
+{{- if and $mediumColumns (not (in $validColumns $mediumColumns)) -}}
+    {{- errorf "grid: medium-columns must be between 1 and 6 at %s" .Position -}}
+{{- end -}}
+{{- if and $align (not (in (slice "start" "center") $align)) -}}
+    {{- errorf "grid: align must be start or center at %s" .Position -}}
+{{- end -}}
+{{- if and $gap (ne $gap "wide") -}}
+    {{- errorf "grid: gap must be wide at %s" .Position -}}
+{{- end -}}
+{{ if .Parent }}++++{{ end }}
+<div class="layout-grid row row-cols-1 row-cols-lg-{{ $columns }} g-4{{ with $mediumColumns }} row-cols-md-{{ . }}{{ end }}{{ with $align }} align-items-{{ . }}{{ end }}{{ if eq $gap "wide" }} gx-lg-5{{ end }} {{ .Get "class" }}">
     {{ .Inner }}
 </div>
-++++
+{{ if .Parent }}++++{{ end }}

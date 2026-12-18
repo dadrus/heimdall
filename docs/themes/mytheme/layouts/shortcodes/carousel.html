@@ -1,0 +1,37 @@
+{{- $_hugo_config := `{ "version": 1 }` -}}
+{{- $start := .Get "start" -}}
+{{- if and $start (not (in (slice "first" "random") $start)) -}}
+    {{- errorf "carousel: start must be first or random at %s" .Position -}}
+{{- end -}}
+{{- $inner := .Inner -}}
+{{- $count := .Store.Get "count" | default 0 -}}
+{{- if not $count -}}
+    {{- errorf "carousel: at least one slide is required at %s" .Position -}}
+{{- end -}}
+{{- $id := printf "carousel-%s" (md5 (printf "%v" .Position)) -}}
+{{ if .Parent }}++++{{ end }}
+<div class="carousel slide content-carousel{{ if eq $start "random" }} random-start{{ end }} {{ .Get "class" }}" id="{{ $id }}"
+     role="region" aria-label="{{ .Get "label" | default "Carousel" }}" aria-roledescription="carousel" data-bs-interval="false">
+    <div class="carousel-inner" tabindex="0" role="group" aria-label="Slides" aria-live="polite">
+        {{ $inner }}
+    </div>
+    {{ if gt $count 1 }}
+    <div class="carousel-navigation d-flex justify-content-center align-items-center gap-1 mt-3">
+        <button class="carousel-control-prev position-static rounded" type="button" data-bs-target="#{{ $id }}" data-bs-slide="prev">
+            <i class="bi bi-chevron-left" aria-hidden="true"></i>
+            <span class="visually-hidden">Previous slide</span>
+        </button>
+        <div class="carousel-indicators position-static align-items-center gap-1 m-0">
+            {{ range $i := seq 0 (sub $count 1) }}
+            <button type="button" data-bs-target="#{{ $id }}" data-bs-slide-to="{{ $i }}"
+                    {{ if eq $i 0 }}class="active" aria-current="true"{{ end }} aria-label="Slide {{ add $i 1 }}"></button>
+            {{ end }}
+        </div>
+        <button class="carousel-control-next position-static rounded" type="button" data-bs-target="#{{ $id }}" data-bs-slide="next">
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            <span class="visually-hidden">Next slide</span>
+        </button>
+    </div>
+    {{ end }}
+</div>
+{{ if .Parent }}++++{{ end }}

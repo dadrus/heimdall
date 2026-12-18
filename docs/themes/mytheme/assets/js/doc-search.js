@@ -16,8 +16,8 @@ class SingleResult {
     render() {
         return `
         <a class="list-group-item list-group-item-action" href="${escapeHTML(this.url)}">
-            <div class="fw-bold mb-0 text-secondary">${escapeHTML(this.title)}</div>
-            <div class="text-muted">${this.snippet}</div>
+            <div class="search-result-title fw-semibold mb-0 text-body-emphasis">${escapeHTML(this.title)}</div>
+            <div class="small text-body-secondary">${this.snippet}</div>
         </a>`
     }
 }
@@ -33,7 +33,7 @@ class SearchResult {
         const heading = [...this.sections, this.title].map(escapeHTML).join(" / ")
         return `
         <div class="p-2">
-          <div class="mb-1 fw-bold">${heading}</div>
+          <div class="mb-1 fw-semibold small">${heading}</div>
           <div class="list-group">${this.items.map(item => item.render()).join("")}</div>
         </div>`
     }
@@ -193,6 +193,8 @@ class DocSearch extends HTMLElement {
         const searchInput = this.querySelector('#search-input')
         searchInput.addEventListener('keydown', event => this.onSearchKeydown(event))
         this.addEventListener('shown.bs.modal', () => searchInput.focus())
+        this.setAttribute('data-ready', '')
+        document.documentElement.classList.add('search-ready')
     }
 
     get resultLinks() {
@@ -229,7 +231,7 @@ class DocSearch extends HTMLElement {
         links[next].classList.add('search-result-active')
         links[next].scrollIntoView({ block: 'nearest' })
 
-        const title = links[next].querySelector('.fw-bold')?.textContent?.trim() || links[next].textContent.trim()
+        const title = links[next].querySelector('.search-result-title')?.textContent?.trim() || links[next].textContent.trim()
         this.querySelector('#search-result-status').textContent = `${next + 1} of ${links.length}: ${title}`
     }
 

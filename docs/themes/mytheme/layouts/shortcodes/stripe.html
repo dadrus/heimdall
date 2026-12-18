@@ -1,0 +1,19 @@
+{{- $_hugo_config := `{ "version": 1 }` -}}
+{{/* Static items and ordinary links only; the track may be duplicated for scrolling. */}}
+{{ if .Parent }}++++{{ end }}
+<div class="content-stripe {{ .Get "class" }}">
+    <div class="stripe-viewport overflow-x-auto" tabindex="0" role="group" aria-label="Scrollable content">
+        <div class="stripe-track d-flex mx-auto">
+            <div class="stripe-items d-flex flex-nowrap flex-shrink-0 align-items-center">
+                {{ .Inner }}
+            </div>
+        </div>
+    </div>
+    <button type="button" class="stripe-pause btn btn-link btn-sm text-body-secondary text-decoration-none mt-1" hidden
+            aria-label="Pause scrolling" aria-pressed="false">
+        <i class="bi bi-pause stripe-pause-icon" aria-hidden="true"></i>
+        <i class="bi bi-play stripe-resume-icon" aria-hidden="true"></i>
+        <span class="visually-hidden">Pause scrolling</span>
+    </button>
+</div>
+{{ if .Parent }}++++{{ end }}

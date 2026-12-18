@@ -2,6 +2,7 @@
 <html lang="en">
   {{- partial "shell/head.html" . -}}
   <body>
+    {{- (resources.Get "brand/heimdall.svg").Content | safeHTML }}
     {{- partial "shell/header.html" . }}
     {{- partial "search/dialog.html" . }}
     {{- block "main" . }}{{- end }}

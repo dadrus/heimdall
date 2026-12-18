@@ -1,0 +1,10 @@
+{{- $source := .Get 1 -}}
+{{- if not $source -}}
+    {{- errorf "organizations: a data source is required at %s" .Position -}}
+{{- else if not (isset hugo.Data $source) -}}
+    {{- errorf "organizations: unknown data source %q at %s" $source .Position -}}
+{{- else -}}
+    {{- range index hugo.Data $source -}}
+        {{ partial "components/organization.html" . }}
+    {{- end -}}
+{{- end -}}

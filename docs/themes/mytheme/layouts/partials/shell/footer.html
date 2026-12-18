@@ -1,9 +1,9 @@
-<footer class="footer py-4 py-md-5 px-4 px-md-3 mt-3">
+<footer class="footer py-4 py-md-5 {{ if not .IsHome }}px-4 px-md-3 {{ end }}mt-3">
   <div class="container">
     <div class="row">
       <div class="col-lg-3 mb-3">
-        <p class="fs-5">{{ .Site.Title }}</p>
-        <ul class="list-unstyled small text-muted">
+        <p class="fs-6 fw-semibold text-body-emphasis mb-3">{{ .Site.Title }}</p>
+        <ul class="list-unstyled text-body-secondary">
           {{ if (isset .Site.Params "copyright") }}
           <li class="mb-2">{{ .Site.Params.copyright }}</li>
           {{ end }}
@@ -13,7 +13,7 @@
         </ul>
       </div>
       <div class="col-6 col-lg-2 offset-lg-1 mb-3">
-        <h5>Links</h5>
+        <h5 class="fs-6 fw-semibold mb-3">Links</h5>
         <ul class="list-unstyled">
           <li class="mb-2"><a href="{{ .Site.Home.RelPermalink }}">Home</a></li>
           {{- range .Site.Menus.main.ByWeight -}}
@@ -24,7 +24,7 @@
         </ul>
       </div>
       <div class="col-6 col-lg-2 mb-2">
-        <h5>Guides</h5>
+        <h5 class="fs-6 fw-semibold mb-3">Guides</h5>
         <ul class="list-unstyled">
           {{- range .Site.Menus.guides.ByWeight -}}
           <li class="mb-2"><a href="{{ relURL .URL }}">{{ .Title }}</a></li>
@@ -34,7 +34,7 @@
       {{ if (isset .Site.Params "github") }}
         {{ $projectURL := print "https://github.com/" .Site.Params.github.user "/" .Site.Params.github.project }}
       <div class="col-6 col-lg-2 mb-2">
-        <h5>Community</h5>
+        <h5 class="fs-6 fw-semibold mb-3">Community</h5>
         <ul class="list-unstyled">
           <li class="mb-2">
             <a href="{{ $projectURL }}">

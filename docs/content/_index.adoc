@@ -4,51 +4,361 @@ date: 2022-06-05T20:03:18+02:00
 draft: false
 ---
 
-{{% landing-section title="Verify access all the time and everywhere with Heimdall" alignment="right" %}}
-Adopt Zero Trust architecture by authenticating, enriching and authorizing incoming HTTP requests at any level. No need to learn new protocols, authentication and authorization frameworks. Just how to glue them with heimdall.
+{{% landing-section background="subtle" class="hero" %}}
 
-link:{{< relref "/docs/concepts/pipelines.adoc" >}}[Learn about heimdall's pipelines]
+{{% grid columns="2" align="center" gap="wide" %}}
+{{% gridentry %}}
+
+[discrete,role="hero-title"]
+= Authentication and authorization, [.text-accent]#orchestrated.#
+
+[.intro]
+Heimdall is an open-source identity-aware proxy. It orchestrates authentication and authorization by connecting your identity providers, business APIs and authorization systems.
+
+[.actions]
+link:{{< relref "/docs/getting_started/protect_an_app.adoc" >}}[Get started,role="action-primary"]
+link:{{< relref "/docs/getting_started/discover_heimdall.adoc" >}}[Read the docs,role="action-secondary"]
+
+{{% /gridentry %}}
+{{% gridentry %}}
+
+{{% diagram name="architecture" %}}
+
+{{% /gridentry %}}
+{{% /grid %}}
 {{% /landing-section %}}
 
-{{% landing-section title="Define rules reflecting your requirements" %}}
-Use declarative techniques you are already familiar with
+{{% landing-section %}}
 
-[source, yaml]
+{{% grid columns="2" align="start" gap="wide" %}}
+{{% gridentry %}}
+
+[discrete,role="section-heading"]
+== Can Alice read this document?
+
+[.intro]
+Alice requests `GET /documents/42`. Only members of the team that owns the document may read it.
+
+{{% grid columns="1" class="step-grid" %}}
+
+{{% gridentry title="Authenticate" icon="person-check" %}}
+Heimdall verifies Alice’s token from Keycloak. It lists her as a member of the design team.
+{{% /gridentry %}}
+
+{{% gridentry title="Gather context" icon="database" %}}
+Heimdall fetches the metadata for document 42 from an internal API. The design team owns the document.
+{{% /gridentry %}}
+
+{{% gridentry title="Authorize" icon="shield-check" %}}
+Heimdall asks OPA whether Alice can read document 42. OPA checks whether she belongs to the team that owns it.
+{{% /gridentry %}}
+
+{{% gridentry title="Forward identity" icon="file-earmark-check" %}}
+OPA allows the request. Heimdall forwards it to the document service with a signed JWT identifying Alice.
+{{% /gridentry %}}
+
+{{% /grid %}}
+
+link:{{< relref "/docs/concepts/pipelines.adoc" >}}[Explore the request pipeline]
+
+{{% /gridentry %}}
+{{% gridentry %}}
+
+{{% tabs label="Rules, configuration and authorization request" %}}
+
+{{% tab title="YAML" %}}
+
+[source,yaml]
 ----
-apiVersion: heimdall.dadrus.github.com/v1beta1
+version: "1alpha4"
+rules:
+  - id: read_document
+    match:
+      http:
+        paths:
+          - path: /documents/:id
+        methods: [GET]
+    forward_to:
+      host: documents.internal
+    execute:
+      - contextualizer: document
+        config:
+          values:
+            id: '{{ .Request.URL.Captures.id }}'
+      - authorizer: opa
+        config:
+          values:
+            action: read
+            object: >-
+              {"type": "document",
+               "id": {{ .Request.URL.Captures.id | toJson }}}
+            context: >-
+              {{ .Outputs.document.Payload | toJson }}
+----
+
+[.tab-note]
+Authentication and finalization are inherited from the link:{{< relref "/docs/rules/default_rule.adoc" >}}[default rule]. Reuse the same mechanisms in a `PUT` rule with `action: edit`.
+
+{{% /tab %}}
+
+{{% tab title="Kubernetes" %}}
+
+[source,yaml]
+----
+apiVersion: heimdall.dadrus.github.com/v1alpha4
 kind: RuleSet
 metadata:
-  name: My awesome service
+  name: documents
 spec:
   rules:
-    - id: my_api_rule
+    - id: read_document
       match:
         http:
           paths:
-            - path: /api/**
-          scheme: http
-          hosts:
-            - 127.0.0.1:9090
+            - path: /documents/:id
+          methods: [GET]
+      forward_to:
+        host: documents.internal
       execute:
-        - authenticator: keycloak
+        - contextualizer: document
+          config:
+            values:
+              id: '{{ .Request.URL.Captures.id }}'
         - authorizer: opa
+          config:
+            values:
+              action: read
+              object: >-
+                {"type": "document",
+                 "id": {{ .Request.URL.Captures.id | toJson }}}
+              context: >-
+                {{ .Outputs.document.Payload | toJson }}
 ----
 
-Create rules for each upstream and path you want to secure, respectively, which deviates from your defaults, loading them from a variety of sources such as Kubernetes custom resources, S3 buckets, any HTTPs endpoints or regular files.
+[.tab-note]
+Authentication and finalization are inherited from the link:{{< relref "/docs/rules/default_rule.adoc" >}}[default rule]. Reuse the same mechanisms in a `PUT` rule with `action: edit`.
 
-link:{{< relref "/docs/concepts/rules.adoc" >}}"[Learn more about rules]
+{{% /tab %}}
+
+{{% tab title="Config" %}}
+
+[source,yaml]
+----
+mechanisms:
+  authenticators:
+    - id: keycloak
+      type: jwt
+      config:
+        metadata_endpoint:
+          url: https://keycloak.internal/realms/documents/.well-known/openid-configuration
+        assertions:
+          audience: [documents]
+          allowed_algorithms: [RS256]
+
+  contextualizers:
+    - id: document
+      type: generic
+      config:
+        endpoint:
+          url: https://metadata.internal/documents?id={{ .Values.id | urlenc }}
+          method: GET
+
+  authorizers:
+    - id: deny_all
+      type: deny
+
+    - id: opa
+      type: remote
+      config:
+        endpoint:
+          url: https://opa.internal/v1/data/documents/allow
+          headers:
+            Content-Type: application/json
+        payload: |
+          {
+            "input": {
+              "subject": {
+                "type": "user",
+                "id": {{ .Subject.ID | toJson }},
+                "properties": {
+                  "teams": {{ .Subject.Attributes.teams | toJson }}
+                }
+              },
+              "action": {
+                "name": {{ .Values.action | toJson }}
+              },
+              "resource": {{ .Values.object }},
+              "context": {{ .Values.context }}
+            }
+          }
+        expressions:
+          - expression: Payload.result == true
+
+  finalizers:
+    - id: upstream_jwt
+      type: jwt
+      config:
+        signer:
+          secret:
+            source: key_store
+            selector: jwt_key
+
+default_rule:
+  execute:
+    - authenticator: keycloak
+    - authorizer: deny_all
+    - finalizer: upstream_jwt
+----
+
+[.tab-note]
+Define reusable mechanisms once in the link:{{< relref "/docs/mechanisms/catalogue.adoc" >}}[catalogue].
+The link:{{< relref "/docs/rules/default_rule.adoc" >}}[default rule] denies access unless a matching rule defines a different authorization stage.
+
+{{% /tab %}}
+
+{{% tab title="OPA request" %}}
+
+[source,json]
+----
+{
+  "input": {
+    "subject": {
+      "type": "user",
+      "id": "alice",
+      "properties": {
+        "teams": ["design"]
+      }
+    },
+    "action": {
+      "name": "read"
+    },
+    "resource": {
+      "type": "document",
+      "id": "42"
+    },
+    "context": {
+      "team": "design"
+    }
+  }
+}
+----
+
+[.tab-note]
+Heimdall combines Alice’s verified identity, the rule-specific values and the retrieved document metadata into this authorization request.
+
+{{% /tab %}}
+
+{{% /tabs %}}
+
+{{% /gridentry %}}
+{{% /grid %}}
 {{% /landing-section %}}
 
-{{% landing-section title="The value you get" %}}
-{{% grid %}}
-{{% gridentry title="Reduce the cognitive load of your team" %}}By outsourcing authentication and authorization decisions to heimdall you can reduce the complexity of your code base, free resources and reduce the cognitive load of your team substantially.{{% /gridentry %}}
-{{% gridentry title="Secure defaults for your services" %}}Define logic to be executed if no rule matches{{% /gridentry %}}
-{{% gridentry title="Define mechanisms once, reuse many times" %}}Use rules to compose reusable steps into the logic you need individually for your services{{% /gridentry %}}
-{{% gridentry title="Add context information to requests" %}}Dynamically enrich requests with information like e.g. user data to help you make authorization decisions and reduce dependencies in your code{{% /gridentry %}}
-{{% gridentry title="Common Expression Language" %}}Use Common Expression Language to implement complex pipeline execution logic and simple authorization within a pipeline{{% /gridentry %}}
-{{% gridentry title="Authorization systems freedom" %}}Use existing authorization systems, like OpenFGA, Ory Keto, Open Policy Agent and alike and combine them if required to get the best out of different worlds{{% /gridentry %}}
-{{% gridentry title="OpenID Connect & OAuth2" %}}Use existing authentication systems supporting OpenID Connect or OAuth2{{% /gridentry %}}
-{{% gridentry title="Authentication systems freedom" %}}Combine existing authentication systems to protect different areas of your system with different authentication systems. E.g. you can use one system to protect customer facing functionality and yet another for managing access to your backoffice specific functionality{{% /gridentry %}}
+{{% landing-section title="Integration options" title-align="center" %}}
+
+[.intro.section-intro]
+Use the same access rules in both modes.
+
+{{% grid columns="2" medium-columns="2" gap="wide" %}}
+
+{{% gridentry title="Reverse proxy" layout="stacked" %}}
+Put Heimdall in front of your service. It checks each request and forwards it to the configured upstream when access is granted.
+
+{{% diagram name="reverse-proxy" class="push-end" %}}
+
+link:{{< relref "/docs/concepts/operating_modes.adoc#_proxy_mode" >}}[Explore proxy mode]
+{{% /gridentry %}}
+
+{{% gridentry title="Decision service" layout="stacked" %}}
+Your existing gateway, proxy or ingress controller calls Heimdall over HTTP or Envoy’s gRPC API. It then enforces Heimdall’s access decision.
+
+{{% diagram name="decision-service" class="push-end" %}}
+
+link:{{< relref "/guides/proxies/_index.adoc" >}}[Browse gateway integration guides]
+{{% /gridentry %}}
+
 {{% /grid %}}
+{{% /landing-section %}}
+
+{{% landing-section title="Capabilities" %}}
+
+{{% grid columns="3" medium-columns="2" gap="wide" class="compact-grid" %}}
+
+{{% gridentry title="Flexible authentication" icon="people" layout="stacked" %}}
+Combine multiple identity providers, authentication protocols and identities. Support JWTs, OAuth 2.0, OpenID Connect, Macaroons and cookie-based sessions.
+
+[.push-end]
+link:{{< relref "/docs/mechanisms/authenticators.adoc" >}}[Authentication steps]
+{{% /gridentry %}}
+
+{{% gridentry title="Fine-grained authorization" icon="sliders" layout="stacked" %}}
+Evaluate resource permissions locally with CEL or delegate decisions to OpenFGA, OPA and other authorization systems.
+
+[.push-end]
+link:{{< relref "/docs/mechanisms/authorizers.adoc" >}}[Authorizers]
+{{% /gridentry %}}
+
+{{% gridentry title="Consistent upstream identity" icon="braces" layout="stacked" %}}
+Pass identity information to your services through headers, cookies or signed tokens, regardless of how clients authenticate.
+
+[.push-end]
+link:{{< relref "/docs/mechanisms/finalizers.adoc" >}}[Finalizers]
+{{% /gridentry %}}
+
+{{% gridentry title="Dynamic access rules" icon="layers" layout="stacked" %}}
+Manage access rules alongside your services. Update them at runtime using Kubernetes, files, cloud storage or HTTP.
+
+[.push-end]
+link:{{< relref "/docs/rules/providers.adoc" >}}[Rule providers]
+{{% /gridentry %}}
+
+{{% gridentry title="Secure by default" icon="shield-check" layout="stacked" %}}
+TLS enforcement, restricted proxy trust and configurable default access rules.
+
+[.push-end]
+link:{{< relref "/docs/operations/security.adoc" >}}[Security settings]
+{{% /gridentry %}}
+
+{{% gridentry title="Observability" icon="activity" layout="stacked" %}}
+Understand access decisions through structured logs, distributed tracing and OpenTelemetry metrics.
+
+[.push-end]
+link:{{< relref "/docs/operations/observability.adoc" >}}[Logs, metrics and traces]
+{{% /gridentry %}}
+
+{{% /grid %}}
+{{% /landing-section %}}
+
+{{% landing-section title="What users say about Heimdall" title-align="center" background="subtle" align="center" class="testimonials" %}}
+
+{{% carousel label="User testimonials" start="random" class="quotes" %}}
+
+{{% render "components/testimonial-slides.html" %}}
+
+{{% /carousel %}}
+
+[.sponsors.separated]
+--
+[.sponsors-title]
+Sponsored by
+
+{{% stripe class="sponsor-logos" %}}
+
+{{% render "components/organizations.html" "sponsors" %}}
+
+{{% /stripe %}}
+--
+
+{{% /landing-section %}}
+
+{{% landing-section title="Get started with Heimdall" align="center" %}}
+
+[.intro]
+Protect your first application, explore the documentation or join the community.
+
+[.actions.cta-actions]
+link:{{< relref "/docs/getting_started/protect_an_app.adoc" >}}[Try the quickstart,role="action-primary action-quickstart"]
+link:{{< relref "/docs/getting_started/discover_heimdall.adoc" >}}[Read the docs,role="action-secondary action-docs"]
+https://discord.gg/qQgg8xKuyb[Join Discord,role="action-secondary action-community"]
 
 {{% /landing-section %}}

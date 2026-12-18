@@ -1,4 +1,4 @@
-FROM uwebarthel/asciidoctor:1.106.0@sha256:697efb70631d7a87aa2955aa79c2a8101f1bae455e4bb5026475e5d67769848e
+FROM alpine:3.23.4@sha256:5b10f432ef3da1b8d4c7eb6c487f2f5a8f096bc91145e68878dd4a5019afde11
 LABEL maintainer=dadrus@gmx.de
 
 ARG HUGO_VERSION=0.170.0
@@ -6,9 +6,9 @@ ARG DART_SASS_VERSION=1.108.2
 ARG TARGETARCH
 
 # hadolint ignore=DL3028,DL3018
-RUN apk add --no-cache --repository=https://dl-cdn.alpinelinux.org/alpine/edge/community \
-    npm curl && fc-cache -f && \
-    gem install asciidoctor-html5s
+RUN apk add --no-cache bash ca-certificates curl git npm ruby && \
+    gem install --no-document --bindir /usr/local/bin \
+      asciidoctor:2.0.26 asciidoctor-html5s:0.5.1 rouge:4.7.0
 
 # Install Hugo from the official GitHub release.
 RUN set -eux; \
