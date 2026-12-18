@@ -5,7 +5,6 @@ ARG HUGO_VERSION=0.170.0
 ARG DART_SASS_VERSION=1.108.2
 ARG TARGETARCH
 
-# The HTML5s backend and SVG diagrams no longer need Java or diagram tooling.
 # hadolint ignore=DL3028,DL3018
 RUN apk add --no-cache bash ca-certificates curl git npm ruby && \
     gem install --no-document --bindir /usr/local/bin \
