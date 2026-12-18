@@ -5,8 +5,8 @@
 {{- $background := .Get "background" -}}
 {{- $align := .Get "align" -}}
 {{- $titleAlign := .Get "title-align" -}}
-{{- if and $background (ne $background "muted") -}}
-    {{- errorf "landing-section: background must be muted at %s" .Position -}}
+{{- if and $background (not (in (slice "muted" "subtle") $background)) -}}
+    {{- errorf "landing-section: background must be muted or subtle at %s" .Position -}}
 {{- end -}}
 {{- if and $align (ne $align "center") -}}
     {{- errorf "landing-section: align must be center at %s" .Position -}}
@@ -15,7 +15,7 @@
     {{- errorf "landing-section: title-align must be center at %s" .Position -}}
 {{- end -}}
 {{ if .Parent }}++++{{ end }}
-<section class="landing-section{{ if eq $background "muted" }} bg-body-tertiary{{ end }}{{ if eq $align "center" }} text-center{{ end }} {{ .Get "class" }}">
+<section class="landing-section{{ if eq $background "muted" }} bg-body-tertiary{{ else if eq $background "subtle" }} landing-section-subtle{{ end }}{{ if eq $align "center" }} text-center{{ end }} {{ .Get "class" }}">
     <div class="container">
         {{ with .Get "title" }}
         <h2 class="text-body-emphasis {{ if eq $titleAlign "center" }}text-center{{ end }} {{ $.Get "title-class" }}">{{ . }}</h2>

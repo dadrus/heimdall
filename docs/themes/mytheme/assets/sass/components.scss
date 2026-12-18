@@ -93,12 +93,8 @@
     font-size: $type-size-sm;
     line-height: $type-leading-normal;
     white-space: nowrap;
-    // Tabs are selectors, not primary actions. Keep inactive tabs neutral.
-    --bs-btn-color: var(--theme-text-muted);
-    --bs-btn-border-color: var(--theme-border-control);
-    --bs-btn-hover-color: var(--theme-text-emphasis);
-    --bs-btn-hover-bg: var(--theme-surface-hover);
-    --bs-btn-hover-border-color: var(--theme-border-control);
+    // Keep hover more subtle than the selected state of outline-secondary.
+    --bs-btn-hover-bg: var(--theme-surface-subtle);
 
     // An inset outline remains visible inside the scrolling tab bar.
     &:focus-visible {
@@ -161,7 +157,7 @@
     max-height: 2.5rem;
     object-fit: contain;
     filter: grayscale(1);
-    opacity: .68;
+    opacity: var(--organization-logo-opacity, .68);
     transition: filter .2s ease, opacity .2s ease;
   }
 

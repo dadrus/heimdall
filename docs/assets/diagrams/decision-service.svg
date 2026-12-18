@@ -17,7 +17,7 @@
   <path class="request-flow" d="M107 27H151" marker-end="url(#landing-decision-flow-arrow)"/>
   <path class="request-flow" d="M288 27H332" marker-end="url(#landing-decision-flow-arrow)"/>
   <rect class="heimdall" x="158" y="87" width="124" height="44" rx="6"/>
-  <text class="label" x="220.0" y="109" text-anchor="middle" dominant-baseline="middle">Heimdall</text>
+  <text class="label heimdall-label" x="220.0" y="109" text-anchor="middle" dominant-baseline="middle">Heimdall</text>
   <path class="decision-flow" d="M211 55V80" marker-end="url(#landing-decision-arrow)"/>
   <path class="decision-flow" d="M229 80V55" marker-end="url(#landing-decision-arrow)"/>
 </svg>

@@ -8,8 +8,8 @@
       <path class="flow-arrow" d="M0 0 8 3 0 6Z"/>
     </marker>
   </defs>
-  <rect class="panel" x="108" y="33" width="612" height="189" rx="12"/>
-  <text class="heading" x="414" y="54" text-anchor="middle" dominant-baseline="middle">Authentication &amp; Authorization Pipeline</text>
+  <rect class="panel heimdall-boundary" x="108" y="33" width="612" height="189" rx="12"/>
+  <text class="heading heimdall-label" x="414" y="54" text-anchor="middle" dominant-baseline="middle">Authentication &amp; Authorization Pipeline</text>
   <text class="stage-heading" x="214" y="86" text-anchor="middle" dominant-baseline="middle">Authentication</text>
   <text class="stage-heading" x="214" y="102" text-anchor="middle" dominant-baseline="middle">Stage</text>
   <rect class="stack" x="155" y="117" width="128" height="30" rx="6"/>

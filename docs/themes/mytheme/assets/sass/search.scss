@@ -11,7 +11,7 @@ html:not(.search-ready) .search-control {
 }
 
 .search-results .list-group-item-action.search-result-active {
-  background-color: var(--bs-list-group-action-hover-bg);
+  background-color: var(--theme-surface-hover);
   box-shadow: inset 3px 0 0 var(--theme-accent);
 }
 

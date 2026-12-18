@@ -12,7 +12,7 @@
     <rect class="node" x="10" y="151" width="96" height="46" rx="6"/>
     <text class="label" x="58.0" y="174.0" text-anchor="middle" dominant-baseline="middle">Client</text>
     <rect class="heimdall" x="146" y="144" width="128" height="60" rx="6"/>
-    <text class="label" x="210.0" y="174.0" text-anchor="middle" dominant-baseline="middle">Heimdall</text>
+    <text class="label heimdall-label" x="210.0" y="174.0" text-anchor="middle" dominant-baseline="middle">Heimdall</text>
     <rect class="service-boundary" x="314" y="108" width="348" height="120" rx="10"/>
     <text class="heading" x="488.0" y="126" text-anchor="middle" dominant-baseline="middle">Microservice (Code)</text>
     <rect class="stage" x="332" y="146" width="150" height="56" rx="6"/>

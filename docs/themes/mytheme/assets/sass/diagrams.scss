@@ -8,7 +8,6 @@
 }
 
 .diagram {
-  --diagram-flow-color: var(--theme-accent);
   fill: var(--theme-text);
   font-size: 14px;
 
@@ -52,9 +51,13 @@
   }
 
   .heimdall {
-    fill: color-mix(in srgb, var(--theme-accent) 9%, var(--theme-surface));
-    stroke: color-mix(in srgb, var(--theme-accent) 60%, var(--theme-surface));
+    fill: var(--theme-secondary-subtle);
+    stroke: var(--theme-secondary);
     stroke-width: 1.1;
+  }
+
+  .heimdall-boundary {
+    stroke: var(--theme-secondary);
   }
 
   .ruleset {
@@ -68,7 +71,13 @@
   }
 
   .heading {
+    fill: var(--theme-text-emphasis);
     font-size: 15px;
+    font-weight: $type-weight-semibold;
+  }
+
+  .heimdall-label {
+    fill: var(--theme-secondary-text);
     font-weight: $type-weight-semibold;
   }
 
@@ -112,28 +121,37 @@
   }
 
   .request-flow {
-    stroke: var(--diagram-flow-color);
     stroke-width: 1.7;
   }
 
-  .arrow {
-    fill: var(--theme-text-muted);
-  }
-
+  .arrow,
   .flow-arrow {
-    fill: var(--diagram-flow-color);
+    fill: var(--theme-text-muted);
   }
 }
 
 @include dark-theme {
   .diagram {
-    --diagram-flow-color: var(--theme-text);
+    .panel, .service-boundary {
+      fill: var(--theme-surface-muted);
+    }
+
+    .node, .stage:not(.heimdall), .decision {
+      fill: var(--theme-surface-hover);
+    }
+
+    .stack {
+      fill: var(--theme-surface-muted);
+      stroke: color-mix(in srgb, var(--theme-border-control) 70%, var(--theme-surface));
+    }
+
+    .ruleset {
+      fill: color-mix(in srgb, var(--theme-text) 8%, var(--theme-surface-hover));
+    }
   }
 }
 
 .diagram.diagram-rules {
-  --diagram-flow-color: var(--theme-text-muted);
-
   .detail {
     font-size: 13px;
     font-weight: $type-weight-medium;
@@ -154,26 +172,29 @@
 
 // Hero illustration: the isometric layers share the same semantic palette.
 .diagram-hero {
-  color: var(--theme-text);
+  color: var(--theme-text-emphasis);
   --hero-tile-top: var(--theme-surface);
   --hero-tile-side: var(--theme-surface-hover);
   --hero-tile-border: var(--theme-border-control);
-  --hero-flow-color: var(--theme-accent);
-  --hero-brand: var(--theme-primary);
+  --hero-flow-color: var(--theme-text-muted);
+  --hero-brand: color-mix(in srgb, var(--theme-primary) 55%, var(--theme-secondary));
+  --hero-brand-side: color-mix(in srgb, var(--theme-secondary) 82%, var(--theme-primary));
+  --hero-brand-side-dark: color-mix(in srgb, var(--hero-brand-side) 70%, black);
 }
 
 @include dark-theme {
   .diagram-hero {
-    --hero-tile-top: var(--theme-surface-hover);
-    --hero-tile-side: var(--theme-surface);
-    --hero-flow-color: var(--theme-text-muted);
+    --hero-tile-top: color-mix(in srgb, var(--theme-text) 15%, var(--theme-surface-hover));
+    --hero-tile-side: var(--theme-surface-hover);
+    --hero-brand: color-mix(in srgb, var(--theme-primary) 45%, var(--theme-secondary));
+    --hero-brand-side: color-mix(in srgb, var(--theme-secondary) 65%, var(--theme-surface));
   }
 }
 
 // These selectors are not nested under .diagram-hero: SVG <use> instances
 // need the styles on the referenced elements themselves.
 .hero-dots {
-  fill: var(--theme-border);
+  fill: color-mix(in srgb, var(--theme-border-control) 30%, transparent);
 }
 
 .hero-tile-top {
@@ -193,11 +214,11 @@
 }
 
 .hero-brand-side {
-  fill: color-mix(in srgb, var(--hero-brand) 78%, black);
+  fill: var(--hero-brand-side);
 }
 
 .hero-brand-side-dark {
-  fill: color-mix(in srgb, var(--hero-brand) 55%, black);
+  fill: var(--hero-brand-side-dark);
 }
 
 .hero-brand-detail {
@@ -220,18 +241,38 @@
   color: var(--theme-text);
 }
 
-.hero-icon-accent {
-  color: var(--theme-accent);
-}
-
 .hero-brand-mark {
   color: var(--theme-on-primary);
 }
 
 .hero-label {
-  fill: var(--theme-text);
+  fill: var(--theme-text-emphasis);
 }
 
 .hero-example {
   fill: var(--theme-text-muted);
+}
+
+// The same diagram uses larger, wrapped labels on narrow screens.
+.hero-mobile-labels {
+  display: none;
+}
+
+@include media-breakpoint-down(sm) {
+  .diagram-hero {
+    aspect-ratio: 608 / 428;
+    height: auto;
+  }
+
+  .hero-desktop-labels {
+    display: none;
+  }
+
+  .hero-mobile-labels {
+    display: inline;
+  }
+
+  .hero-endpoint-label {
+    font-size: 22px;
+  }
 }

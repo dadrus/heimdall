@@ -72,6 +72,11 @@ footer {
     @extend .table-borderless;
     --bs-table-color: var(--theme-text);
 
+    > thead > tr > th {
+      color: var(--theme-text-emphasis);
+      border-bottom: $shape-border-width solid var(--theme-border);
+    }
+
     > :not(caption) > * > * {
       vertical-align: top;
     }
@@ -350,6 +355,7 @@ div[id],
   }
 
   .api-operation__section-label {
+    color: var(--theme-text-emphasis);
     margin: $space-6 0 $space-2;
     font-size: $type-size-lg;
     font-weight: $type-weight-semibold;

@@ -20,9 +20,9 @@
   <text class="detail" x="396.5" y="120" text-anchor="middle" dominant-baseline="middle">No</text>
   <path class="request-flow" d="M544 177V199" marker-end="url(#rules-flow-flow-arrow)"/>
   <text class="detail" x="564" y="188" text-anchor="middle" dominant-baseline="middle">Yes</text>
-  <rect class="stage" x="414" y="206" width="260" height="58" rx="6"/>
-  <text class="label" x="544.0" y="226.0" text-anchor="middle" dominant-baseline="middle">2. Execute authentication</text>
-  <text class="label" x="544.0" y="244.0" text-anchor="middle" dominant-baseline="middle">&amp; authorization pipeline</text>
+  <rect class="stage heimdall" x="414" y="206" width="260" height="58" rx="6"/>
+  <text class="label heimdall-label" x="544.0" y="226.0" text-anchor="middle" dominant-baseline="middle">2. Execute authentication</text>
+  <text class="label heimdall-label" x="544.0" y="244.0" text-anchor="middle" dominant-baseline="middle">&amp; authorization pipeline</text>
   <path class="request-flow" d="M544 271V294" marker-end="url(#rules-flow-flow-arrow)"/>
   <path class="decision" d="M544 302.0L663.0 340 544 378.0 425.0 340Z"/>
   <text class="label" x="544" y="340.0" text-anchor="middle" dominant-baseline="middle">Failed?</text>

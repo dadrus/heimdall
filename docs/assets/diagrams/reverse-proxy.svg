@@ -11,7 +11,7 @@
   <rect class="node" x="5" y="5" width="96" height="44" rx="6"/>
   <text class="label" x="53.0" y="27" text-anchor="middle" dominant-baseline="middle">Client</text>
   <rect class="heimdall" x="158" y="5" width="124" height="44" rx="6"/>
-  <text class="label" x="220.0" y="27" text-anchor="middle" dominant-baseline="middle">Heimdall</text>
+  <text class="label heimdall-label" x="220.0" y="27" text-anchor="middle" dominant-baseline="middle">Heimdall</text>
   <rect class="node" x="339" y="5" width="96" height="44" rx="6"/>
   <text class="label" x="387.0" y="27" text-anchor="middle" dominant-baseline="middle">Service</text>
   <path class="request-flow" d="M107 27H151" marker-end="url(#landing-proxy-flow-arrow)"/>

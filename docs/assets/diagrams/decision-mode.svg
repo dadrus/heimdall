@@ -20,7 +20,7 @@
   <path class="request-flow" d="M516 76H671" marker-end="url(#modes-decision-flow-arrow)"/>
   <text class="detail" x="593.5" y="64" text-anchor="middle" dominant-baseline="middle">request + headers</text>
   <rect class="heimdall" x="330" y="190" width="180" height="64" rx="6"/>
-  <text class="label" x="420.0" y="222.0" text-anchor="middle" dominant-baseline="middle">Heimdall</text>
+  <text class="label heimdall-label" x="420.0" y="222.0" text-anchor="middle" dominant-baseline="middle">Heimdall</text>
   <path class="decision-flow" d="M377 115V183" marker-end="url(#modes-decision-arrow)"/>
   <text class="detail" x="365" y="143" text-anchor="end" dominant-baseline="middle">OK to forward</text>
   <text class="detail" x="365" y="158" text-anchor="end" dominant-baseline="middle">request?</text>

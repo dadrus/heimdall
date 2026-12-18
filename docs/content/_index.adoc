@@ -4,7 +4,7 @@ date: 2022-06-05T20:03:18+02:00
 draft: false
 ---
 
-{{% landing-section background="muted" class="hero" %}}
+{{% landing-section background="subtle" class="hero" %}}
 
 {{% grid columns="2" align="center" gap="wide" %}}
 {{% gridentry %}}
@@ -251,7 +251,7 @@ Heimdall combines Alice’s verified identity, the rule-specific values and the 
 {{% /grid %}}
 {{% /landing-section %}}
 
-{{% landing-section title="Integration options" title-align="center" background="muted" %}}
+{{% landing-section title="Integration options" title-align="center" %}}
 
 [.intro.section-intro]
 Use the same access rules in both modes.
@@ -326,7 +326,7 @@ link:{{< relref "/docs/operations/observability.adoc" >}}[Logs, metrics and trac
 {{% /grid %}}
 {{% /landing-section %}}
 
-{{% landing-section title="What users say about Heimdall" title-align="center" background="muted" align="center" class="testimonials" %}}
+{{% landing-section title="What users say about Heimdall" title-align="center" background="subtle" align="center" class="testimonials" %}}
 
 {{% carousel label="User testimonials" start="random" class="quotes" %}}
 

@@ -43,9 +43,9 @@ code {
 // Inline code uses the same appearance in paragraphs, lists and tables,
 // including links, without affecting source code blocks.
 :where(p, li, td, th, dt, dd) code:not(pre code) {
-  background-color: var(--theme-surface-muted);
+  background-color: var(--theme-code-surface);
   border-radius: $shape-radius-small;
-  border: $shape-border-width solid var(--theme-border);
+  border: $shape-border-width solid var(--theme-code-border);
   padding: .125rem .25em;
 }
 

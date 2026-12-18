@@ -1,4 +1,6 @@
 .landingpage {
+  $sponsor-spacing: $space-4;
+
   font-size: $type-size-base;
   line-height: $type-leading-normal;
 
@@ -6,10 +8,8 @@
     padding-block: clamp($space-12, 5.5vw, $space-20);
   }
 
-  @include media-breakpoint-up(xxl) {
-    .container {
-      max-width: 1200px;
-    }
+  .landing-section-subtle {
+    background-color: var(--theme-surface-subtle);
   }
 
   .layout-grid > .layout-grid-entry > p:last-child {
@@ -64,6 +64,7 @@
       text-wrap: balance;
 
       .text-accent {
+        color: var(--theme-primary);
         display: block;
       }
     }
@@ -99,9 +100,9 @@
     }
   }
 
+  // Keep compact outer spacing around the testimonial and sponsor section.
   .testimonials {
-    padding-top: clamp(2.75rem, 4vw, $space-16);
-    padding-bottom: 1.75rem;
+    padding-block: $sponsor-spacing;
   }
 
   .quotes,
@@ -112,6 +113,7 @@
 
   .sponsors {
     padding-top: 1.25rem;
+    --bs-border-color: color-mix(in srgb, var(--theme-border) 68%, var(--theme-text-muted));
   }
 
   .sponsors-title {
@@ -119,7 +121,7 @@
     font-weight: $type-weight-medium;
     color: var(--theme-text-muted);
     line-height: $type-leading-compact;
-    margin-bottom: $space-3;
+    margin-bottom: $sponsor-spacing;
   }
 
   .sponsor-logos {
@@ -150,10 +152,6 @@
   }
 
   @include media-breakpoint-down(md) {
-    .container {
-      padding-inline: 1.35rem;
-    }
-
     .hero .hero-title {
       font-size: clamp($type-size-display-min, 8vw, 2.7rem);
     }
@@ -174,5 +172,24 @@
     .actions :is(.action-primary, .action-secondary) {
       padding-inline: $space-4 !important;
     }
+  }
+}
+
+
+// Keep the landing page and its footer on the same content axis.
+.landingpage .container,
+.landingpage + footer .container {
+  @include media-breakpoint-up(xxl) {
+    max-width: 1200px;
+  }
+
+  @include media-breakpoint-down(md) {
+    padding-inline: 1.35rem;
+  }
+}
+
+@include dark-theme {
+  .landingpage .sponsor-logos {
+    --organization-logo-opacity: .84;
   }
 }

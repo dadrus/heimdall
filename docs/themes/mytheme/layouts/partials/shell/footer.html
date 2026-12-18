@@ -1,8 +1,8 @@
-<footer class="footer py-4 py-md-5 px-4 px-md-3 mt-3">
+<footer class="footer py-4 py-md-5 {{ if not .IsHome }}px-4 px-md-3 {{ end }}mt-3">
   <div class="container">
     <div class="row">
       <div class="col-lg-3 mb-3">
-        <p class="fs-6 fw-semibold mb-3">{{ .Site.Title }}</p>
+        <p class="fs-6 fw-semibold text-body-emphasis mb-3">{{ .Site.Title }}</p>
         <ul class="list-unstyled text-body-secondary">
           {{ if (isset .Site.Params "copyright") }}
           <li class="mb-2">{{ .Site.Params.copyright }}</li>

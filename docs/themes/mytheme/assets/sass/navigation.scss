@@ -16,10 +16,10 @@
   font-size: $type-size-sm;
   line-height: $type-leading-navigation;
   --bs-navbar-brand-font-size: #{$type-size-xl};
-  --bs-navbar-color: var(--theme-text-muted);
+  --bs-navbar-color: var(--theme-text-emphasis);
   --bs-navbar-hover-color: var(--theme-accent);
   --bs-navbar-active-color: var(--bs-navbar-color);
-  --bs-navbar-brand-color: var(--theme-text);
+  --bs-navbar-brand-color: var(--theme-text-emphasis);
   --bs-navbar-brand-hover-color: var(--theme-accent);
 
   // Filter only the background layer so fixed offcanvas menus remain viewport-relative.
@@ -65,6 +65,54 @@
     --bs-btn-color: var(--bs-navbar-color);
     --bs-btn-hover-color: var(--bs-navbar-hover-color);
     --bs-btn-active-color: var(--bs-navbar-active-color);
+  }
+}
+
+// Give the mobile main menu a common text axis and touch target size.
+@include media-breakpoint-down(md) {
+  .main-menu-panel {
+    --bs-offcanvas-width: min(20rem, calc(100vw - 2rem));
+
+    .offcanvas-title {
+      color: var(--theme-text-emphasis);
+      font-size: $type-size-base;
+      font-weight: $type-weight-semibold;
+    }
+
+    .offcanvas-body {
+      padding-top: 0;
+    }
+
+    .navbar-nav :is(.nav-link, .btn-link) {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      min-height: 2.75rem;
+      padding: $space-2 0;
+      border: 0;
+      font-size: $type-size-sm;
+      line-height: $type-leading-navigation;
+      text-align: start;
+    }
+
+    .dropdown-menu {
+      width: 100%;
+    }
+
+    .theme-switcher > .btn .bi {
+      font-size: $type-size-base;
+    }
+
+    .bi-github {
+      width: 1rem;
+      height: 1rem;
+    }
+
+    hr {
+      margin-block: $space-2;
+      color: var(--theme-border-control);
+    }
   }
 }
 
@@ -177,6 +225,7 @@ doc-version-select {
 
   nav {
     span {
+      color: var(--theme-text-emphasis);
       display: block;
       font-size: $type-size-base;
       line-height: $type-leading-normal;

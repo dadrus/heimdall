@@ -9,7 +9,7 @@
 <div class="content-tabs {{ .Get "class" }}">
     <div class="btn-group mb-2 mw-100 overflow-x-auto" role="tablist" aria-label="{{ .Get "label" | default "Content options" }}">
         {{ range $i, $title := $tabs }}
-        <button type="button" class="btn btn-outline-primary flex-shrink-0{{ if eq $i 0 }} active{{ end }}" id="{{ $id }}-tab-{{ $i }}"
+        <button type="button" class="btn btn-outline-secondary flex-shrink-0{{ if eq $i 0 }} active{{ end }}" id="{{ $id }}-tab-{{ $i }}"
                 data-bs-toggle="tab" data-bs-target="#{{ $id }}-panel-{{ $i }}" role="tab"
                 aria-controls="{{ $id }}-panel-{{ $i }}" aria-selected="{{ eq $i 0 }}"{{ if ne $i 0 }} tabindex="-1"{{ end }}>{{ $title }}</button>
         {{ end }}
