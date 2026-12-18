@@ -1,0 +1,6 @@
+{{- $index := .store.Get "count" | default 0 -}}
+{{- .store.Add "count" 1 -}}
+<div class="carousel-item{{ if eq $index 0 }} active{{ end }}" role="group"
+     aria-roledescription="slide" aria-label="Slide {{ add $index 1 }}">
+    {{ .content }}
+</div>

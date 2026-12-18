@@ -1,0 +1,12 @@
+// Shape tokens shared by native elements and framework components.
+$shape-radius-small: .25rem;
+$shape-radius: .5rem;
+$shape-radius-overlay: .75rem;
+
+$shape-border-width: 1px;
+$shape-focus-width: 2px;
+$shape-focus-offset: 2px;
+
+// Elevation is reserved for floating surfaces, not document content.
+$shape-shadow-small: 0 .25rem .75rem rgba(0, 0, 0, .1);
+$shape-shadow-overlay: 0 .5rem 1.5rem rgba(0, 0, 0, .16);

@@ -1,0 +1,195 @@
+.landingpage {
+  $sponsor-spacing: $space-4;
+
+  font-size: $type-size-base;
+  line-height: $type-leading-normal;
+
+  .landing-section {
+    padding-block: clamp($space-12, 5.5vw, $space-20);
+  }
+
+  .landing-section-subtle {
+    background-color: var(--theme-surface-subtle);
+  }
+
+  .layout-grid > .layout-grid-entry > p:last-child {
+    margin-bottom: 0;
+  }
+
+  h2 {
+    margin-top: 0;
+    font-size: $type-heading-1;
+    font-weight: $type-weight-semibold;
+    line-height: $type-leading-heading;
+    letter-spacing: $type-tracking-large;
+    text-wrap: balance;
+    margin-bottom: $space-6;
+  }
+
+  h2.discrete,
+  h2.text-center {
+    margin-bottom: $space-4;
+  }
+
+  .section-intro {
+    text-align: center;
+    margin-bottom: $space-12;
+  }
+
+  .compact-grid {
+    p {
+      margin-bottom: $space-3;
+    }
+  }
+
+  img {
+    display: block;
+    height: auto;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+
+  .image-block {
+    width: 100%;
+  }
+
+  .hero {
+    .hero-title {
+      font-size: clamp($type-size-display-min, 4.14vw, $type-size-display-max);
+      font-weight: $type-weight-bold;
+      color: var(--theme-text-emphasis);
+      line-height: $type-leading-tight;
+      letter-spacing: $type-tracking-display;
+      margin: 0 0 $space-6;
+      text-wrap: balance;
+
+      .text-accent {
+        color: var(--theme-primary);
+        display: block;
+      }
+    }
+
+    .intro {
+      max-width: 29em;
+      margin-bottom: $space-8;
+    }
+
+    .image-block {
+      max-width: 36rem;
+      margin-inline: auto;
+      margin-bottom: 0;
+    }
+
+    img {
+      width: 100%;
+    }
+  }
+
+  .step-grid {
+    --bs-gutter-y: #{$space-3};
+    margin-bottom: $space-4;
+
+    .grid-entry-title {
+      gap: $space-4;
+      font-size: $type-size-lg;
+      margin-bottom: $space-1;
+    }
+
+    p {
+      margin: 0 0 $space-1 2.45rem;
+    }
+  }
+
+  // Keep compact outer spacing around the testimonial and sponsor section.
+  .testimonials {
+    padding-block: $sponsor-spacing;
+  }
+
+  .quotes,
+  .sponsors {
+    max-width: 43rem;
+    margin-inline: auto;
+  }
+
+  .sponsors {
+    padding-top: 1.25rem;
+    --bs-border-color: color-mix(in srgb, var(--theme-border) 68%, var(--theme-text-muted));
+  }
+
+  .sponsors-title {
+    font-size: $type-size-sm;
+    font-weight: $type-weight-medium;
+    color: var(--theme-text-muted);
+    line-height: $type-leading-compact;
+    margin-bottom: $sponsor-spacing;
+  }
+
+  .sponsor-logos {
+    --stripe-gap: .75rem;
+  }
+
+  @include media-breakpoint-down(lg) {
+    .hero {
+      text-align: center;
+      padding-bottom: 1.4rem;
+
+      .hero-title {
+        font-size: clamp(2.05rem, 7vw, 3.25rem);
+      }
+
+      .intro {
+        margin-inline: auto;
+      }
+
+      .actions {
+        justify-content: center;
+      }
+
+      .image-block {
+        max-width: 30rem;
+      }
+    }
+  }
+
+  @include media-breakpoint-down(md) {
+    .hero .hero-title {
+      font-size: clamp($type-size-display-min, 8vw, 2.7rem);
+    }
+
+    .cta-actions {
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    .cta-actions :is(.action-primary, .action-secondary) {
+      width: 100%;
+      max-width: 16rem;
+    }
+  }
+
+  @include media-breakpoint-down(sm) {
+    .actions :is(.action-primary, .action-secondary) {
+      padding-inline: $space-4 !important;
+    }
+  }
+}
+
+
+// Keep the landing page and its footer on the same content axis.
+.landingpage .container,
+.landingpage + footer .container {
+  @include media-breakpoint-up(xxl) {
+    max-width: 1200px;
+  }
+
+  @include media-breakpoint-down(md) {
+    padding-inline: 1.35rem;
+  }
+}
+
+@include dark-theme {
+  .landingpage .sponsor-logos {
+    --organization-logo-opacity: .84;
+  }
+}

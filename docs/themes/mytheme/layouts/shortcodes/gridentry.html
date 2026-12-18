@@ -1,9 +1,16 @@
-{{ $_hugo_config := `{ "version": 1 }` }}
-++++
-<div class="col d-flex align-items-start">
-    <div>
-        <h3 class="fw-bold mb-0 fs-4 text-body-emphasis">{{ .Get "title" }}</h3>
-        <p>{{ .Inner }}</p>
-    </div>
+{{- $_hugo_config := `{ "version": 1 }` -}}
+{{- $layout := .Get "layout" -}}
+{{- if and $layout (ne $layout "stacked") -}}
+    {{- errorf "gridentry: layout must be stacked at %s" .Position -}}
+{{- end -}}
+{{ if .Parent }}++++{{ end }}
+<div class="layout-grid-entry col{{ if eq $layout "stacked" }} d-flex flex-column{{ end }} {{ .Get "class" }}">
+    {{ with .Get "title" }}
+    <h3 class="grid-entry-title d-flex align-items-baseline mt-0 text-body-emphasis">
+        {{ with $.Get "icon" }}<i class="bi bi-{{ . }} text-accent" aria-hidden="true"></i>{{ end }}
+        {{ . }}
+    </h3>
+    {{ end }}
+    {{ .Inner }}
 </div>
-++++
+{{ if .Parent }}++++{{ end }}

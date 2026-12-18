@@ -106,8 +106,6 @@ providers:
 ----
 <1> Since heimdall emits logs at the `error` level by default, and we want to monitor what’s happening, we'll set the log level to `debug`. This way, we'll not only see the results of a particular rule execution (which you would see with the `info` log level), but also detailed logs of what's going on inside each rule. Additionally, we disable tracing and metrics collection, which are pulled by default to an OTEL agent, to avoid error messages related to the unavailability of the agent. For more information on available observability options, see the link:{{< relref "/docs/operations/observability.adoc#_logging" >}}[Observability] chapter.
 <2> This configuration instructs heimdall to trust `X-Forwarded-*` headers from any source. We need this for integration with Traefik, which uses these headers while forwarding requests to heimdall. The IP address used depends on your local Docker configuration.
-+
-WARNING: Never use this in production - always restrict trusted IPs instead! Refer to the documentation on the link:{{< relref "/docs/services/main.adoc#_trusted_proxies" >}}[trusted_proxies] property and link:{{< relref "/docs/operations/security.adoc#_http_header" >}}[Security Considerations] for more details.
 <3> Here, we define our link:{{< relref "/docs/mechanisms/catalogue.adoc" >}}[catalogue of mechanisms] to be used in link:{{< relref "/docs/rules/regular_rule.adoc" >}}[upstream service-specific rules]. In this case, we define authenticators, an authorizer, and finalizers.
 <4> These two lines define the `link:{{< relref "/docs/mechanisms/authenticators.adoc#_unauthorized" >}}[unauthorized]` authenticator named `deny_all`, which rejects all requests.
 <5> These two lines define the `link:{{< relref "/docs/mechanisms/authenticators.adoc#_anonymous" >}}[anonymous]` authenticator named `anon`, which allows any request and creates a subject with the ID set to `anonymous`. You can find more information about the subject and other objects link:{{< relref "/docs/mechanisms/evaluation_objects.adoc#_subject" >}}[here].
@@ -117,6 +115,9 @@ WARNING: Never use this in production - always restrict trusted IPs instead! Ref
 <9> These two lines conclude the definition of our mechanisms catalogue and define the `link:{{< relref "/docs/mechanisms/finalizers.adoc#_noop" >}}[noop]` finalizer, which, as the name implies, does nothing.
 <10> With the mechanisms catalogue in place, we can now define a link:{{< relref "/docs/rules/default_rule.adoc" >}}[default rule]. This rule will be triggered if no other rule matches the request. It also acts as a link:{{< relref "/docs/concepts/rules.adoc#_default_rule_inheritance" >}}[base] for defining regular (upstream service-specific) rules. This rule defines a secure default link:{{< relref "/docs/concepts/pipelines.adoc#_authentication_authorization_pipeline" >}}[authentication & authorization pipeline], which denies any request using the `deny_all` authenticator. If overridden by a regular rule, it will create a JWT using the `jwt` finalizer.
 <11> The last few lines configure the link:{{< relref "/docs/rules/providers.adoc#_filesystem" >}}[`file_system`] provider, which allows loading regular rules from the file system. The provider is also configured to watch for changes, so you can modify the rules in real time.
+
++
+WARNING: Never configure `trusted_proxies` to trust every source in production - always restrict trusted IPs instead! Refer to the documentation on the link:{{< relref "/docs/services/main.adoc#_trusted_proxies" >}}[trusted_proxies] property and link:{{< relref "/docs/operations/security.adoc#_http_header" >}}[Security Considerations] for more details.
 
 . Create a file named `signer.pem` with the following content. This file is our key store with a private key, which you’ll see referenced in the configuration above.
 +
@@ -175,6 +176,7 @@ rules:
 +
 <1> This rule matches the `/public` endpoint and forwards the request to our upstream service without performing any verification or transformation.
 <2> This rule matches the `/user` and `/admin` endpoints, handling both authentication and authorization steps.
+
 +
 NOTE: Since we don't define a finalizer in the second rule's pipeline, the default rule's finalizer is reused. There is no need for additional rules, as the default rule will block requests to any other endpoints.
 
@@ -273,11 +275,12 @@ services:
     - ./policy.rego:/etc/opa/policies/policy.rego:ro
 ----
 <1> These lines configure heimdall to use our configuration, key store, and rule file, and to run in proxy operation mode.
-+
-NOTE: We're using the `--insecure` flag here to simplify our setup, which disables enforcement of some security settings you can learn about more link:{{< relref "/docs/operations/security.adoc#_defaults" >}}[here].
 <2> Here, we configure the "upstream" service, which, as mentioned earlier, is a simple service that echoes everything it receives.
 <3> This section configures our NGINX service, which mimics an IDP system and exposes a JWKS endpoint with our key material.
 <4> These lines configure our OPA instance to use the authorization policy.
+
++
+NOTE: We're using the `--insecure` flag here to simplify our setup, which disables enforcement of some security settings you can learn about more link:{{< relref "/docs/operations/security.adoc#_defaults" >}}[here].
 
 . Alternatively, if you prefer to implement **EAA with heimdall**, create or modify the following `docker-compose-eaa.yaml` file. Be sure to update it with the correct paths to the `heimdall-config.yaml`, `upstream-rules.yaml`, `policy.rego`, `idp.nginx`, and `jwks.json` files from above.
 +
@@ -336,11 +339,12 @@ services:
 <1> These lines configure Traefik, which is responsible for dispatching incoming requests and forwarding them to heimdall before routing to the target service. We use the ForwardAuth middleware here, which requires additional configuration at the route level.
 <2> Here we configure Traefik to forward requests to heimdall.
 <3> These lines configure heimdall to use our configuration, key store, and rule file, and to run in decision operation mode.
-+
-NOTE: We're using the `--insecure` flag here to simplify our setup, which disables enforcement of some security settings you can learn about more link:{{< relref "/docs/operations/security.adoc#_defaults" >}}[here].
 <4> Here, we configure the "upstream" service. As previously mentioned, it is a very simple service that just echoes back everything it receives. We also need to provide some route-level configuration here to ensure requests are forwarded to heimdall. While we could have used a global configuration, we decided against it to avoid adding another configuration file.
 <5> This is our NGINX service, which mimics an IDP system and exposes a JWKS endpoint with our key material.
 <6> These lines configure our OPA instance to use the authorization policy.
+
++
+NOTE: We're using the `--insecure` flag here to simplify our setup, which disables enforcement of some security settings you can learn about more link:{{< relref "/docs/operations/security.adoc#_defaults" >}}[here].
 
 == Start Environment
 

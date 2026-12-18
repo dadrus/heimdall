@@ -6,7 +6,7 @@ class LinkableContentArea extends HTMLElement {
 
         for (const headline of headlines) {
             if (headline.hasAttribute('id')) {
-                const l = link(`#${headline.getAttribute('id')}`)
+                const l = link(`#${encodeURIComponent(headline.id)}`)
                 headline.insertAdjacentElement('beforeend', l)
             }
         }
@@ -21,5 +21,6 @@ function link(href) {
     a.setAttribute('href', href)
     a.classList.add('reference-link')
     a.textContent = '#'
+    a.setAttribute('aria-label', 'Link to this section')
     return a
 }

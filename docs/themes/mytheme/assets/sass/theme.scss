@@ -1,0 +1,165 @@
+// Without the early JavaScript initializer, use the browser's preference.
+@mixin dark-theme {
+  [data-bs-theme="dark"] {
+    @content;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-bs-theme]) {
+      @content;
+    }
+  }
+}
+
+// Expose our palette as semantic properties and adapt Bootstrap in one place.
+@mixin theme-colors($palette) {
+  @each $role, $value in $palette {
+    --theme-#{$role}: #{$value};
+  }
+
+  $bootstrap-colors: (
+    body-bg: surface,
+    body-color: text,
+    secondary-color: text-muted,
+    tertiary-color: text-muted,
+    emphasis-color: text-emphasis,
+    heading-color: text-emphasis,
+    highlight-bg: highlight-surface,
+    highlight-color: highlight-text,
+    secondary-bg: surface-hover,
+    tertiary-bg: surface-muted,
+    border-color: border,
+    border-color-translucent: border,
+    link-color: accent,
+    link-hover-color: accent-hover,
+    primary: primary,
+    secondary: secondary,
+    info: info,
+    success: success,
+    warning: warning,
+    danger: danger,
+    primary-text-emphasis: accent,
+    primary-bg-subtle: primary-subtle,
+    primary-border-subtle: primary-border,
+    focus-ring-color: accent
+  );
+
+  @each $property, $role in $bootstrap-colors {
+    --bs-#{$property}: var(--theme-#{$role});
+  }
+
+  // Bootstrap color utilities and translucent backgrounds use RGB channels.
+  @each $property in body-bg, body-color, secondary-color, tertiary-color,
+      emphasis-color, secondary-bg, tertiary-bg, link-color, link-hover-color,
+      primary, secondary, info, success, warning, danger {
+    --bs-#{$property}-rgb: #{to-rgb(map-get($palette, map-get($bootstrap-colors, $property)))};
+  }
+
+  @each $status in info, success, warning, danger {
+    --bs-#{$status}-text-emphasis: var(--theme-#{$status}-text);
+    --bs-#{$status}-bg-subtle: var(--theme-#{$status}-surface);
+    --bs-#{$status}-border-subtle: var(--theme-#{$status}-border);
+  }
+}
+
+:root,
+[data-bs-theme="light"] {
+  color-scheme: light;
+  @include theme-colors($theme-light);
+}
+
+@include dark-theme {
+  color-scheme: dark;
+  @include theme-colors($theme-dark);
+}
+
+// Bootstrap compiles component states to fixed colors; keep them theme-aware.
+.btn-primary {
+  --bs-btn-color: var(--theme-on-primary);
+  --bs-btn-bg: var(--theme-primary);
+  --bs-btn-border-color: var(--theme-primary);
+  --bs-btn-hover-color: var(--theme-on-primary);
+  --bs-btn-hover-bg: var(--theme-primary-hover);
+  --bs-btn-hover-border-color: var(--theme-primary-hover);
+  --bs-btn-active-color: var(--theme-on-primary);
+  --bs-btn-active-bg: var(--theme-primary-hover);
+  --bs-btn-active-border-color: var(--theme-primary-hover);
+  --bs-btn-disabled-color: var(--theme-on-primary);
+  --bs-btn-disabled-bg: var(--theme-primary);
+  --bs-btn-disabled-border-color: var(--theme-primary);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--theme-accent);
+  --bs-btn-border-color: var(--theme-accent);
+  --bs-btn-hover-color: var(--theme-on-primary);
+  --bs-btn-hover-bg: var(--theme-primary);
+  --bs-btn-hover-border-color: var(--theme-primary);
+  --bs-btn-active-color: var(--theme-on-primary);
+  --bs-btn-active-bg: var(--theme-primary);
+  --bs-btn-active-border-color: var(--theme-primary);
+  --bs-btn-disabled-color: var(--theme-accent);
+  --bs-btn-disabled-border-color: var(--theme-accent);
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--theme-text-muted);
+  --bs-btn-border-color: var(--theme-border-control);
+  --bs-btn-hover-color: var(--theme-text-emphasis);
+  --bs-btn-hover-bg: var(--theme-surface-hover);
+  --bs-btn-hover-border-color: var(--theme-border-control);
+  --bs-btn-active-color: var(--theme-text-emphasis);
+  --bs-btn-active-bg: var(--theme-surface-hover);
+  --bs-btn-active-border-color: var(--theme-border-control);
+  --bs-btn-disabled-color: var(--theme-text-muted);
+  --bs-btn-disabled-border-color: var(--theme-border-control);
+}
+
+.form-control {
+  border-color: var(--theme-border-control);
+
+  &:focus {
+    border-color: var(--theme-accent);
+    box-shadow: none;
+  }
+}
+
+.list-group {
+  --bs-list-group-active-color: var(--theme-on-primary);
+  --bs-list-group-active-bg: var(--theme-primary);
+  --bs-list-group-active-border-color: var(--theme-primary);
+}
+
+.dropdown-menu {
+  --bs-dropdown-border-color: var(--theme-border-control);
+  // Bootstrap disables shadows globally; enable elevation for floating surfaces.
+  box-shadow: var(--bs-dropdown-box-shadow);
+  --bs-dropdown-link-active-color: var(--theme-on-primary);
+  --bs-dropdown-link-active-bg: var(--theme-primary);
+}
+
+// Bootstrap also applies its focus shadow to active buttons.
+.btn {
+  --bs-btn-focus-box-shadow: none;
+}
+
+// Use visible outlines rather than framework-specific focus shadows.
+:where(a, button, summary, input, select, textarea, [tabindex="0"]):focus-visible,
+.btn:focus-visible,
+.form-control:focus-visible,
+.btn-close:focus-visible,
+.navbar-toggler:focus-visible {
+  outline: $shape-focus-width solid var(--theme-accent);
+  outline-offset: $shape-focus-offset;
+  box-shadow: none;
+}
+
+// Floating dialogs and drawers use the same elevation scale.
+.modal-content {
+  --bs-modal-border-color: var(--theme-border-control);
+  box-shadow: var(--bs-modal-box-shadow);
+}
+
+.offcanvas:is(.show, .showing, .hiding) {
+  box-shadow: var(--bs-offcanvas-box-shadow);
+}
