@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.17.32](https://github.com/dadrus/heimdall/compare/v0.17.31...v0.17.32) (2026-12-19)
+
+
+### Documentation
+
+* Complete restyling of the documentation ([#3769](https://github.com/dadrus/heimdall/issues/3769)) ([@dadrus](https://github.com/dadrus)) ([7fa8b67](https://github.com/dadrus/heimdall/commit/7fa8b67e24fff0c1ac9ed4682d18a0c1d0b81324))
+* New landing page ([#3769](https://github.com/dadrus/heimdall/issues/3769)) ([@dadrus](https://github.com/dadrus)) ([7fa8b67](https://github.com/dadrus/heimdall/commit/7fa8b67e24fff0c1ac9ed4682d18a0c1d0b81324))
+* Support for dark and light scheme ([#3769](https://github.com/dadrus/heimdall/issues/3769)) ([@dadrus](https://github.com/dadrus)) ([7fa8b67](https://github.com/dadrus/heimdall/commit/7fa8b67e24fff0c1ac9ed4682d18a0c1d0b81324))
+
+
+### Dependencies
+
+* update google.golang.org/genproto/googleapis/rpc digest to 5f09e1c ([#3758](https://github.com/dadrus/heimdall/issues/3758)) ([@renovate](https://github.com/renovate)[bot]) ([07db488](https://github.com/dadrus/heimdall/commit/07db4880d934ce6872cd84a714ce009ddd80f6cf))
+* update module cel.dev/cel-go to v0.33.5 ([#3761](https://github.com/dadrus/heimdall/issues/3761)) ([@renovate](https://github.com/renovate)[bot]) ([34270d9](https://github.com/dadrus/heimdall/commit/34270d992dd72192aca7d1accb23ae5cd544d18e))
+* update module github.com/redis/rueidis to v1.0.81 ([#3764](https://github.com/dadrus/heimdall/issues/3764)) ([@renovate](https://github.com/renovate)[bot]) ([596eee9](https://github.com/dadrus/heimdall/commit/596eee99b728d9bef8440c50f39e62a1bd2bf048))
+* update module github.com/redis/rueidis/rueidisotel to v1.0.81 ([#3764](https://github.com/dadrus/heimdall/issues/3764)) ([@renovate](https://github.com/renovate)[bot]) ([596eee9](https://github.com/dadrus/heimdall/commit/596eee99b728d9bef8440c50f39e62a1bd2bf048))
+
 ## [0.17.31](https://github.com/dadrus/heimdall/compare/v0.17.30...v0.17.31) (2026-12-13)
 
 
